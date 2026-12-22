@@ -1,6 +1,14 @@
 import { useState } from "react";
-import type { CheckResult, SubmissionResult } from "../api/types";
-import { formatCall, formatValue, pickTab, sortChecks, statusMessage, type ResultTab } from "../lib/result";
+import type { CheckResult, RunResult, SubmissionResult } from "../api/types";
+import {
+  formatCall,
+  formatValue,
+  pickTab,
+  sortChecks,
+  statusMessage,
+  type Outcome,
+  type ResultTab,
+} from "../lib/result";
 import { GameApiHelp } from "./GameApiHelp";
 import { Icon } from "./Icon";
 
@@ -12,22 +20,29 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "error", label: "에러" },
 ];
 
+export const EMPTY_MESSAGE = "실행으로 결과를 확인하고, 제출로 판정을 받는다.";
+export const RUN_JUDGE_MESSAGE = "실행은 판정하지 않는다. 제출하면 조건을 판정한다.";
+
 interface Props {
-  /** 새 결과마다 key를 바꿔 다시 만든다. 처음 탭은 결과 상태로 고른다. */
-  result: SubmissionResult | null;
+  /** 마지막 동작(실행·제출)의 결과. 동작마다 key를 바꿔 다시 만든다. 처음 탭은 결과로 고른다 */
+  outcome: Outcome | null;
   functionName?: (checkId: string) => string | undefined;
   /** 캐릭터 조작형: "게임 API" 탭을 보여준다 */
   showGameApi?: boolean;
-  /** 캐릭터 조작형 재생 중: 판정 결과를 아직 보여주지 않는다 */
+  /** 캐릭터 조작형 재생 중: 결과를 아직 보여주지 않는다 */
   pending?: boolean;
 }
 
-export function ResultPanel({ result, functionName, showGameApi = false, pending = false }: Props) {
-  const [tab, setTab] = useState<Tab>(result ? pickTab(result) : showGameApi ? "game-api" : "judge");
+export function ResultPanel({ outcome, functionName, showGameApi = false, pending = false }: Props) {
+  const [tab, setTab] = useState<Tab>(
+    outcome ? pickTab(outcome.result, outcome.kind) : showGameApi ? "game-api" : "output",
+  );
   const tabs = showGameApi ? [...TABS, { id: "game-api" as const, label: "게임 API" }] : TABS;
-  const placeholder = pending ? "재생 중…" : "코드를 작성하고 실행하라.";
+  const placeholder = pending ? "재생 중…" : EMPTY_MESSAGE;
+  const result = outcome?.result ?? null;
+  const ready = result !== null && !pending;
 
-  if ((!result || pending) && !showGameApi) {
+  if (!ready && !showGameApi) {
     return (
       <section className="result-panel">
         <p className="muted">{placeholder}</p>
@@ -37,32 +52,40 @@ export function ResultPanel({ result, functionName, showGameApi = false, pending
 
   return (
     <section className="result-panel">
-      <div className="tabs" role="tablist">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            className={tab === t.id ? "tab active" : "tab"}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
+      <div className="result-head">
+        <div className="tabs" role="tablist">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              className={tab === t.id ? "tab active" : "tab"}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        {outcome && (
+          <span className={`result-kind ${outcome.kind}`}>{outcome.kind === "run" ? "실행 결과" : "제출 결과"}</span>
+        )}
       </div>
       <div className="tab-body" role="tabpanel">
         {tab === "game-api" && <GameApiHelp />}
-        {tab !== "game-api" && (!result || pending) && <p className="muted">{placeholder}</p>}
-        {tab === "output" && result && !pending && <OutputTab result={result} />}
-        {tab === "judge" && result && !pending && <JudgeTab result={result} functionName={functionName} />}
-        {tab === "error" && result && !pending && <ErrorTab result={result} />}
+        {tab !== "game-api" && !ready && <p className="muted">{placeholder}</p>}
+        {tab === "output" && ready && <OutputTab result={result} />}
+        {tab === "judge" && ready && outcome?.kind === "submit" && (
+          <JudgeTab result={outcome.result} functionName={functionName} />
+        )}
+        {tab === "judge" && ready && outcome?.kind === "run" && <p className="muted">{RUN_JUDGE_MESSAGE}</p>}
+        {tab === "error" && ready && <ErrorTab result={result} />}
       </div>
     </section>
   );
 }
 
-function OutputTab({ result }: { result: SubmissionResult }) {
+function OutputTab({ result }: { result: RunResult | SubmissionResult }) {
   return (
     <div>
       <pre className="output">{result.stdout || "(출력 없음)"}</pre>
@@ -135,7 +158,7 @@ function CheckRow({ check, name }: { check: CheckResult; name?: string }) {
   );
 }
 
-function ErrorTab({ result }: { result: SubmissionResult }) {
+function ErrorTab({ result }: { result: RunResult | SubmissionResult }) {
   const guide = result.error_guide;
   const status = statusMessage(result);
   if (!guide && !result.error && !status) {

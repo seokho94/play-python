@@ -11,6 +11,8 @@ interface Props {
   value: string;
   onChange: (value: string) => void;
   onRun: () => void;
+  /** Ctrl+Shift+Enter(macOS Cmd+Shift+Enter) */
+  onSubmit: () => void;
   /** 에러 줄(1부터). 바뀔 때마다 errorKey도 바꿔야 다시 표시한다. */
   errorLine: number | null;
   errorKey: number;
@@ -67,16 +69,18 @@ const errorLineField = StateField.define<DecorationSet>({
   provide: (field) => EditorView.decorations.from(field),
 });
 
-export function CodeEditor({ value, onChange, onRun, errorLine, errorKey }: Props) {
+export function CodeEditor({ value, onChange, onRun, onSubmit, errorLine, errorKey }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   const onRunRef = useRef(onRun);
+  const onSubmitRef = useRef(onSubmit);
 
   useEffect(() => {
     onChangeRef.current = onChange;
     onRunRef.current = onRun;
-  }, [onChange, onRun]);
+    onSubmitRef.current = onSubmit;
+  }, [onChange, onRun, onSubmit]);
 
   // 편집기는 한 번만 만든다. 이후 값은 아래 effect로 맞춘다.
   useEffect(() => {
@@ -86,13 +90,20 @@ export function CodeEditor({ value, onChange, onRun, errorLine, errorKey }: Prop
       state: EditorState.create({
         doc: value,
         extensions: [
-          // basicSetup의 Mod-Enter(빈 줄 넣기)보다 실행이 먼저다
+          // basicSetup의 Mod-Enter(빈 줄 넣기)보다 실행·제출이 먼저다
           Prec.highest(
             keymap.of([
               {
                 key: "Mod-Enter",
                 run: () => {
                   onRunRef.current();
+                  return true;
+                },
+              },
+              {
+                key: "Shift-Mod-Enter",
+                run: () => {
+                  onSubmitRef.current();
                   return true;
                 },
               },

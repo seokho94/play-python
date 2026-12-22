@@ -2,6 +2,7 @@ import type {
   ChapterDetail,
   ChaptersResponse,
   HintsResponse,
+  RunResult,
   StageDetail,
   SubmissionResult,
 } from "./types";
@@ -64,6 +65,7 @@ export const api = {
   stage: (stageId: string) => request<StageDetail>("GET", `/stages/${stageId}`),
   saveDraft: (stageId: string, code: string, keepalive = false) =>
     request<{ saved_at: string }>("PUT", `/stages/${stageId}/draft`, { code }, { keepalive }),
+  run: (stageId: string, code: string) => request<RunResult>("POST", `/stages/${stageId}/runs`, { code }),
   submit: (stageId: string, code: string) =>
     request<SubmissionResult>("POST", `/stages/${stageId}/submissions`, { code }),
   nextHint: (stageId: string) => request<HintsResponse>("POST", `/stages/${stageId}/hints/next`),

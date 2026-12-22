@@ -240,15 +240,20 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--border);
 }
+.toolbar .kbd { color: var(--muted); font-size: var(--size-small); margin-left: var(--space-1); font-weight: 500; }
 /* 금색 버튼 위에서는 보조색 대비가 낮아 버튼 글자색을 쓴다 */
-.toolbar .kbd { color: var(--on-gold); font-size: var(--size-small); margin-left: var(--space-1); font-weight: 500; }
+.toolbar .primary .kbd { color: var(--on-gold); }
 .run-error { color: var(--danger); margin-left: var(--space-2); }
 .code-editor { flex: 1; min-height: 240px; overflow: auto; border-bottom: 1px solid var(--border); }
 .code-editor .cm-editor { height: 100%; }
 
 /* ---- 결과 영역 ---- */
 .result-panel { height: 40%; overflow-y: auto; padding: var(--space-3); background: var(--bg); }
-.tabs { display: flex; gap: var(--space-1); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.result-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.tabs { display: flex; gap: var(--space-1); }
+.result-kind { font-size: var(--size-small); font-weight: 700; padding: 2px 10px; margin-bottom: var(--space-2); border-radius: 999px; border: 1px solid currentColor; }
+.result-kind.run { color: var(--link); }
+.result-kind.submit { color: var(--gold); }
 .tab {
   border: none;
   border-bottom: 2px solid transparent;
@@ -334,6 +339,9 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 .modal-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
 .success { text-align: center; }
 .success h2 { color: var(--gold); }
+/* 가운데 정렬된 내용과 맞춰 버튼도 가운데에 같은 폭으로 둔다 */
+.success .modal-actions { justify-content: center; }
+.success .modal-actions button { flex: 0 1 160px; justify-content: center; }
 .big-stars { margin: var(--space-4) 0 var(--space-2); }
 .star-conditions { list-style: none; padding: 0; margin: var(--space-3) auto 0; text-align: left; display: inline-flex; flex-direction: column; gap: var(--space-1); }
 .star-conditions li { display: flex; align-items: center; gap: var(--space-2); }

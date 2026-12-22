@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { check, result } from "../test/fixtures";
+import { check, result, runResult } from "../test/fixtures";
 import { formatCall, formatValue, pickTab, sortChecks, starConditions } from "./result";
 
 describe("sortChecks", () => {
@@ -23,6 +23,10 @@ describe("pickTab", () => {
   });
   it("판정 실패는 판정 탭", () => {
     expect(pickTab(result({ passed: false, checks: [check({ passed: false })] }))).toBe("judge");
+  });
+  it("실행은 출력 탭, 실행 에러는 에러 탭(M8)", () => {
+    expect(pickTab(runResult(), "run")).toBe("output");
+    expect(pickTab(runResult({ status: "timeout" }), "run")).toBe("error");
   });
 });
 

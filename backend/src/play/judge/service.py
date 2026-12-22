@@ -262,3 +262,44 @@ def judge_stage(
         events=world.events if world else None,
         game=world.summary() if world else None,
     )
+
+
+class RunResult(BaseModel):
+    """실행 결과(M8): 판정 없이 관찰값만. checks·passed·stars가 없다."""
+
+    status: str
+    stdout: str = ""
+    stdout_truncated: bool = False
+    stderr: str = ""
+    error: ExecError | None = None
+    error_guide: dict[str, Any] | None = None
+    events: list[dict[str, Any]] | None = None
+    game: dict[str, Any] | None = None
+    duration_ms: int = 0
+
+
+def run_code(stage: Stage, code: str, executor: Executor, settings: Settings) -> RunResult:
+    """플레이어 코드를 스크립트로만 실행한다. 함수 테스트 입력(숨은 케이스 포함)은 쓰지 않는다."""
+    if len(code.encode("utf-8")) > CODE_LIMIT_BYTES:
+        return RunResult(
+            status="error",
+            error=ExecError(
+                type="CodeTooLarge", message=f"코드가 {CODE_LIMIT_BYTES // 1024}KB를 넘는다"
+            ),
+        )
+    parsed = parse_code(code)
+    if parsed.error is not None:
+        return RunResult(status="error", error=parsed.error)
+    job = build_job(stage, code, settings).model_copy(update={"calls": [], "capture_vars": []})
+    result = executor.run(job)
+    world = replay(stage.grid.model_dump(), result.actions) if stage.grid else None
+    return RunResult(
+        status=result.status,
+        stdout=result.stdout,
+        stdout_truncated=result.stdout_truncated,
+        stderr=result.stderr,
+        error=result.error,
+        events=world.events if world else None,
+        game=world.summary() if world else None,
+        duration_ms=result.duration_ms,
+    )

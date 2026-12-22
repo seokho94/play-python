@@ -1,5 +1,6 @@
 """API(AC-06~15)."""
 
+import json
 import logging
 import time
 
@@ -189,3 +190,68 @@ def test_문제_풀이형_제출에는_게임_결과가_없다(client):
     data = _clear(client, "ch01-s01", SOLUTION_A)
     assert data["events"] is None and data["game"] is None
     assert client.get("/api/stages/ch01-s01").json()["grid"] is None
+
+
+# ---- M8: 실행(판정 없음) ----
+
+
+def test_실행은_출력만_돌려주고_기록하지_않는다(client, db_session):  # M8 AC-01
+    response = client.post("/api/stages/ch01-s01/runs", json={"code": "print(1)\nprint('둘')"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "ok"
+    assert data["stdout"] == "1\n둘\n"
+    for key in ("checks", "passed", "stars", "progress", "submission_id"):
+        assert key not in data
+    assert db_session.scalar(select(func.count()).select_from(Submission)) == 0
+    detail = client.get("/api/stages/ch01-s01").json()
+    assert detail["progress"] == {"cleared": False, "best_stars": 0, "hints_opened": 0}
+    assert detail["draft_code"] == "print(1)\nprint('둘')"
+    # 정답을 실행해도 다음 스테이지는 열리지 않는다
+    client.post("/api/stages/ch01-s01/runs", json=SOLUTION_A)
+    assert client.get("/api/stages/ch01-s02").status_code == 403
+
+
+def test_실행은_함수_테스트_입력을_쓰지_않는다(client):  # M8 AC-04
+    _clear(client, "ch01-s01", SOLUTION_A)
+    code = "def double(n):\n    print('호출', n)\n    return n * 2\n"
+    data = client.post("/api/stages/ch01-s02/runs", json={"code": code}).json()
+    assert data["stdout"] == ""
+    code_with_call = code + "print(double(3))\n"
+    data = client.post("/api/stages/ch01-s02/runs", json={"code": code_with_call}).json()
+    assert data["stdout"] == "호출 3\n6\n"
+    assert "31337" not in json.dumps(data)
+
+
+def test_실행_에러_해설(client):
+    data = client.post("/api/stages/ch01-s01/runs", json={"code": "print(hp)"}).json()
+    assert data["status"] == "error"
+    assert data["error"]["type"] == "NameError"
+    assert data["error_guide"]["key"] == "NameError"
+    syntax = client.post("/api/stages/ch01-s01/runs", json={"code": "print("}).json()
+    assert syntax["error_guide"]["key"] == "SyntaxError"
+    ok = client.post("/api/stages/ch01-s01/runs", json={"code": "print(1)"}).json()
+    assert ok["error_guide"] is None
+
+
+def test_실행_캐릭터_조작형(client):
+    _clear(client, "ch01-s01", SOLUTION_A)
+    _clear(client, "ch01-s02", SOLUTION_B)
+    _clear(client, "ch02-s01", SOLUTION_A)
+    data = client.post("/api/stages/ch02-s02/runs", json={"code": "move()\nmove()"}).json()
+    assert [e["pos"] for e in data["events"]] == [[2, 1], [3, 1]]
+    assert data["game"]["pos"] == [3, 1]
+    assert client.get("/api/stages/ch02-s02").json()["progress"]["cleared"] is False
+
+
+def test_실행_오류_응답(client):
+    assert client.post("/api/stages/ch01-s02/runs", json={"code": ""}).status_code == 403
+    assert client.post("/api/stages/nope/runs", json={"code": ""}).status_code == 404
+    assert client.post("/api/stages/ch01-s01/runs", json={"code": "x" * 10_241}).status_code == 413
+
+
+def test_실행_로그(client, caplog):
+    with caplog.at_level(logging.INFO, logger="play.runs"):
+        client.post("/api/stages/ch01-s01/runs", json={"code": "print(1)"})
+    line = next(r.getMessage() for r in caplog.records if r.name == "play.runs")
+    assert line.startswith("run user=1 stage=ch01-s01 status=ok ms=")

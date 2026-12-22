@@ -163,6 +163,19 @@ export interface SubmissionResult {
   hints_opened: number;
 }
 
+/** 실행 결과(M8): 판정 없이 관찰값만 */
+export interface RunResult {
+  status: ExecStatus;
+  stdout: string;
+  stdout_truncated: boolean;
+  stderr: string;
+  error: ExecError | null;
+  error_guide: ErrorGuide | null;
+  events: GameEvent[] | null;
+  game: GameSummary | null;
+  duration_ms: number;
+}
+
 export interface HintsResponse {
   hints_opened: string[];
   hints_total: number;

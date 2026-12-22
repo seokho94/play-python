@@ -30,12 +30,13 @@ from play.content.errors import find_guide
 from play.content.schema import CodeCheck, FunctionCheck, GameCheck, OutputCheck, VariableCheck
 from play.content.schema import Stage as StageModel
 from play.db import utcnow
-from play.judge.service import judge_stage
+from play.judge.service import RunResult, judge_stage, run_code
 from play.models import Progress, Stage, Submission, User
 from play.progress import Course, apply_result, load_course
 
 router = APIRouter()
 submission_log = logging.getLogger("play.submissions")
+run_log = logging.getLogger("play.runs")
 
 
 def _course(session: Session, user: User) -> Course:
@@ -283,3 +284,27 @@ def submit(
         submission_id=submission.id,
         hints_opened=hints_opened,
     )
+
+
+@router.post("/stages/{stage_id}/runs", response_model=RunResult)
+def run(
+    stage_id: str, body: CodeRequest, state: StateDep, session: SessionDep, user: UserDep
+) -> RunResult:
+    """실행(M8): 판정·별·진행·제출 기록 없이 출력·에러·재생만 돌려준다."""
+    course = _course(session, user)
+    row = _stage_or_error(course, stage_id)
+    _check_code_size(body.code)
+    stage = StageModel.model_validate(row.data)
+
+    # 실행 중에는 DB 쓰기를 열어 두지 않는다(SQLite 쓰기 잠금)
+    result = run_code(stage, body.code, state.executor, state.settings)
+
+    progress = _progress_row(session, course, user, stage_id)
+    progress.draft_code = body.code
+    progress.updated_at = utcnow()
+    session.commit()
+    result.error_guide = find_guide(state.error_guides, False, result.status, result.error)
+    run_log.info(
+        "run user=%s stage=%s status=%s ms=%s", user.id, stage_id, result.status, result.duration_ms
+    )
+    return result

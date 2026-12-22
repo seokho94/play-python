@@ -1,18 +1,25 @@
-import type { CheckResult, SubmissionResult } from "../api/types";
+import type { CheckResult, ExecError, ExecStatus, RunResult, SubmissionResult } from "../api/types";
 
 export type ResultTab = "output" | "judge" | "error";
+
+/** 마지막 동작의 결과(M8). attempt는 동작마다 늘어나 결과 영역·게임 화면을 새로 만든다 */
+export type Outcome =
+  | { kind: "run"; attempt: number; result: RunResult }
+  | { kind: "submit"; attempt: number; result: SubmissionResult };
 
 /** 실패한 조건을 앞에, 통과한 조건을 뒤에 둔다. 같은 그룹 안 순서는 유지한다. */
 export function sortChecks(checks: CheckResult[]): CheckResult[] {
   return [...checks.filter((c) => !c.passed), ...checks.filter((c) => c.passed)];
 }
 
-export function hasError(result: SubmissionResult): boolean {
+export function hasError(result: { error: ExecError | null; status: ExecStatus }): boolean {
   return result.error !== null || result.status !== "ok";
 }
 
-export function pickTab(result: SubmissionResult): ResultTab {
-  return hasError(result) ? "error" : "judge";
+/** 에러가 있으면 에러 탭, 아니면 실행은 출력 탭, 제출은 판정 탭 */
+export function pickTab(result: RunResult | SubmissionResult, kind: Outcome["kind"] = "submit"): ResultTab {
+  if (hasError(result)) return "error";
+  return kind === "run" ? "output" : "judge";
 }
 
 export interface StarCondition {
@@ -64,6 +71,6 @@ const STATUS_MESSAGE: Record<string, string> = {
   internal: "실행기 오류가 났다. 다시 실행하라",
 };
 
-export function statusMessage(result: SubmissionResult): string | null {
+export function statusMessage(result: { status: ExecStatus }): string | null {
   return STATUS_MESSAGE[result.status] ?? null;
 }

@@ -1,4 +1,4 @@
-import type { CheckResult, SubmissionResult } from "../api/types";
+import type { CheckResult, RunResult, SubmissionResult } from "../api/types";
 
 export function check(overrides: Partial<CheckResult> = {}): CheckResult {
   return {
@@ -31,6 +31,21 @@ export function result(overrides: Partial<SubmissionResult> = {}): SubmissionRes
     next_stage_id: "ch01-s02",
     submission_id: 1,
     hints_opened: 0,
+    ...overrides,
+  };
+}
+
+export function runResult(overrides: Partial<RunResult> = {}): RunResult {
+  return {
+    status: "ok",
+    stdout: "1\n",
+    stdout_truncated: false,
+    stderr: "",
+    error: null,
+    error_guide: null,
+    events: null,
+    game: null,
+    duration_ms: 60,
     ...overrides,
   };
 }

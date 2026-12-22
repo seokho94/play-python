@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, errorMessage } from "../api/client";
-import type { GameGoal, PublicCheck, StageDetail, SubmissionResult } from "../api/types";
+import type { GameGoal, PublicCheck, StageDetail } from "../api/types";
 import { CodeEditor } from "../components/CodeEditor";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { GamePanel } from "../components/GamePanel";
@@ -15,7 +15,7 @@ import { SuccessModal } from "../components/SuccessModal";
 import { useSummary } from "../components/SummaryContext";
 import { Toast } from "../components/Toast";
 import { createDebouncer } from "../lib/debounce";
-import { formatCall, formatValue, hasError } from "../lib/result";
+import { formatCall, formatValue, hasError, type Outcome } from "../lib/result";
 
 const DRAFT_DELAY_MS = 1000;
 const SAVE_ERROR_MS = 3000;
@@ -29,15 +29,17 @@ export function StagePage({ stageId }: { stageId: string }) {
   const [code, setCode] = useState("");
   const [hints, setHints] = useState<string[]>([]);
   const [bestStars, setBestStars] = useState(0);
-  const [result, setResult] = useState<SubmissionResult | null>(null);
-  const [running, setRunning] = useState(false);
+  // 마지막 동작(실행·제출)의 결과(M8)
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [busy, setBusy] = useState<Outcome["kind"] | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  // 캐릭터 조작형: 재생이 끝나야 판정을 보여준다. 처음 코드로 되돌리면 맵을 초기 상태로
+  // 캐릭터 조작형: 재생이 끝나야 결과를 보여준다. 처음 코드로 되돌리면 맵을 초기 상태로
   const [revealed, setRevealed] = useState(true);
   const [showRun, setShowRun] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,32 +91,39 @@ export function StagePage({ stageId }: { stageId: string }) {
     [drafts],
   );
 
-  const run = useCallback(async () => {
-    if (running) return;
-    setRunning(true);
-    setRunError(null);
-    // 제출이 작성 중 코드도 저장한다
-    drafts.cancel();
-    try {
-      const r = await api.submit(stageId, code);
-      const isGrid = r.events !== null;
-      setResult(r);
-      setShowRun(isGrid);
-      setRevealed(!isGrid);
-      // 캐릭터 조작형은 재생이 끝난 뒤 별점을 반영한다(결과를 미리 드러내지 않는다)
-      if (!isGrid) {
-        setBestStars(r.progress.best_stars);
-        if (r.passed) {
-          refresh();
-          setShowSuccess(true);
+  /** 실행: 판정 없이 결과만. 제출: 판정·별·진행 기록(M8) */
+  const execute = useCallback(
+    async (kind: Outcome["kind"]) => {
+      if (busy) return;
+      setBusy(kind);
+      setRunError(null);
+      // 실행·제출 모두 서버가 작성 중 코드를 저장한다
+      drafts.cancel();
+      try {
+        const next = attempt + 1;
+        const result = kind === "run" ? await api.run(stageId, code) : await api.submit(stageId, code);
+        const nextOutcome = { kind, attempt: next, result } as Outcome;
+        const isGrid = result.events !== null;
+        setAttempt(next);
+        setOutcome(nextOutcome);
+        setShowRun(isGrid);
+        setRevealed(!isGrid);
+        // 캐릭터 조작형 제출은 재생이 끝난 뒤 별점을 반영한다(결과를 미리 드러내지 않는다)
+        if (nextOutcome.kind === "submit" && !isGrid) {
+          setBestStars(nextOutcome.result.progress.best_stars);
+          if (nextOutcome.result.passed) {
+            refresh();
+            setShowSuccess(true);
+          }
         }
+      } catch (e) {
+        setRunError(errorMessage(e));
+      } finally {
+        setBusy(null);
       }
-    } catch (e) {
-      setRunError(errorMessage(e));
-    } finally {
-      setRunning(false);
-    }
-  }, [code, drafts, refresh, running, stageId]);
+    },
+    [attempt, busy, code, drafts, refresh, stageId],
+  );
 
   const openHint = useCallback(async () => {
     try {
@@ -127,13 +136,13 @@ export function StagePage({ stageId }: { stageId: string }) {
 
   const onReplayFinished = useCallback(() => {
     setRevealed(true);
-    if (!result) return;
-    setBestStars(result.progress.best_stars);
-    if (result.passed) {
+    if (outcome?.kind !== "submit") return;
+    setBestStars(outcome.result.progress.best_stars);
+    if (outcome.result.passed) {
       refresh();
       setShowSuccess(true);
     }
-  }, [refresh, result]);
+  }, [refresh, outcome]);
 
   const reset = () => {
     if (!stage) return;
@@ -168,7 +177,8 @@ export function StagePage({ stageId }: { stageId: string }) {
     : next.split("-")[0] !== stage.chapter_id
       ? "다음 챕터 →"
       : "다음 스테이지 →";
-  const errorLine = result && hasError(result) ? (result.error?.line ?? null) : null;
+  const current = outcome?.result ?? null;
+  const errorLine = current && hasError(current) ? (current.error?.line ?? null) : null;
 
   return (
     <main className="stage-page">
@@ -193,10 +203,10 @@ export function StagePage({ stageId }: { stageId: string }) {
           {stage.grid && (
             <section className="card info-card game-card">
             <GamePanel
-              key={showRun && result ? result.submission_id : "initial"}
+              key={showRun && current ? attempt : "initial"}
               grid={stage.grid}
-              events={showRun && result ? result.events : null}
-              game={showRun && result ? result.game : null}
+              events={showRun && current ? current.events : null}
+              game={showRun && current ? current.game : null}
               onFinished={onReplayFinished}
             />
             </section>
@@ -211,10 +221,15 @@ export function StagePage({ stageId }: { stageId: string }) {
         </aside>
         <div className="stage-work">
           <div className="toolbar">
-            <button type="button" className="primary" onClick={() => void run()} disabled={running}>
+            <button type="button" onClick={() => void execute("run")} disabled={busy !== null}>
               <Icon name="play" />
-              {running ? "실행 중" : "실행"}
+              {busy === "run" ? "실행 중" : "실행"}
               <span className="kbd">Ctrl+Enter</span>
+            </button>
+            <button type="button" className="primary" onClick={() => void execute("submit")} disabled={busy !== null}>
+              <Icon name="check" />
+              {busy === "submit" ? "제출 중" : "제출"}
+              <span className="kbd">Ctrl+Shift+Enter</span>
             </button>
             <button type="button" onClick={() => setConfirmReset(true)}>
               <Icon name="reset" /> 처음 코드로
@@ -224,13 +239,14 @@ export function StagePage({ stageId }: { stageId: string }) {
           <CodeEditor
             value={code}
             onChange={onChange}
-            onRun={() => void run()}
+            onRun={() => void execute("run")}
+            onSubmit={() => void execute("submit")}
             errorLine={errorLine}
-            errorKey={result?.submission_id ?? 0}
+            errorKey={attempt}
           />
           <ResultPanel
-            key={result?.submission_id ?? "none"}
-            result={result}
+            key={attempt}
+            outcome={outcome}
             functionName={(id) => functionNames.get(id)}
             showGameApi={stage.type === "grid"}
             pending={!revealed}
@@ -246,9 +262,9 @@ export function StagePage({ stageId }: { stageId: string }) {
         />
       )}
       {saveFailed && <Toast message="작성 중인 코드를 저장하지 못했다" />}
-      {showSuccess && result && (
+      {showSuccess && outcome?.kind === "submit" && (
         <SuccessModal
-          result={result}
+          result={outcome.result}
           nextLabel={nextLabel}
           onRetry={() => setShowSuccess(false)}
           onNext={() => navigate(next ? `/stages/${next}` : "/")}

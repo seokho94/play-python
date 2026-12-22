@@ -30,6 +30,7 @@ def test_처음_상태(client):  # AC-06
     data = client.get("/api/chapters").json()
     assert data["user"]["display_name"] == "게스트"
     assert data["continue_stage_id"] == "ch01-s01"
+    assert data["continue_stage_title"] == "출력"
     assert [(c["id"], c["locked"]) for c in data["chapters"]] == [("ch01", False), ("ch02", True)]
     assert data["chapters"][0]["max_stars"] == 6
 

@@ -30,6 +30,7 @@ class ChaptersResponse(BaseModel):
     user: UserInfo
     total_stars: int
     continue_stage_id: str | None
+    continue_stage_title: str | None
     chapters: list[ChapterSummary]
 
 

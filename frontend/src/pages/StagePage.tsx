@@ -1,0 +1,260 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { api, errorMessage } from "../api/client";
+import type { PublicCheck, StageDetail, SubmissionResult } from "../api/types";
+import { CodeEditor } from "../components/CodeEditor";
+import { ConfirmModal } from "../components/ConfirmModal";
+import { HintPanel } from "../components/HintPanel";
+import { ErrorBox, Loading } from "../components/LoadState";
+import { Markdown } from "../components/Markdown";
+import { ResultPanel } from "../components/ResultPanel";
+import { Stars } from "../components/Stars";
+import { SuccessModal } from "../components/SuccessModal";
+import { useSummary } from "../components/SummaryContext";
+import { createDebouncer } from "../lib/debounce";
+import { formatCall, formatValue, hasError } from "../lib/result";
+
+const DRAFT_DELAY_MS = 1000;
+const SAVE_ERROR_MS = 3000;
+
+/** S03 스테이지(문제 풀이형) */
+export function StagePage({ stageId }: { stageId: string }) {
+  const navigate = useNavigate();
+  const { refresh } = useSummary();
+  const [stage, setStage] = useState<StageDetail | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [hints, setHints] = useState<string[]>([]);
+  const [bestStars, setBestStars] = useState(0);
+  const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [running, setRunning] = useState(false);
+  const [runError, setRunError] = useState<string | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .stage(stageId)
+      .then((d) => {
+        if (cancelled) return;
+        setStage(d);
+        setCode(d.draft_code ?? d.starter_code);
+        setHints(d.hints_opened);
+        setBestStars(d.progress.best_stars);
+      })
+      .catch((e) => !cancelled && setLoadError(errorMessage(e)));
+    return () => {
+      cancelled = true;
+    };
+  }, [stageId]);
+
+  // 작성 중 코드: 마지막 입력 1초 뒤 저장(FR-PLY-09)
+  const drafts = useMemo(
+    () =>
+      createDebouncer<string>((value) => {
+        api.saveDraft(stageId, value).catch(() => {
+          setSaveFailed(true);
+          setTimeout(() => setSaveFailed(false), SAVE_ERROR_MS);
+        });
+      }, DRAFT_DELAY_MS),
+    [stageId],
+  );
+
+  useEffect(() => {
+    // 새로 고침·탭 닫기 때 대기 중인 저장을 바로 보낸다
+    const onHide = () => {
+      const pending = drafts.take();
+      if (pending !== null) void api.saveDraft(stageId, pending, true).catch(() => {});
+    };
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      drafts.flush();
+    };
+  }, [drafts, stageId]);
+
+  const onChange = useCallback(
+    (value: string) => {
+      setCode(value);
+      drafts.schedule(value);
+    },
+    [drafts],
+  );
+
+  const run = useCallback(async () => {
+    if (running) return;
+    setRunning(true);
+    setRunError(null);
+    // 제출이 작성 중 코드도 저장한다
+    drafts.cancel();
+    try {
+      const r = await api.submit(stageId, code);
+      setResult(r);
+      setBestStars(r.progress.best_stars);
+      if (r.passed) {
+        setShowSuccess(true);
+        refresh();
+      }
+    } catch (e) {
+      setRunError(errorMessage(e));
+    } finally {
+      setRunning(false);
+    }
+  }, [code, drafts, refresh, running, stageId]);
+
+  const openHint = useCallback(async () => {
+    try {
+      const data = await api.nextHint(stageId);
+      setHints(data.hints_opened);
+    } catch (e) {
+      setRunError(errorMessage(e));
+    }
+  }, [stageId]);
+
+  const reset = () => {
+    if (!stage) return;
+    setConfirmReset(false);
+    setCode(stage.starter_code);
+    drafts.cancel();
+    api.saveDraft(stageId, stage.starter_code).catch(() => setSaveFailed(true));
+  };
+
+  const functionNames = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const c of stage?.checks ?? []) if (c.name) names.set(c.id, c.name);
+    return names;
+  }, [stage]);
+
+  if (loadError)
+    return (
+      <main className="page">
+        <ErrorBox message={loadError} />
+        <Link to="/">← 챕터 목록</Link>
+      </main>
+    );
+  if (!stage) return <Loading />;
+
+  const next = stage.next_stage_id;
+  const nextLabel = !next
+    ? "처음으로"
+    : next.split("-")[0] !== stage.chapter_id
+      ? "다음 챕터 →"
+      : "다음 스테이지 →";
+  const errorLine = result && hasError(result) ? (result.error?.line ?? null) : null;
+
+  return (
+    <main className="stage-page">
+      <div className="stage-head">
+        <Link to={`/chapters/${stage.chapter_id}`}>← {stage.chapter_position}장</Link>
+        <h1>
+          {stage.chapter_position}-{stage.stage_position} {stage.title}
+        </h1>
+        <span className="best">
+          최고 <Stars count={bestStars} />
+        </span>
+        {saveFailed && <span className="warn">저장하지 못했다</span>}
+      </div>
+      <div className="stage-body">
+        <aside className="stage-info">
+          <h3>목표</h3>
+          <Markdown text={stage.goal} />
+          <ChecksInfo checks={stage.checks} />
+          <h3>개념</h3>
+          <Markdown text={stage.concept} />
+          <HintPanel opened={hints} total={stage.hints_total} onOpen={openHint} />
+        </aside>
+        <div className="stage-work">
+          <div className="toolbar">
+            <button type="button" className="primary" onClick={() => void run()} disabled={running}>
+              {running ? "실행 중" : "▶ 실행 (Ctrl+Enter)"}
+            </button>
+            <button type="button" onClick={() => setConfirmReset(true)}>
+              ↺ 처음 코드로
+            </button>
+            {runError && <span className="warn">{runError}</span>}
+          </div>
+          <CodeEditor
+            value={code}
+            onChange={onChange}
+            onRun={() => void run()}
+            errorLine={errorLine}
+            errorKey={result?.submission_id ?? 0}
+          />
+          <ResultPanel
+            key={result?.submission_id ?? "none"}
+            result={result}
+            functionName={(id) => functionNames.get(id)}
+          />
+        </div>
+      </div>
+      {confirmReset && (
+        <ConfirmModal
+          message="작성한 코드를 지우고 시작 코드로 되돌린다."
+          confirmLabel="되돌리기"
+          onConfirm={reset}
+          onCancel={() => setConfirmReset(false)}
+        />
+      )}
+      {showSuccess && result && (
+        <SuccessModal
+          result={result}
+          nextLabel={nextLabel}
+          onRetry={() => setShowSuccess(false)}
+          onNext={() => navigate(next ? `/stages/${next}` : "/")}
+        />
+      )}
+    </main>
+  );
+}
+
+function ChecksInfo({ checks }: { checks: PublicCheck[] }) {
+  return (
+    <>
+      {checks.map((check) => (
+        <div key={check.id} className="check-info">
+          {check.kind === "output" && check.expected !== undefined && (
+            <>
+              <h4>기대 출력{check.bonus && " (보너스)"}</h4>
+              <pre className="output">{check.expected}</pre>
+            </>
+          )}
+          {check.kind === "function" && (
+            <>
+              <h4>
+                함수 <code>{check.name}</code> 테스트{check.bonus && " (보너스)"}
+              </h4>
+              <ul>
+                {check.cases?.map((c, i) => (
+                  <li key={i}>
+                    <code>{formatCall(check.name ?? "f", c.args, c.kwargs)}</code> →{" "}
+                    <code>{formatValue(c.expected)}</code>
+                  </li>
+                ))}
+              </ul>
+              {(check.hidden_count ?? 0) > 0 && <p className="muted">숨은 테스트 {check.hidden_count}개</p>}
+            </>
+          )}
+          {check.kind === "variable" && (
+            <p>
+              변수 <code>{check.name}</code>의 값을 확인한다{check.bonus && " (보너스)"}
+            </p>
+          )}
+          {check.kind === "code" && (
+            <p className="muted">
+              {check.bonus ? "보너스 조건" : "코드 조건"}:{" "}
+              {[
+                check.require?.length ? `필수 ${check.require.join(", ")}` : null,
+                check.forbid?.length ? `금지 ${check.forbid.join(", ")}` : null,
+                check.max_lines ? `${check.max_lines}줄 이내` : null,
+              ]
+                .filter(Boolean)
+                .join(" / ")}
+            </p>
+          )}
+        </div>
+      ))}
+    </>
+  );
+}

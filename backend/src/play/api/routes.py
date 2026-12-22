@@ -116,10 +116,13 @@ def list_chapters(session: SessionDep, user: UserDep) -> ChaptersResponse:
                 max_stars=len(stages) * 3,
             )
         )
+    continue_id = course.continue_stage_id()
+    continue_title = next((s.data["title"] for s in course.stages if s.id == continue_id), None)
     return ChaptersResponse(
         user=UserInfo(display_name=user.display_name),
         total_stars=sum(c.stars for c in chapters),
-        continue_stage_id=course.continue_stage_id(),
+        continue_stage_id=continue_id,
+        continue_stage_title=continue_title,
         chapters=chapters,
     )
 

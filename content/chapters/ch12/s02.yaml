@@ -1,0 +1,38 @@
+type: quiz
+title: 태어날 때 정하기
+goal: '`__init__`에서 `name`과 `hp`를 받아 저장하는 `Creature`를 만들어라. `Creature("슬라임", 10)`의 이름과 체력을 출력한다.'
+concept: |
+  `__init__`은 객체를 만들 때 자동으로 불리는 메서드다. 첫 매개변수 `self`는 만들어지는 객체 자신이다.
+  ```python
+  class Box:
+      def __init__(self, color):
+          self.color = color
+
+  b = Box("파랑")
+  print(b.color)   # 파랑
+  ```
+starter_code: |
+  class Creature:
+      pass
+
+  slime = Creature("슬라임", 10)
+  print(slime.name, slime.hp)
+checks:
+  - id: out
+    kind: output
+    expected: |
+      슬라임 10
+  - id: class
+    kind: code
+    require: [class, def]
+hints:
+  - 'def __init__(self, name, hp): 를 클래스 안에 쓴다.'
+  - 'self.name = name, self.hp = hp'
+solution: |
+  class Creature:
+      def __init__(self, name, hp):
+          self.name = name
+          self.hp = hp
+
+  slime = Creature("슬라임", 10)
+  print(slime.name, slime.hp)

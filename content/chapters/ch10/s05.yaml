@@ -1,0 +1,29 @@
+type: quiz
+title: 0으로 나누기
+goal: '`a / b`를 돌려주되, `b`가 0이면 `None`을 돌려주게 하라. `try`를 쓴다.'
+concept: |
+  0으로 나누면 `ZeroDivisionError`가 난다. `except`에 에러 종류를 정확히 쓰면 그 에러만 잡는다.
+  `None`은 "값이 없음"을 뜻한다.
+starter_code: |
+  def safe_divide(a, b):
+      return a / b
+checks:
+  - id: divide
+    kind: function
+    name: safe_divide
+    cases:
+      - {args: [6, 3], expected: 2.0}
+      - {args: [1, 0], expected: null}
+      - {args: [0, 5], expected: 0.0, hidden: true}
+  - id: try
+    kind: code
+    require: [try]
+hints:
+  - 'except ZeroDivisionError: 를 쓴다.'
+  - 'except 아래에 return None'
+solution: |
+  def safe_divide(a, b):
+      try:
+          return a / b
+      except ZeroDivisionError:
+          return None

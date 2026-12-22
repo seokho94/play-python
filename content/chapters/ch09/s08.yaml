@@ -1,0 +1,43 @@
+type: grid
+title: n칸 걷기 주문
+goal: '`n`칸 걷는 함수 `walk(n)`을 만들어 출구로 가라. 보너스: 여섯 줄로 끝낸다.'
+concept: |
+  매개변수를 받는 게임 함수를 만들면 같은 동작을 다른 횟수로 쓸 수 있다.
+  ```python
+  def spin(times):
+      for _ in range(times):
+          turn_right()
+  ```
+starter_code: |
+  # walk 함수를 만든다
+grid:
+  map: |
+    #######
+    #S....#
+    #####.#
+    #####.#
+    #####E#
+    #######
+  dir: E
+  max_actions: 20
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: rules
+    kind: code
+    require: [def, 'call:walk']
+  - id: short
+    kind: code
+    max_lines: 6
+    bonus: true
+hints:
+  - 'def walk(n): 안에서 for _ in range(n): move()'
+  - 'walk(4), turn_right(), walk(3)'
+solution: |
+  def walk(n):
+      for _ in range(n):
+          move()
+  walk(4)
+  turn_right()
+  walk(3)

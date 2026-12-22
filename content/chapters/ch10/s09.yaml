@@ -1,0 +1,31 @@
+type: quiz
+title: 끝나지 않는 주문
+goal: '시작 코드는 끝나지 않는다. 5부터 1까지 출력하고 끝나게 고쳐라. 보너스: 네 줄로 끝낸다.'
+concept: |
+  `while` 조건이 계속 참이면 반복이 끝나지 않는다. 실행 시간을 넘기면 "시간 안에 끝나지 않았다" 에러가 난다.
+  반복할 때마다 조건에 쓰는 변수가 바뀌는지 확인한다.
+starter_code: |
+  n = 5
+  while n > 0:
+      print(n)
+checks:
+  - id: out
+    kind: output
+    expected: |
+      5
+      4
+      3
+      2
+      1
+  - id: short
+    kind: code
+    max_lines: 4
+    bonus: true
+hints:
+  - 'n이 반복 안에서 바뀌지 않는다.'
+  - 'print(n) 다음 줄에 n -= 1'
+solution: |
+  n = 5
+  while n > 0:
+      print(n)
+      n -= 1

@@ -1,0 +1,43 @@
+type: quiz
+title: 울음소리
+goal: '`Creature`에 `"{이름}: 끼잉!"`을 출력하는 메서드 `speak()`를 더하라.'
+concept: |
+  클래스 안의 함수를 **메서드**라고 한다. 첫 매개변수는 늘 `self`이고, `객체.메서드()`로 부른다.
+  ```python
+  class Box:
+      def __init__(self, color):
+          self.color = color
+      def show(self):
+          print("색:", self.color)
+
+  Box("초록").show()
+  ```
+starter_code: |
+  class Creature:
+      def __init__(self, name):
+          self.name = name
+
+  Creature("뭉치").speak()
+  Creature("깜이").speak()
+checks:
+  - id: out
+    kind: output
+    expected: |
+      뭉치: 끼잉!
+      깜이: 끼잉!
+  - id: class
+    kind: code
+    require: [class, fstring]
+hints:
+  - 'def speak(self): 를 __init__과 같은 들여쓰기로 쓴다.'
+  - 'print(f"{self.name}: 끼잉!")'
+solution: |
+  class Creature:
+      def __init__(self, name):
+          self.name = name
+
+      def speak(self):
+          print(f"{self.name}: 끼잉!")
+
+  Creature("뭉치").speak()
+  Creature("깜이").speak()

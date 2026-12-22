@@ -1,0 +1,42 @@
+type: quiz
+title: 보기 좋게 출력하기
+goal: '`print(객체)`가 `슬라임(체력 10)`처럼 나오게 `__str__`을 더하라.'
+concept: |
+  객체를 그냥 출력하면 `<__main__.Creature object at 0x...>`처럼 나온다. `__str__` 메서드가 돌려주는 문자열이 `print`와 `str()`에 쓰인다.
+  ```python
+  class Box:
+      def __init__(self, color):
+          self.color = color
+      def __str__(self):
+          return f"{self.color} 상자"
+
+  print(Box("빨강"))   # 빨강 상자
+  ```
+starter_code: |
+  class Creature:
+      def __init__(self, name, hp):
+          self.name = name
+          self.hp = hp
+
+  print(Creature("슬라임", 10))
+  print(Creature("박쥐", 4))
+checks:
+  - id: out
+    kind: output
+    expected: |
+      슬라임(체력 10)
+      박쥐(체력 4)
+hints:
+  - 'def __str__(self): 는 문자열을 return한다(print가 아니다).'
+  - 'return f"{self.name}(체력 {self.hp})"'
+solution: |
+  class Creature:
+      def __init__(self, name, hp):
+          self.name = name
+          self.hp = hp
+
+      def __str__(self):
+          return f"{self.name}(체력 {self.hp})"
+
+  print(Creature("슬라임", 10))
+  print(Creature("박쥐", 4))

@@ -1,0 +1,30 @@
+type: quiz
+title: 두 점 사이 거리
+goal: '`math` 모듈로 점 `(x1, y1)`과 `(x2, y2)` 사이의 거리를 돌려주게 하라.'
+concept: |
+  두 점 사이 거리는 가로 차이와 세로 차이의 제곱합의 제곱근이다. `math.sqrt()`나 `math.hypot(dx, dy)`를 쓴다.
+  ```python
+  import math
+  print(math.hypot(6, 8))   # 10.0
+  ```
+starter_code: |
+  def distance(x1, y1, x2, y2):
+      return 0
+checks:
+  - id: distance
+    kind: function
+    name: distance
+    cases:
+      - {args: [0, 0, 3, 4], expected: 5.0}
+      - {args: [1, 1, 1, 1], expected: 0.0}
+      - {args: [0, 0, 1, 1], expected: 1.4142135623730951, hidden: true}
+  - id: import
+    kind: code
+    require: [import]
+hints:
+  - '가로 차이는 x2 - x1, 세로 차이는 y2 - y1'
+  - 'return math.hypot(x2 - x1, y2 - y1)'
+solution: |
+  import math
+  def distance(x1, y1, x2, y2):
+      return math.hypot(x2 - x1, y2 - y1)

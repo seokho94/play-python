@@ -1,0 +1,32 @@
+type: quiz
+title: 좌표 풀기
+goal: '튜플 `pos`를 `x`, `y`로 풀어 넣고 `x + y`를 출력하라.'
+concept: |
+  소괄호 `()`로 묶은 값은 **튜플**이다. 리스트와 같지만 바꿀 수 없다. 쉼표 대입으로 한 번에 풀 수 있다.
+  ```python
+  size = (4, 3)
+  w, h = size
+  print(w * h)   # 12
+  ```
+starter_code: |
+  pos = (3, 5)
+  # pos를 x, y로 푼다
+checks:
+  - id: x
+    kind: variable
+    name: x
+    expected: 3
+  - id: y
+    kind: variable
+    name: y
+    expected: 5
+  - id: out
+    kind: output
+    expected: |
+      8
+hints:
+  - 'x, y = pos'
+solution: |
+  pos = (3, 5)
+  x, y = pos
+  print(x + y)

@@ -1,0 +1,45 @@
+type: grid
+title: 한 걸음 주문
+goal: '몬스터가 있으면 물리치고 한 칸 걷는 함수 `step()`을 만들어, 출구까지 반복해 불러라.'
+concept: |
+  반복문 안에서 함수를 부르면 반복할 일을 짧게 쓸 수 있다.
+  ```python
+  def check():
+      if on_coin():
+          pick()
+
+  while not at_exit():
+      move()
+      check()
+  ```
+starter_code: |
+  while not at_exit():
+      move()
+grid:
+  map: |
+    ############
+    #S.M..M.M.E#
+    ############
+  dir: E
+  max_actions: 40
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: monster
+    kind: game
+    goal: defeat_all
+  - id: rules
+    kind: code
+    require: [def, while, 'call:step']
+hints:
+  - 'def step(): 안에서 if front_is_monster(): attack() 다음 move()'
+  - 'while not at_exit(): 아래에서 step()'
+solution: |
+  def step():
+      if front_is_monster():
+          attack()
+      move()
+
+  while not at_exit():
+      step()

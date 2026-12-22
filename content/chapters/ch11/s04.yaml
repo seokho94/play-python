@@ -1,0 +1,28 @@
+type: quiz
+title: 오늘의 주문 뽑기
+goal: '`random.choice`로 `spells`에서 하나를 뽑아 출력하라(시드가 정해져 있다).'
+concept: |
+  `random.choice(리스트)`는 리스트에서 하나를 무작위로 고른다.
+  ```python
+  import random
+  print(random.choice(["앞", "뒤"]))
+  ```
+starter_code: |
+  spells = ["불꽃", "얼음", "번개", "바람"]
+  print(spells[0])
+seed: 3
+checks:
+  - id: out
+    kind: output
+    expected: |
+      얼음
+  - id: rules
+    kind: code
+    require: [import, 'call:choice']
+hints:
+  - 'import random'
+  - 'print(random.choice(spells))'
+solution: |
+  import random
+  spells = ["불꽃", "얼음", "번개", "바람"]
+  print(random.choice(spells))

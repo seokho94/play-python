@@ -1,0 +1,23 @@
+type: quiz
+title: 에러 메시지 읽기
+goal: '시작 코드를 실행해 에러 메시지를 읽고 고쳐라. `10`이 출력되어야 한다.'
+concept: |
+  에러가 나면 **에러 탭**에 에러 종류, 줄 번호, 메시지가 나온다. 마지막 줄의 에러 종류와 메시지가 가장 중요하다.
+  ```text
+  2번째 줄: NameError: name 'hpp' is not defined
+  ```
+  위 메시지는 2번째 줄에서 `hpp`라는 이름을 찾지 못했다는 뜻이다.
+starter_code: |
+  mana = 10
+  print(mama)
+checks:
+  - id: out
+    kind: output
+    expected: |
+      10
+hints:
+  - '에러 탭에서 몇 번째 줄의 어떤 이름이 문제인지 본다.'
+  - '변수 이름의 철자를 맞춘다.'
+solution: |
+  mana = 10
+  print(mana)

@@ -1,0 +1,36 @@
+type: quiz
+title: 글자 세기
+goal: '`word`에 나온 글자마다 몇 번 나왔는지 담은 딕셔너리를 돌려주게 하라.'
+concept: |
+  처음 보는 키는 0에서 시작해 1씩 더한다. `get(키, 0) + 1`을 쓰면 한 줄로 된다.
+  ```python
+  votes = {}
+  for v in ["찬", "반", "찬"]:
+      votes[v] = votes.get(v, 0) + 1
+  print(votes)   # {'찬': 2, '반': 1}
+  ```
+starter_code: |
+  def count_letters(word):
+      counts = {}
+      return counts
+checks:
+  - id: count
+    kind: function
+    name: count_letters
+    cases:
+      - {args: ['aab'], expected: {'a': 2, 'b': 1}}
+      - {args: ['마법마'], expected: {'마': 2, '법': 1}}
+      - {args: [''], expected: {}, hidden: true}
+  - id: rules
+    kind: code
+    require: [for]
+    forbid: [import]
+hints:
+  - 'for ch in word: 로 글자를 하나씩 꺼낸다.'
+  - 'counts[ch] = counts.get(ch, 0) + 1'
+solution: |
+  def count_letters(word):
+      counts = {}
+      for ch in word:
+          counts[ch] = counts.get(ch, 0) + 1
+      return counts

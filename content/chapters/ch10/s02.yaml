@@ -1,0 +1,25 @@
+type: quiz
+title: 에러 없는 버그
+goal: '시작 코드는 에러 없이 `33`을 출력한다. `6`이 나오게 고쳐라.'
+concept: |
+  에러가 없어도 결과가 틀릴 수 있다. 이런 버그는 출력을 보고 찾는다. 값이 이상하면 `print(type(값))`으로 자료형을 확인한다.
+  ```python
+  x = "5"
+  print(x * 3)   # 555 (문자열을 세 번 이었다)
+  ```
+starter_code: |
+  count = "3"
+  total = count * 2
+  print(total)
+checks:
+  - id: out
+    kind: output
+    expected: |
+      6
+hints:
+  - 'count의 자료형을 확인해 본다.'
+  - 'count = 3 처럼 따옴표 없이 쓰거나 int(count)로 바꾼다.'
+solution: |
+  count = 3
+  total = count * 2
+  print(total)

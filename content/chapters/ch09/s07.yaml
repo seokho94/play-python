@@ -1,0 +1,42 @@
+type: grid
+title: 뒤로 돌기 주문
+goal: '왼쪽으로 두 번 도는 함수 `turn_around()`를 만들어 써라. 동전을 줍고 뒤돌아 출구로 간다.'
+concept: |
+  게임 함수도 함수 안에서 부를 수 있다. 자주 쓰는 동작을 묶어 이름을 붙인다.
+  ```python
+  def step_twice():
+      move()
+      move()
+  ```
+starter_code: |
+  # turn_around 함수를 만든다
+grid:
+  map: |
+    ########
+    #E...SC#
+    ########
+  dir: E
+  max_actions: 20
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: coins
+    kind: game
+    goal: collect_all
+  - id: rules
+    kind: code
+    require: [def, 'call:turn_around']
+hints:
+  - 'def turn_around(): 아래에 turn_left()를 두 번'
+  - '한 칸 가서 pick(), turn_around(), 그다음 왼쪽으로 다섯 칸'
+solution: |
+  def turn_around():
+      turn_left()
+      turn_left()
+
+  move()
+  pick()
+  turn_around()
+  for _ in range(5):
+      move()

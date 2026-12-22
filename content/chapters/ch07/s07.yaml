@@ -1,0 +1,33 @@
+type: quiz
+title: 제곱 수열
+goal: '리스트 컴프리헨션으로 1부터 `n`까지의 제곱을 담은 리스트를 돌려주게 하라. 보너스: 두 줄로 끝낸다.'
+concept: |
+  `[식 for 변수 in 반복]`은 반복하며 식의 값을 모아 리스트를 만든다. 이것을 **리스트 컴프리헨션**이라고 한다.
+  ```python
+  print([i * 10 for i in range(3)])   # [0, 10, 20]
+  ```
+starter_code: |
+  def squares(n):
+      result = []
+      return result
+checks:
+  - id: squares
+    kind: function
+    name: squares
+    cases:
+      - {args: [3], expected: [1, 4, 9]}
+      - {args: [1], expected: [1]}
+      - {args: [0], expected: [], hidden: true}
+  - id: comp
+    kind: code
+    require: [list_comp]
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - 'range(1, n + 1)로 1부터 n까지 만든다.'
+  - 'return [i * i for i in range(1, n + 1)]'
+solution: |
+  def squares(n):
+      return [i * i for i in range(1, n + 1)]

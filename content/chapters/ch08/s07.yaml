@@ -1,0 +1,30 @@
+type: quiz
+title: 중복 없이
+goal: '`items`에 서로 다른 값이 몇 개인지 돌려주게 하라. 보너스: 두 줄로 끝낸다.'
+concept: |
+  `set()`은 중복을 없앤 **집합**을 만든다. 순서는 없다.
+  ```python
+  print(set([1, 2, 2, 3]))        # {1, 2, 3}
+  print(len(set("banana")))       # 3
+  ```
+starter_code: |
+  def unique_count(items):
+      return len(items)
+checks:
+  - id: unique
+    kind: function
+    name: unique_count
+    cases:
+      - {args: [['a', 'b', 'a']], expected: 2}
+      - {args: [[1, 1, 1]], expected: 1}
+      - {args: [[]], expected: 0, hidden: true}
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - '시작 코드는 중복까지 센다.'
+  - 'return len(set(items))'
+solution: |
+  def unique_count(items):
+      return len(set(items))

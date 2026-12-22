@@ -1,0 +1,4 @@
+title: 마법 도서관
+intro: |
+  도서관에는 이미 누군가 만들어 둔 주문책이 가득하다. Python에서는 이런 책을 **모듈**이라고 하고, `import`로 빌려 쓴다.
+  이번 장에서는 `math`, `random`, `collections`, `string`, `itertools` 모듈을 쓴다.

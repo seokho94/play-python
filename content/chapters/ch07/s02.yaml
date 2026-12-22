@@ -1,0 +1,26 @@
+type: quiz
+title: 맨 앞과 맨 뒤
+goal: '`bag`의 첫 번째 도구와 마지막 도구를 한 줄씩 출력하라.'
+concept: |
+  리스트도 문자열처럼 인덱스로 꺼낸다. 0이 첫 번째, -1이 마지막이다.
+  ```python
+  nums = [10, 20, 30]
+  print(nums[1])    # 20
+  print(nums[-2])   # 20
+  ```
+starter_code: |
+  bag = ["지팡이", "망토", "물약", "열쇠"]
+  print(bag[1])
+checks:
+  - id: out
+    kind: output
+    expected: |
+      지팡이
+      열쇠
+hints:
+  - '시작 코드는 두 번째 도구를 출력한다.'
+  - 'bag[0]과 bag[-1]'
+solution: |
+  bag = ["지팡이", "망토", "물약", "열쇠"]
+  print(bag[0])
+  print(bag[-1])

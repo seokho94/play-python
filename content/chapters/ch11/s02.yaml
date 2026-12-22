@@ -1,0 +1,26 @@
+type: quiz
+title: 필요한 것만 빌리기
+goal: '`from math import`로 `ceil`과 `floor`만 불러와 `ceil(2.1)`과 `floor(2.9)`를 한 줄에 출력하라.'
+concept: |
+  `from 모듈 import 이름`으로 불러오면 모듈 이름 없이 바로 쓴다. `ceil`은 올림, `floor`는 내림이다.
+  ```python
+  from math import sqrt
+  print(sqrt(25))   # 5.0
+  ```
+starter_code: |
+  # from math import로 ceil과 floor만 불러온다
+checks:
+  - id: out
+    kind: output
+    expected: |
+      3 2
+  - id: rules
+    kind: code
+    require: [import, 'call:ceil', 'call:floor']
+    max_lines: 2
+hints:
+  - 'from math import ceil, floor'
+  - 'print(ceil(2.1), floor(2.9))'
+solution: |
+  from math import ceil, floor
+  print(ceil(2.1), floor(2.9))

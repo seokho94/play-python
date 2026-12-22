@@ -1,0 +1,47 @@
+type: quiz
+title: 부모에게 맡기기
+goal: '`Dragon`은 이름과 체력에 `fire`(불꽃 세기)를 더 받는다. `super().__init__()`으로 이름과 체력은 부모에게 맡겨라.'
+concept: |
+  자식의 `__init__`에서 `super().__init__(...)`을 부르면 부모의 `__init__`이 실행된다. 부모가 하던 일을 다시 쓰지 않아도 된다.
+  ```python
+  class Dog(Animal):
+      def __init__(self, name, breed):
+          super().__init__(name)
+          self.breed = breed
+  ```
+starter_code: |
+  class Creature:
+      def __init__(self, name, hp):
+          self.name = name
+          self.hp = hp
+
+  class Dragon(Creature):
+      def __init__(self, name, hp, fire):
+          self.fire = fire
+
+  d = Dragon("불꼬리", 50, 7)
+  print(d.name, d.hp, d.fire)
+checks:
+  - id: out
+    kind: output
+    expected: |
+      불꼬리 50 7
+  - id: super
+    kind: code
+    require: ['call:super']
+hints:
+  - '시작 코드는 name과 hp를 저장하지 않아 AttributeError가 난다.'
+  - 'Dragon의 __init__ 첫 줄에 super().__init__(name, hp)'
+solution: |
+  class Creature:
+      def __init__(self, name, hp):
+          self.name = name
+          self.hp = hp
+
+  class Dragon(Creature):
+      def __init__(self, name, hp, fire):
+          super().__init__(name, hp)
+          self.fire = fire
+
+  d = Dragon("불꼬리", 50, 7)
+  print(d.name, d.hp, d.fire)

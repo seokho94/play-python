@@ -1,0 +1,30 @@
+type: quiz
+title: 기본 세기
+goal: '`exp`를 생략하면 제곱(2)을 하는 `power(base, exp=2)`를 만들어라.'
+concept: |
+  매개변수에 `=값`을 쓰면 **기본값**이 된다. 부를 때 생략하면 기본값을 쓴다. `이름=값`으로 매개변수를 골라 넣을 수도 있다.
+  ```python
+  def hello(name="손님"):
+      print("안녕", name)
+
+  hello()           # 안녕 손님
+  hello(name="루나") # 안녕 루나
+  ```
+starter_code: |
+  def power(base, exp):
+      return base ** exp
+checks:
+  - id: power
+    kind: function
+    name: power
+    cases:
+      - {args: [3], expected: 9}
+      - {args: [2, 3], expected: 8}
+      - {args: [5], kwargs: {exp: 0}, expected: 1, hidden: true}
+      - {args: [10, 1], expected: 10, hidden: true}
+hints:
+  - '시작 코드는 exp를 생략하면 TypeError가 난다.'
+  - 'def power(base, exp=2):'
+solution: |
+  def power(base, exp=2):
+      return base ** exp

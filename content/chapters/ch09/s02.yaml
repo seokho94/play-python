@@ -1,0 +1,34 @@
+type: quiz
+title: 이름을 받는 주문
+goal: '이름을 받아 `안녕, {이름}!`을 출력하는 `greet(name)`을 만들고 `"루나"`, `"카이"`로 불러라.'
+concept: |
+  괄호 안의 이름은 **매개변수**다. 부를 때 넣은 값이 매개변수에 들어간다.
+  ```python
+  def cheer(team):
+      print(team, "힘내!")
+
+  cheer("불꽃반")   # 불꽃반 힘내!
+  ```
+starter_code: |
+  def greet():
+      print("안녕!")
+
+  greet()
+checks:
+  - id: out
+    kind: output
+    expected: |
+      안녕, 루나!
+      안녕, 카이!
+  - id: rules
+    kind: code
+    require: [def, fstring]
+hints:
+  - 'def greet(name): 처럼 괄호 안에 매개변수를 쓴다.'
+  - 'print(f"안녕, {name}!") 다음 greet("루나"), greet("카이")'
+solution: |
+  def greet(name):
+      print(f"안녕, {name}!")
+
+  greet("루나")
+  greet("카이")

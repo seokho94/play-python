@@ -1,0 +1,41 @@
+type: quiz
+title: 연구소 등록부
+goal: '클래스 속성 `count`로 지금까지 만든 `Creature` 수를 세라. 생물을 만들 때마다 1씩 는다.'
+concept: |
+  클래스 바로 아래(메서드 밖)에 쓴 변수는 **클래스 속성**이다. 모든 객체가 함께 쓴다. `클래스이름.속성`으로 읽고 바꾼다.
+  ```python
+  class Ticket:
+      issued = 0
+      def __init__(self):
+          Ticket.issued += 1
+  ```
+starter_code: |
+  class Creature:
+      def __init__(self, name):
+          self.name = name
+
+  for name in ["뭉치", "깜이", "솜이"]:
+      Creature(name)
+  print(Creature.count)
+checks:
+  - id: out
+    kind: output
+    expected: |
+      3
+  - id: class
+    kind: code
+    require: [class]
+hints:
+  - 'class Creature: 바로 아래에 count = 0'
+  - '__init__ 안에서 Creature.count += 1 (self.count += 1은 객체에만 붙는다)'
+solution: |
+  class Creature:
+      count = 0
+
+      def __init__(self, name):
+          self.name = name
+          Creature.count += 1
+
+  for name in ["뭉치", "깜이", "솜이"]:
+      Creature(name)
+  print(Creature.count)

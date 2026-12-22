@@ -1,0 +1,31 @@
+type: quiz
+title: 첫 번째 주문 만들기
+goal: '`안녕, 마법사!`를 출력하는 함수 `greet()`를 만들고 두 번 불러라.'
+concept: |
+  `def 이름():` 아래 들여 쓴 줄이 함수 몸통이다. 만들기만 해서는 실행되지 않는다. `이름()`으로 불러야 실행된다.
+  ```python
+  def cheer():
+      print("힘내!")
+
+  cheer()
+  ```
+starter_code: |
+  # greet 함수를 만들고 두 번 부른다
+checks:
+  - id: out
+    kind: output
+    expected: |
+      안녕, 마법사!
+      안녕, 마법사!
+  - id: rules
+    kind: code
+    require: [def, 'call:greet']
+hints:
+  - 'def greet(): 아래에 print("안녕, 마법사!")'
+  - '함수 밖(들여쓰기 없이)에서 greet()를 두 번 쓴다.'
+solution: |
+  def greet():
+      print("안녕, 마법사!")
+
+  greet()
+  greet()

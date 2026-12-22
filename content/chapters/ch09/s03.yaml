@@ -1,0 +1,31 @@
+type: quiz
+title: 넓이를 돌려주는 주문
+goal: '가로 `w`, 세로 `h`를 받아 넓이를 돌려주는 함수 `area(w, h)`를 직접 만들어라.'
+concept: |
+  `return 값`은 함수를 끝내고 값을 돌려준다. `print`는 화면에 보여줄 뿐 값을 돌려주지 않는다.
+  ```python
+  def add(a, b):
+      return a + b
+
+  print(add(2, 3))   # 5
+  ```
+  만든 뒤 `print(area(3, 4))`로 불러 실행해 본다.
+starter_code: |
+  # area 함수를 만든다
+checks:
+  - id: area
+    kind: function
+    name: area
+    cases:
+      - {args: [3, 4], expected: 12}
+      - {args: [5, 5], expected: 25}
+      - {args: [0, 7], expected: 0, hidden: true}
+  - id: rules
+    kind: code
+    require: [def, return]
+hints:
+  - 'def area(w, h):'
+  - 'return w * h'
+solution: |
+  def area(w, h):
+      return w * h

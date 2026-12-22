@@ -1,0 +1,44 @@
+type: quiz
+title: 성공했을 때와 언제나
+goal: '에러가 없을 때 `성공`, 그리고 언제나 마지막에 `끝`이 출력되게 `else`와 `finally`를 더하라.'
+concept: |
+  `else:`는 `try`에서 에러가 없었을 때만, `finally:`는 에러가 있든 없든 마지막에 실행된다.
+  ```python
+  try:
+      x = 1 / 1
+  except ZeroDivisionError:
+      print("실패")
+  else:
+      print("문제없음")
+  finally:
+      print("정리")
+  ```
+starter_code: |
+  try:
+      value = int("5")
+      print("시도")
+  except ValueError:
+      print("실패")
+checks:
+  - id: out
+    kind: output
+    expected: |
+      시도
+      성공
+      끝
+  - id: try
+    kind: code
+    require: [try]
+hints:
+  - 'except 블록 다음에 else: 를 같은 들여쓰기로 쓴다.'
+  - '그다음 finally: 아래에 print("끝")'
+solution: |
+  try:
+      value = int("5")
+      print("시도")
+  except ValueError:
+      print("실패")
+  else:
+      print("성공")
+  finally:
+      print("끝")

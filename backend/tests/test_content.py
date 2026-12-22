@@ -36,7 +36,7 @@ def test_예시_스테이지_검사_통과(content_dir, executor, settings):  # 
     report = check_content(content_dir, executor, settings)
     assert report.ok, [(s.stage_id, s.problems) for s in report.stages] + report.load_errors
     # M4 콘텐츠: 챕터 6개 x 스테이지 10개
-    expected = [f"ch{c:02d}-s{s:02d}" for c in range(1, 7) for s in range(1, 11)]
+    expected = [f"ch{c:02d}-s{s:02d}" for c in range(1, 13) for s in range(1, 11)]
     assert [s.stage_id for s in report.stages] == expected
 
 

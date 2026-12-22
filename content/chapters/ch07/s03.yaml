@@ -1,0 +1,25 @@
+type: quiz
+title: 넣고 빼기
+goal: '`bag`에 `"물약"`을 넣고 `"망토"`를 빼라. 결과는 `["지팡이", "물약"]`이다.'
+concept: |
+  `append(값)`은 리스트 끝에 넣고, `remove(값)`은 처음 찾은 값을 뺀다. 둘 다 리스트를 직접 바꾼다.
+  ```python
+  q = ["a"]
+  q.append("b")   # ['a', 'b']
+  q.remove("a")   # ['b']
+  ```
+starter_code: |
+  bag = ["지팡이", "망토"]
+  # 물약을 넣고 망토를 뺀다
+checks:
+  - id: bag
+    kind: variable
+    name: bag
+    expected: ['지팡이', '물약']
+hints:
+  - 'bag.append("물약")'
+  - 'bag.remove("망토")'
+solution: |
+  bag = ["지팡이", "망토"]
+  bag.append("물약")
+  bag.remove("망토")

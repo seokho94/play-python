@@ -1,0 +1,33 @@
+type: quiz
+title: 알파벳 순번
+goal: '`string.ascii_lowercase`로 소문자 `ch`가 알파벳 몇 번째인지(a가 1) 돌려주게 하라. 보너스: 세 줄로 끝낸다.'
+concept: |
+  `string.ascii_lowercase`는 `"abcdefghijklmnopqrstuvwxyz"`다. 문자열의 `index(글자)`는 그 글자의 인덱스(0부터)를 돌려준다.
+  ```python
+  print("abc".index("c"))   # 2
+  ```
+starter_code: |
+  def alphabet_index(ch):
+      return 0
+checks:
+  - id: index
+    kind: function
+    name: alphabet_index
+    cases:
+      - {args: ['a'], expected: 1}
+      - {args: ['c'], expected: 3}
+      - {args: ['z'], expected: 26, hidden: true}
+  - id: import
+    kind: code
+    require: [import]
+  - id: short
+    kind: code
+    max_lines: 3
+    bonus: true
+hints:
+  - 'import string'
+  - 'return string.ascii_lowercase.index(ch) + 1'
+solution: |
+  import string
+  def alphabet_index(ch):
+      return string.ascii_lowercase.index(ch) + 1

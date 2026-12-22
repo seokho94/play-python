@@ -1,0 +1,41 @@
+type: quiz
+title: 다르게 우는 새
+goal: '`Bird`의 `speak()`를 덮어써서 `"{이름}: 짹짹!"`이 나오게 하라. `Creature`는 그대로 `끼잉!`이다.'
+concept: |
+  자식 클래스에 부모와 같은 이름의 메서드를 쓰면 자식의 것이 쓰인다. 이것을 **오버라이딩**이라고 한다.
+starter_code: |
+  class Creature:
+      def __init__(self, name):
+          self.name = name
+
+      def speak(self):
+          print(f"{self.name}: 끼잉!")
+
+  class Bird(Creature):
+      pass
+
+  for c in [Creature("뭉치"), Bird("깃털")]:
+      c.speak()
+checks:
+  - id: out
+    kind: output
+    expected: |
+      뭉치: 끼잉!
+      깃털: 짹짹!
+hints:
+  - 'Bird 안의 pass 대신 def speak(self): 를 쓴다.'
+  - 'print(f"{self.name}: 짹짹!")'
+solution: |
+  class Creature:
+      def __init__(self, name):
+          self.name = name
+
+      def speak(self):
+          print(f"{self.name}: 끼잉!")
+
+  class Bird(Creature):
+      def speak(self):
+          print(f"{self.name}: 짹짹!")
+
+  for c in [Creature("뭉치"), Bird("깃털")]:
+      c.speak()

@@ -1,0 +1,27 @@
+type: quiz
+title: 하나 넘친 인덱스
+goal: '`last_item`이 리스트의 마지막 값을 돌려주게 고쳐라. 보너스: 두 줄로 끝낸다.'
+concept: |
+  인덱스는 0부터 `len() - 1`까지다. `len()`을 인덱스로 쓰면 하나 넘쳐 `IndexError`가 난다.
+  아래에 `print(last_item([1, 2, 3]))`을 넣고 실행해 에러를 확인한다.
+starter_code: |
+  def last_item(items):
+      return items[len(items)]
+checks:
+  - id: last
+    kind: function
+    name: last_item
+    cases:
+      - {args: [[1, 2, 3]], expected: 3}
+      - {args: [['a']], expected: 'a'}
+      - {args: [[0, 0]], expected: 0, hidden: true}
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - '마지막 인덱스는 len(items) - 1이다.'
+  - 'items[-1]도 마지막 값이다.'
+solution: |
+  def last_item(items):
+      return items[-1]

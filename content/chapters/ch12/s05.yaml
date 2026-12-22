@@ -1,0 +1,49 @@
+type: quiz
+title: 연구소의 생물들
+goal: '이름 목록으로 `Creature` 객체 리스트를 만들고, 모든 생물을 `speak()`하게 하라. 보너스: 객체 리스트를 리스트 컴프리헨션으로 만든다.'
+concept: |
+  객체도 리스트에 담을 수 있다. 같은 클래스로 만든 객체라도 속성 값은 저마다 다르다.
+  ```python
+  boxes = [Box(c) for c in ["빨강", "파랑"]]
+  for b in boxes:
+      b.show()
+  ```
+starter_code: |
+  class Creature:
+      def __init__(self, name):
+          self.name = name
+
+      def speak(self):
+          print(f"{self.name}: 끼잉!")
+
+  names = ["뭉치", "깜이", "솜이"]
+  # 객체 리스트 creatures를 만들고 모두 speak()한다
+checks:
+  - id: out
+    kind: output
+    expected: |
+      뭉치: 끼잉!
+      깜이: 끼잉!
+      솜이: 끼잉!
+  - id: for
+    kind: code
+    require: [for]
+  - id: comp
+    kind: code
+    require: [list_comp]
+    bonus: true
+hints:
+  - 'creatures = [Creature(n) for n in names]'
+  - 'for c in creatures: c.speak()'
+solution: |
+  class Creature:
+      def __init__(self, name):
+          self.name = name
+
+      def speak(self):
+          print(f"{self.name}: 끼잉!")
+
+  names = ["뭉치", "깜이", "솜이"]
+  creatures = [Creature(n) for n in names]
+  for c in creatures:
+      c.speak()

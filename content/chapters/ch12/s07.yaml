@@ -1,0 +1,56 @@
+type: quiz
+title: 날 수 있는 생물
+goal: '`Creature`를 물려받는 `Bird`를 만들고 `fly()` 메서드를 더하라. `Bird`도 `speak()`를 쓸 수 있다.'
+concept: |
+  `class 자식(부모):`로 쓰면 부모 클래스의 속성과 메서드를 그대로 물려받는다. 이것을 **상속**이라고 한다.
+  ```python
+  class Animal:
+      def eat(self):
+          print("냠냠")
+
+  class Dog(Animal):
+      def bark(self):
+          print("멍")
+
+  Dog().eat()   # 냠냠
+  ```
+starter_code: |
+  class Creature:
+      def __init__(self, name):
+          self.name = name
+
+      def speak(self):
+          print(f"{self.name}: 끼잉!")
+
+  # Bird 클래스를 만든다
+
+  bird = Bird("깃털")
+  bird.speak()
+  bird.fly()
+checks:
+  - id: out
+    kind: output
+    expected: |
+      깃털: 끼잉!
+      깃털이(가) 날아오른다
+  - id: class
+    kind: code
+    require: [class]
+hints:
+  - 'class Bird(Creature): 로 시작한다. __init__은 다시 쓰지 않아도 된다.'
+  - 'def fly(self): 안에서 print(f"{self.name}이(가) 날아오른다")'
+solution: |
+  class Creature:
+      def __init__(self, name):
+          self.name = name
+
+      def speak(self):
+          print(f"{self.name}: 끼잉!")
+
+  class Bird(Creature):
+      def fly(self):
+          print(f"{self.name}이(가) 날아오른다")
+
+  bird = Bird("깃털")
+  bird.speak()
+  bird.fly()

@@ -1,0 +1,27 @@
+type: quiz
+title: 가방 안에 있는가
+goal: '`item`이 `bag`에 있으면 `True`를 돌려주게 하라.'
+concept: |
+  `값 in 리스트`는 값이 리스트에 있으면 `True`다. `len(리스트)`는 개수다.
+  ```python
+  print("b" in ["a", "b"])   # True
+  print(len(["a", "b"]))     # 2
+  ```
+  함수를 시험하려면 아래에 `print(has_item(["열쇠"], "열쇠"))`처럼 직접 불러 실행해 본다.
+starter_code: |
+  def has_item(bag, item):
+      return False
+checks:
+  - id: has
+    kind: function
+    name: has_item
+    cases:
+      - {args: [['지팡이', '물약'], '물약'], expected: true}
+      - {args: [['지팡이'], '열쇠'], expected: false}
+      - {args: [[], '물약'], expected: false, hidden: true}
+hints:
+  - 'in 연산자 한 번이면 된다.'
+  - 'return item in bag'
+solution: |
+  def has_item(bag, item):
+      return item in bag

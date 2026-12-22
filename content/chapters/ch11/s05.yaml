@@ -1,0 +1,36 @@
+type: quiz
+title: 가장 많이 쓴 주문
+goal: '`collections.Counter`로 `spells`에서 가장 많이 나온 주문을 돌려주게 하라. 보너스: 세 줄로 끝낸다.'
+concept: |
+  `Counter(리스트)`는 값마다 개수를 센 딕셔너리 같은 객체다. `most_common(n)`은 많은 순서로 `(값, 개수)` n개를 돌려준다. 개수가 같으면 먼저 나온 값이 앞이다.
+  ```python
+  from collections import Counter
+  c = Counter(["a", "b", "a"])
+  print(c.most_common(1))   # [('a', 2)]
+  ```
+starter_code: |
+  def most_common_spell(spells):
+      return spells[0]
+checks:
+  - id: common
+    kind: function
+    name: most_common_spell
+    cases:
+      - {args: [['불', '물', '물']], expected: '물'}
+      - {args: [['바람']], expected: '바람'}
+      - {args: [['b', 'a', 'a']], expected: 'a', hidden: true}
+  - id: import
+    kind: code
+    require: [import]
+  - id: short
+    kind: code
+    max_lines: 3
+    bonus: true
+hints:
+  - 'from collections import Counter'
+  - 'most_common(1)[0]은 (값, 개수) 튜플이다.'
+  - 'return Counter(spells).most_common(1)[0][0]'
+solution: |
+  from collections import Counter
+  def most_common_spell(spells):
+      return Counter(spells).most_common(1)[0][0]

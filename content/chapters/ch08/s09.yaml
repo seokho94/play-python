@@ -1,0 +1,30 @@
+type: quiz
+title: 두 배 세일
+goal: '딕셔너리 컴프리헨션으로 모든 가격을 두 배로 한 새 딕셔너리를 돌려주게 하라. 보너스: 두 줄로 끝낸다.'
+concept: |
+  `{키식: 값식 for 키, 값 in 딕셔너리.items()}`는 딕셔너리를 새로 만든다.
+  ```python
+  hp = {"슬라임": 10}
+  print({k: v + 5 for k, v in hp.items()})   # {'슬라임': 15}
+  ```
+starter_code: |
+  def double_prices(prices):
+      return prices
+checks:
+  - id: double
+    kind: function
+    name: double_prices
+    cases:
+      - {args: [{'a': 1}], expected: {'a': 2}}
+      - {args: [{'물약': 300, '망토': 500}], expected: {'물약': 600, '망토': 1000}}
+      - {args: [{}], expected: {}, hidden: true}
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - 'prices.items()에서 키와 값을 꺼낸다.'
+  - 'return {k: v * 2 for k, v in prices.items()}'
+solution: |
+  def double_prices(prices):
+      return {k: v * 2 for k, v in prices.items()}

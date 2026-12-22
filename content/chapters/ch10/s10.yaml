@@ -1,0 +1,33 @@
+type: quiz
+title: 평균 주문서 고치기
+goal: '`average`의 버그를 모두 고쳐라. 점수가 없으면 0을 돌려준다.'
+concept: |
+  버그가 여러 개일 수 있다. 공개 테스트를 하나씩 통과시키고, 빈 리스트 같은 경계값도 생각한다.
+  아래에 `print(average([80, 90]))`, `print(average([]))`를 넣고 실행해 본다.
+starter_code: |
+  def average(scores):
+      total = 0
+      for s in scores:
+          total + s
+      return total / len(scores)
+checks:
+  - id: average
+    kind: function
+    name: average
+    cases:
+      - {args: [[80, 90]], expected: 85.0}
+      - {args: [[100]], expected: 100.0}
+      - {args: [[]], expected: 0.0, hidden: true}
+      - {args: [[1, 2]], expected: 1.5, hidden: true}
+hints:
+  - 'total + s는 계산만 하고 total에 넣지 않는다.'
+  - '빈 리스트면 len(scores)가 0이라 ZeroDivisionError가 난다.'
+  - 'if not scores: return 0 을 맨 앞에 넣는다.'
+solution: |
+  def average(scores):
+      if not scores:
+          return 0
+      total = 0
+      for s in scores:
+          total += s
+      return total / len(scores)

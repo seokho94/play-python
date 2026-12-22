@@ -1,0 +1,46 @@
+type: grid
+title: 걸음 수 지도
+goal: '`path`의 숫자만큼 걷고 오른쪽으로 돌기를 반복해 출구로 가라. 보너스: 동전을 줍는다.'
+concept: |
+  반복문 안에 반복문을 넣을 수 있다. 바깥 반복이 한 번 돌 때마다 안쪽 반복이 처음부터 끝까지 돈다.
+  ```python
+  for n in [2, 3]:
+      for _ in range(n):
+          print("*", end="")
+      print()
+  ```
+starter_code: |
+  path = [4, 2, 4]
+  # path의 숫자만큼 걷고 오른쪽으로 돈다
+grid:
+  map: |
+    #######
+    #S...C#
+    #####.#
+    #E....#
+    #######
+  dir: E
+  max_actions: 40
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: coins
+    kind: game
+    goal: collect_all
+    bonus: true
+  - id: for
+    kind: code
+    require: [for]
+hints:
+  - '바깥 반복: for steps in path:'
+  - '안쪽 반복: for _ in range(steps): move(). 안쪽 반복이 끝나면 turn_right()'
+  - '보너스: move() 다음에 if on_coin(): pick()'
+solution: |
+  path = [4, 2, 4]
+  for steps in path:
+      for _ in range(steps):
+          move()
+          if on_coin():
+              pick()
+      turn_right()

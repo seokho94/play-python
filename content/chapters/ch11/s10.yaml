@@ -1,0 +1,32 @@
+type: quiz
+title: 대출 기록 정리
+goal: '대출 기록 `records`를 `[이름, 횟수]` 목록으로 정리해 돌려주게 하라. 횟수가 많은 순, 같으면 이름순이다.'
+concept: |
+  모듈과 앞에서 배운 정렬을 함께 쓴다. `Counter`로 세고, `sorted`의 `key`에 `(-횟수, 이름)` 튜플을 주면 두 기준으로 정렬한다.
+  ```python
+  pairs = [("b", 1), ("a", 1), ("c", 2)]
+  print(sorted(pairs, key=lambda p: (-p[1], p[0])))   # [('c', 2), ('a', 1), ('b', 1)]
+  ```
+starter_code: |
+  def summary(records):
+      return []
+checks:
+  - id: summary
+    kind: function
+    name: summary
+    cases:
+      - {args: [['루나', '카이', '루나']], expected: [['루나', 2], ['카이', 1]]}
+      - {args: [['a']], expected: [['a', 1]]}
+      - {args: [['b', 'a']], expected: [['a', 1], ['b', 1]], hidden: true}
+      - {args: [[]], expected: [], hidden: true}
+  - id: import
+    kind: code
+    require: [import]
+hints:
+  - 'Counter(records).items()가 (이름, 횟수) 쌍이다.'
+  - 'key=lambda p: (-p[1], p[0])'
+  - 'return sorted(Counter(records).items(), key=lambda p: (-p[1], p[0]))'
+solution: |
+  from collections import Counter
+  def summary(records):
+      return sorted(Counter(records).items(), key=lambda p: (-p[1], p[0]))

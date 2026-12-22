@@ -1,0 +1,48 @@
+type: quiz
+title: 먹이 주기
+goal: '`feed(amount)`가 체력을 늘리되 최대 체력 `max_hp`를 넘지 않게 하라. 보너스: `if` 없이 고친다.'
+concept: |
+  메서드 안에서 `self.속성`을 바꾸면 객체의 상태가 바뀐다. `min(a, b)`는 둘 중 작은 값이다.
+starter_code: |
+  class Creature:
+      def __init__(self, name, max_hp):
+          self.name = name
+          self.max_hp = max_hp
+          self.hp = 1
+
+      def feed(self, amount):
+          self.hp += amount
+
+  pet = Creature("냥이", 10)
+  pet.feed(4)
+  print(pet.hp)
+  pet.feed(20)
+  print(pet.hp)
+checks:
+  - id: out
+    kind: output
+    expected: |
+      5
+      10
+  - id: no_if
+    kind: code
+    forbid: [if]
+    bonus: true
+hints:
+  - '시작 코드는 최대 체력을 넘는다.'
+  - 'self.hp = min(self.hp + amount, self.max_hp)'
+solution: |
+  class Creature:
+      def __init__(self, name, max_hp):
+          self.name = name
+          self.max_hp = max_hp
+          self.hp = 1
+
+      def feed(self, amount):
+          self.hp = min(self.hp + amount, self.max_hp)
+
+  pet = Creature("냥이", 10)
+  pet.feed(4)
+  print(pet.hp)
+  pet.feed(20)
+  print(pet.hp)

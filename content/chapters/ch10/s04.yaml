@@ -1,0 +1,36 @@
+type: quiz
+title: 숫자가 아닌 입력
+goal: '`text`를 정수로 바꿔 돌려주되, 바꿀 수 없으면 0을 돌려주게 하라. `try`를 쓴다.'
+concept: |
+  `try:` 아래에서 에러가 나면 `except 에러종류:` 아래가 실행된다. 프로그램은 멈추지 않는다.
+  ```python
+  try:
+      n = int("열")
+  except ValueError:
+      n = -1
+  print(n)   # -1
+  ```
+starter_code: |
+  def to_int(text):
+      return int(text)
+checks:
+  - id: toint
+    kind: function
+    name: to_int
+    cases:
+      - {args: ['12'], expected: 12}
+      - {args: ['abc'], expected: 0}
+      - {args: [''], expected: 0, hidden: true}
+      - {args: ['-5'], expected: -5, hidden: true}
+  - id: try
+    kind: code
+    require: [try]
+hints:
+  - 'int("abc")는 ValueError를 낸다.'
+  - 'try: 아래에 return int(text), except ValueError: 아래에 return 0'
+solution: |
+  def to_int(text):
+      try:
+          return int(text)
+      except ValueError:
+          return 0

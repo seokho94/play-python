@@ -1,0 +1,31 @@
+type: quiz
+title: 오늘의 인기 상품
+goal: '판매 기록 `sales`에서 가장 많이 팔린 물건을 돌려주게 하라. 횟수가 같으면 먼저 팔린 물건, 기록이 없으면 `None`이다.'
+concept: |
+  지금까지 배운 딕셔너리 세기와 반복을 함께 쓴다. 먼저 개수를 세고, 기록 순서대로 다시 돌며 가장 큰 것을 고른다.
+starter_code: |
+  def best_seller(sales):
+      return None
+checks:
+  - id: best
+    kind: function
+    name: best_seller
+    cases:
+      - {args: [['물약', '망토', '물약']], expected: '물약'}
+      - {args: [['지팡이']], expected: '지팡이'}
+      - {args: [['b', 'a', 'a', 'b']], expected: 'b', hidden: true}
+      - {args: [[]], expected: null, hidden: true}
+hints:
+  - '먼저 counts 딕셔너리에 물건별 개수를 센다.'
+  - 'best = None으로 두고 sales를 다시 돌며 counts[item]이 counts[best]보다 크면 바꾼다.'
+  - '횟수가 같을 때 바꾸지 않아야 먼저 팔린 물건이 남는다.'
+solution: |
+  def best_seller(sales):
+      counts = {}
+      for item in sales:
+          counts[item] = counts.get(item, 0) + 1
+      best = None
+      for item in sales:
+          if best is None or counts[item] > counts[best]:
+              best = item
+      return best

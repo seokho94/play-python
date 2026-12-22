@@ -1,0 +1,38 @@
+type: quiz
+title: 물건값 합계
+goal: '`sum()` 없이 `for`로 `prices`의 합을 돌려주게 하라.'
+concept: |
+  `for 값 in 리스트:`는 리스트의 값을 하나씩 꺼내 반복한다.
+  ```python
+  count = 0
+  for name in ["a", "b", "c"]:
+      count += 1
+  print(count)   # 3
+  ```
+starter_code: |
+  def total(prices):
+      result = 0
+      # prices의 값을 하나씩 더한다
+      return result
+checks:
+  - id: total
+    kind: function
+    name: total
+    cases:
+      - {args: [[100, 200]], expected: 300}
+      - {args: [[5]], expected: 5}
+      - {args: [[]], expected: 0, hidden: true}
+      - {args: [[1, 2, 3, 4]], expected: 10, hidden: true}
+  - id: rules
+    kind: code
+    require: [for]
+    forbid: ['call:sum']
+hints:
+  - 'for price in prices: 를 쓴다.'
+  - '반복 안에서 result += price'
+solution: |
+  def total(prices):
+      result = 0
+      for price in prices:
+          result += price
+      return result

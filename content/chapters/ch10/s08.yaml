@@ -1,0 +1,45 @@
+type: quiz
+title: 일부러 일으키는 에러
+goal: '`set_hp`가 음수를 받으면 `ValueError("체력은 음수일 수 없다")`를 일으키게 하라.'
+concept: |
+  `raise 에러종류("메시지")`는 직접 에러를 일으킨다. 잘못된 값이 들어왔을 때 조용히 넘어가지 않게 한다.
+  `except ValueError as e:`로 잡으면 `e`에 메시지가 들어 있다.
+  ```python
+  def check_age(age):
+      if age < 0:
+          raise ValueError("나이는 음수일 수 없다")
+      return age
+  ```
+starter_code: |
+  def set_hp(hp):
+      # hp가 0보다 작으면 ValueError를 일으킨다
+      return hp
+
+  for value in [10, -5]:
+      try:
+          print(set_hp(value))
+      except ValueError as e:
+          print("에러:", e)
+checks:
+  - id: out
+    kind: output
+    expected: |
+      10
+      에러: 체력은 음수일 수 없다
+  - id: if
+    kind: code
+    require: [if]
+hints:
+  - '시작 코드는 -5를 그대로 출력한다.'
+  - 'if hp < 0: 아래에 raise ValueError("체력은 음수일 수 없다")'
+solution: |
+  def set_hp(hp):
+      if hp < 0:
+          raise ValueError("체력은 음수일 수 없다")
+      return hp
+
+  for value in [10, -5]:
+      try:
+          print(set_hp(value))
+      except ValueError as e:
+          print("에러:", e)

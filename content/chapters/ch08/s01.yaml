@@ -1,0 +1,26 @@
+type: quiz
+title: 가격표
+goal: '`"물약"`은 300, `"지팡이"`는 1200인 딕셔너리 `prices`를 만들고 물약 가격을 출력하라.'
+concept: |
+  중괄호 `{}` 안에 `키: 값`을 쉼표로 나눠 쓰면 **딕셔너리**다. `딕셔너리[키]`로 값을 꺼낸다.
+  ```python
+  ages = {"루나": 12, "카이": 13}
+  print(ages["카이"])   # 13
+  ```
+starter_code: |
+  # prices 딕셔너리를 만든다
+checks:
+  - id: prices
+    kind: variable
+    name: prices
+    expected: {'물약': 300, '지팡이': 1200}
+  - id: out
+    kind: output
+    expected: |
+      300
+hints:
+  - 'prices = {"물약": 300, "지팡이": 1200}'
+  - 'print(prices["물약"])'
+solution: |
+  prices = {"물약": 300, "지팡이": 1200}
+  print(prices["물약"])

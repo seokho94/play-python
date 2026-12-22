@@ -1,0 +1,25 @@
+type: quiz
+title: 재고 채우기
+goal: '물약 재고에 2를 더하고, `"망토"` 1개를 새로 넣어라.'
+concept: |
+  `딕셔너리[키] = 값`은 키가 있으면 값을 바꾸고, 없으면 새로 넣는다.
+  ```python
+  hp = {"슬라임": 10}
+  hp["슬라임"] -= 3     # {'슬라임': 7}
+  hp["박쥐"] = 5        # {'슬라임': 7, '박쥐': 5}
+  ```
+starter_code: |
+  stock = {"물약": 3}
+  # 물약 +2, 망토 1개 추가
+checks:
+  - id: stock
+    kind: variable
+    name: stock
+    expected: {'물약': 5, '망토': 1}
+hints:
+  - 'stock["물약"] += 2'
+  - 'stock["망토"] = 1'
+solution: |
+  stock = {"물약": 3}
+  stock["물약"] += 2
+  stock["망토"] = 1

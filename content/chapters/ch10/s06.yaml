@@ -1,0 +1,27 @@
+type: quiz
+title: 없는 단어
+goal: '사전 `book`에서 `key`의 뜻을 돌려주되, 없으면 `"없음"`을 돌려주게 하라. `try`와 `KeyError`를 쓴다.'
+concept: |
+  딕셔너리에 없는 키를 꺼내면 `KeyError`다. `get()`으로도 되지만 이번에는 `try`로 잡는다.
+starter_code: |
+  def lookup(book, key):
+      return book[key]
+checks:
+  - id: lookup
+    kind: function
+    name: lookup
+    cases:
+      - {args: [{'불': 'fire'}, '불'], expected: 'fire'}
+      - {args: [{'불': 'fire'}, '물'], expected: '없음'}
+      - {args: [{}, '땅'], expected: '없음', hidden: true}
+  - id: try
+    kind: code
+    require: [try]
+hints:
+  - 'except KeyError: 아래에 return "없음"'
+solution: |
+  def lookup(book, key):
+      try:
+          return book[key]
+      except KeyError:
+          return "없음"

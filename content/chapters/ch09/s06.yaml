@@ -1,0 +1,45 @@
+type: quiz
+title: 주문 안의 주문
+goal: '짝수 판별 함수 `is_even(n)`을 만들고, 그것을 써서 짝수 개수를 세는 `count_even(numbers)`를 만들어라.'
+concept: |
+  함수 안에서 다른 함수를 부를 수 있다. 작은 함수를 조합하면 읽기 쉬워진다.
+  ```python
+  def is_big(n):
+      return n > 100
+
+  def count_big(nums):
+      return len([n for n in nums if is_big(n)])
+  ```
+starter_code: |
+  # is_even과 count_even을 만든다
+checks:
+  - id: even
+    kind: function
+    name: is_even
+    cases:
+      - {args: [4], expected: true}
+      - {args: [7], expected: false}
+      - {args: [0], expected: true, hidden: true}
+  - id: count
+    kind: function
+    name: count_even
+    cases:
+      - {args: [[1, 2, 4]], expected: 2}
+      - {args: [[3, 5]], expected: 0}
+      - {args: [[]], expected: 0, hidden: true}
+  - id: uses
+    kind: code
+    require: [def, 'call:is_even']
+hints:
+  - 'is_even은 n % 2 == 0을 돌려준다.'
+  - 'count_even 안에서 for n in numbers: 로 돌며 is_even(n)이면 센다.'
+solution: |
+  def is_even(n):
+      return n % 2 == 0
+
+  def count_even(numbers):
+      count = 0
+      for n in numbers:
+          if is_even(n):
+              count += 1
+      return count

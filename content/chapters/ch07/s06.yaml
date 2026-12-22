@@ -1,0 +1,30 @@
+type: quiz
+title: 상위 세 개
+goal: '`scores`를 큰 순서로 정렬해 앞의 세 개만 돌려주게 하라. 보너스: 두 줄로 끝낸다.'
+concept: |
+  `sorted(리스트)`는 정렬한 새 리스트를 돌려준다. `reverse=True`면 큰 순서다. 슬라이싱 `[:3]`은 앞의 세 개다.
+  ```python
+  print(sorted([3, 1, 2]))                 # [1, 2, 3]
+  print(sorted([3, 1, 2], reverse=True))   # [3, 2, 1]
+  ```
+starter_code: |
+  def top3(scores):
+      return scores[:3]
+checks:
+  - id: top3
+    kind: function
+    name: top3
+    cases:
+      - {args: [[5, 1, 9, 7]], expected: [9, 7, 5]}
+      - {args: [[3, 1]], expected: [3, 1]}
+      - {args: [[1, 1, 1, 1]], expected: [1, 1, 1], hidden: true}
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - '시작 코드는 정렬하지 않고 자른다.'
+  - 'sorted(scores, reverse=True)를 먼저 하고 자른다.'
+solution: |
+  def top3(scores):
+      return sorted(scores, reverse=True)[:3]

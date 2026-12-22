@@ -1,0 +1,30 @@
+type: quiz
+title: 줄 세우는 방법
+goal: '`itertools.permutations`로 `items`를 한 줄로 세우는 방법이 몇 가지인지 돌려주게 하라.'
+concept: |
+  `permutations(리스트)`는 가능한 모든 순서를 하나씩 만든다. `list()`로 바꾸면 개수를 셀 수 있다.
+  ```python
+  from itertools import permutations
+  print(list(permutations([1, 2])))   # [(1, 2), (2, 1)]
+  ```
+starter_code: |
+  def count_orders(items):
+      return len(items)
+checks:
+  - id: orders
+    kind: function
+    name: count_orders
+    cases:
+      - {args: [['a', 'b', 'c']], expected: 6}
+      - {args: [['a']], expected: 1}
+      - {args: [[]], expected: 1, hidden: true}
+  - id: import
+    kind: code
+    require: [import]
+hints:
+  - 'from itertools import permutations'
+  - 'return len(list(permutations(items)))'
+solution: |
+  from itertools import permutations
+  def count_orders(items):
+      return len(list(permutations(items)))

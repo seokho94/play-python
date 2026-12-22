@@ -1,0 +1,27 @@
+type: quiz
+title: 수학 주문책
+goal: '`math` 모듈로 16의 제곱근과, 원주율을 소수 둘째 자리까지 반올림한 값을 한 줄씩 출력하라.'
+concept: |
+  `import 모듈`로 불러오고 `모듈.이름`으로 쓴다. `math.sqrt()`는 제곱근, `math.pi`는 원주율이다. `round(값, 자리)`는 반올림이다.
+  ```python
+  import math
+  print(math.sqrt(9))   # 3.0
+  ```
+starter_code: |
+  # math 모듈을 불러온다
+checks:
+  - id: out
+    kind: output
+    expected: |
+      4.0
+      3.14
+  - id: import
+    kind: code
+    require: [import]
+hints:
+  - 'import math'
+  - 'print(math.sqrt(16))과 print(round(math.pi, 2))'
+solution: |
+  import math
+  print(math.sqrt(16))
+  print(round(math.pi, 2))

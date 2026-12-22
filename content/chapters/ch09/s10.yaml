@@ -1,0 +1,32 @@
+type: quiz
+title: 가격순 정렬
+goal: '`[이름, 가격]` 목록을 가격이 싼 순서로 정렬해 돌려주게 하라. 보너스: 두 줄로 끝낸다.'
+concept: |
+  `lambda 매개변수: 식`은 이름 없는 짧은 함수다. `sorted`의 `key`에 넣으면 무엇을 기준으로 정렬할지 정한다.
+  ```python
+  words = ["바나나", "귤", "사과"]
+  print(sorted(words, key=lambda w: len(w)))   # ['귤', '사과', '바나나']
+  ```
+  기준이 같으면 원래 순서를 지킨다.
+starter_code: |
+  def sort_by_price(items):
+      return sorted(items)
+checks:
+  - id: sort
+    kind: function
+    name: sort_by_price
+    cases:
+      - {args: [[['물약', 300], ['망토', 100]]], expected: [['망토', 100], ['물약', 300]]}
+      - {args: [[['b', 2], ['a', 1]]], expected: [['a', 1], ['b', 2]]}
+      - {args: [[['나', 5], ['가', 5], ['다', 1]]], expected: [['다', 1], ['나', 5], ['가', 5]], hidden: true}
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - '시작 코드는 이름순으로 정렬한다.'
+  - 'key=lambda item: item[1]'
+  - 'return sorted(items, key=lambda item: item[1])'
+solution: |
+  def sort_by_price(items):
+      return sorted(items, key=lambda item: item[1])

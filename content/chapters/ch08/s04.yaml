@@ -1,0 +1,34 @@
+type: quiz
+title: 창고 가치
+goal: '재고 `stock`과 가격 `prices`로 창고 물건값 합계를 돌려주게 하라.'
+concept: |
+  `items()`는 `(키, 값)` 쌍을 하나씩 돌려준다. `for 키, 값 in 딕셔너리.items():`로 둘을 함께 꺼낸다.
+  ```python
+  for name, age in {"루나": 12, "카이": 13}.items():
+      print(name, age)
+  ```
+starter_code: |
+  def total_value(stock, prices):
+      result = 0
+      # 물건마다 개수 x 가격을 더한다
+      return result
+checks:
+  - id: value
+    kind: function
+    name: total_value
+    cases:
+      - {args: [{'물약': 2}, {'물약': 300}], expected: 600}
+      - {args: [{'a': 1, 'b': 2}, {'a': 10, 'b': 5}], expected: 20}
+      - {args: [{}, {}], expected: 0, hidden: true}
+  - id: for
+    kind: code
+    require: [for]
+hints:
+  - 'for item, count in stock.items():'
+  - '반복 안에서 result += count * prices[item]'
+solution: |
+  def total_value(stock, prices):
+      result = 0
+      for item, count in stock.items():
+          result += count * prices[item]
+      return result

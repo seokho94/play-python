@@ -4,9 +4,13 @@ version = "0.1.0"
 description = "Python 학습 게임 서버: 실행기와 판정"
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.4",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.5",
+    "sqlalchemy>=2.1.10",
     "typer>=0.29.5",
+    "uvicorn>=0.58.0",
 ]
 
 [project.scripts]
@@ -26,11 +30,16 @@ target-version = "py314"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.isort]
+# backend/alembic/ 폴더 때문에 1st-party로 잘못 분류된다
+known-third-party = ["alembic"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]

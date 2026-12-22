@@ -7,6 +7,7 @@ import typer
 
 from play.config import load_settings
 from play.content.check import check_content
+from play.content.errors import load_error_guides
 from play.content.loader import ContentError, load_stage_file
 from play.executor.base import ExecutorConfigError
 from play.executor.factory import create_executor
@@ -14,7 +15,9 @@ from play.judge.service import judge_stage
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="play-python 서버 도구")
 content_app = typer.Typer(no_args_is_help=True, help="스테이지 파일 관리")
+db_app = typer.Typer(no_args_is_help=True, help="DB 관리")
 app.add_typer(content_app, name="content")
+app.add_typer(db_app, name="db")
 
 
 @app.callback()
@@ -63,7 +66,12 @@ def content_check(
     """모든 스테이지의 스키마, 모범 답안, 시작 코드를 검사한다."""
     settings = load_settings()
     executor = _executor(settings)
-    report = check_content(content_dir or settings.content_dir, executor, settings)
+    directory = content_dir or settings.content_dir
+    report = check_content(directory, executor, settings)
+    try:
+        load_error_guides(directory / "errors.yaml")
+    except ContentError as exc:
+        report.load_errors.extend(exc.messages)
     for message in report.load_errors:
         typer.echo(f"FAIL {message}")
     for stage in report.stages:
@@ -76,6 +84,63 @@ def content_check(
     typer.echo(f"스테이지 {len(report.stages)}개 중 {passed}개 통과")
     if not report.ok:
         raise typer.Exit(1)
+
+
+def _sync(settings) -> None:
+    from play.content.sync import sync_content
+    from play.db import make_engine, make_session_factory
+
+    engine = make_engine(settings.database_url)
+    try:
+        with make_session_factory(engine)() as session:
+            report = sync_content(session, settings.content_dir)
+    except ContentError as exc:
+        for message in exc.messages:
+            typer.echo(f"FAIL {message}", err=True)
+        typer.echo("동기화하지 않았다(DB 변경 없음)", err=True)
+        raise typer.Exit(1) from exc
+    finally:
+        engine.dispose()
+    typer.echo(f"동기화: {report.summary()}")
+
+
+@db_app.command("upgrade")
+def db_upgrade() -> None:
+    """DB 스키마를 최신 마이그레이션으로 올린다."""
+    from play.db import upgrade_db
+
+    upgrade_db(load_settings().database_url)
+    typer.echo("DB 업그레이드 완료")
+
+
+@content_app.command("sync")
+def content_sync() -> None:
+    """스테이지 파일을 DB에 반영한다."""
+    _sync(load_settings())
+
+
+@app.command()
+def serve(port: Annotated[int, typer.Option(help="포트")] = 8000) -> None:
+    """API 서버를 127.0.0.1에서 연다. 개발 모드는 DB 업그레이드와 동기화를 먼저 한다."""
+    import logging
+
+    import uvicorn
+
+    from play.api.app import create_app
+    from play.db import upgrade_db
+
+    settings = load_settings()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    if settings.env == "dev":
+        upgrade_db(settings.database_url)
+        _sync(settings)
+    try:
+        api = create_app(settings)
+    except (ExecutorConfigError, ContentError) as exc:
+        typer.echo(f"오류: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    # 개발 모드는 127.0.0.1 고정(NFR-13)
+    uvicorn.run(api, host="127.0.0.1", port=port)
 
 
 def main() -> None:

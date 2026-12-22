@@ -1,0 +1,58 @@
+# 에러 해설. 키는 예외 클래스 이름이다. 없는 키는 _default를 쓴다.
+# Timeout, MemoryLimit, AbnormalExit, CodeTooLarge는 실행기·판정이 붙이는 이름이다.
+SyntaxError:
+  title: 문법이 맞지 않다
+  explain: Python이 코드를 읽지 못했다. 괄호·따옴표가 닫혔는지, `:`를 빠뜨리지 않았는지 본다.
+  hint: 표시된 줄과 바로 윗줄을 함께 본다. 원인은 윗줄에 있는 경우가 많다.
+IndentationError:
+  title: 들여쓰기가 맞지 않다
+  explain: "`if`, `for`, `while`, `def` 다음 줄은 공백 4칸 들여 써야 한다."
+  hint: 같은 블록에 속한 줄은 들여쓰기 칸 수가 같아야 한다.
+NameError:
+  title: 이름을 찾을 수 없다
+  explain: 정의하지 않은 변수나 함수 이름을 썼다. 철자와 대소문자를 확인한다.
+  hint: 변수는 쓰기 전에 먼저 값을 넣어야 한다. 문자열이라면 따옴표로 감쌌는지 본다.
+TypeError:
+  title: 값의 종류가 맞지 않다
+  explain: 함께 쓸 수 없는 종류의 값을 섞었다. 예를 들어 문자열과 숫자는 `+`로 더할 수 없다.
+  hint: "`int()`, `str()`로 종류를 맞춘다. 함수에 넘긴 값의 개수도 확인한다."
+ValueError:
+  title: 값이 올바르지 않다
+  explain: 종류는 맞지만 쓸 수 없는 값이다. 예를 들어 `int("abc")`는 숫자로 바꿀 수 없다.
+  hint: 바꾸려는 값이 무엇인지 `print()`로 먼저 확인한다.
+IndexError:
+  title: 인덱스가 범위를 벗어났다
+  explain: 리스트나 문자열에 없는 위치를 읽었다. 인덱스는 0부터 시작하고 마지막은 `len() - 1`이다.
+  hint: 반복문의 `range` 끝 값을 확인한다.
+KeyError:
+  title: 딕셔너리에 없는 키다
+  explain: 딕셔너리에 없는 키로 값을 꺼냈다.
+  hint: "`get()`을 쓰면 키가 없을 때 에러 대신 `None`이나 기본값을 받는다."
+ZeroDivisionError:
+  title: 0으로 나눴다
+  explain: 0으로 나누거나 나머지를 구할 수 없다.
+  hint: 나누기 전에 나누는 값이 0인지 확인한다.
+EOFError:
+  title: 입력이 더 없다
+  explain: "`input()`을 준비된 입력보다 많이 불렀다."
+  hint: 목표에 적힌 입력 줄 수만큼만 `input()`을 부른다.
+AbnormalExit:
+  title: 프로그램이 비정상으로 끝났다
+  explain: 프로그램이 결과를 남기지 못하고 끝났다.
+  hint: "`os._exit()` 같은 강제 종료 코드를 지운다."
+CodeTooLarge:
+  title: 코드가 너무 길다
+  explain: 코드는 10KB까지만 실행한다.
+  hint: 반복되는 코드를 반복문이나 함수로 줄인다.
+Timeout:
+  title: 시간 안에 끝나지 않았다
+  explain: 정해진 시간 안에 프로그램이 끝나지 않았다. 끝나지 않는 반복문이 있을 수 있다.
+  hint: "`while` 조건에 쓰는 변수가 반복할 때마다 바뀌는지 확인한다."
+MemoryLimit:
+  title: 메모리를 너무 많이 썼다
+  explain: 프로그램이 쓸 수 있는 메모리를 넘었다.
+  hint: 아주 큰 리스트나 문자열을 만들고 있지 않은지 확인한다.
+_default:
+  title: 실행 중 에러가 났다
+  explain: 아래 원문 메시지와 줄 번호를 확인한다.
+  hint: 에러가 난 줄 앞에서 `print()`로 변수 값을 출력해 본다.

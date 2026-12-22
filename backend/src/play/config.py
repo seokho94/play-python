@@ -6,6 +6,8 @@ from pathlib import Path
 
 # backend/src/play/config.py → 저장소 루트
 REPO_ROOT = Path(__file__).resolve().parents[3]
+BACKEND_DIR = REPO_ROOT / "backend"
+DEFAULT_DATABASE_URL = f"sqlite:///{(REPO_ROOT / 'var' / 'play.db').as_posix()}"
 
 STDOUT_LIMIT_BYTES = 64 * 1024
 STDERR_LIMIT_BYTES = 16 * 1024
@@ -23,6 +25,11 @@ class Settings:
     memory_limit_mb: int = 128
     stdout_limit_bytes: int = STDOUT_LIMIT_BYTES
     stderr_limit_bytes: int = STDERR_LIMIT_BYTES
+    database_url: str = DEFAULT_DATABASE_URL
+
+    @property
+    def errors_file(self) -> Path:
+        return self.content_dir / "errors.yaml"
 
 
 def load_settings() -> Settings:
@@ -34,4 +41,5 @@ def load_settings() -> Settings:
         max_concurrency=int(env.get("PLAY_MAX_CONCURRENCY", "4")),
         time_limit_sec=float(env.get("PLAY_TIME_LIMIT_SEC", "2")),
         memory_limit_mb=int(env.get("PLAY_MEMORY_LIMIT_MB", "128")),
+        database_url=env.get("PLAY_DATABASE_URL", DEFAULT_DATABASE_URL),
     )

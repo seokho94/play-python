@@ -4,11 +4,12 @@
 
 <!-- 무엇을 누구를 위해 만드는지 한 문단으로 적는다. 주 사용 환경, 현재 마일스톤과 상태, 다음 할 일. -->
 
-웹에서 Python 코드를 작성해 서버에서 실행하고 판정받는 공개 학습 게임이다(혼합형: 문제 풀이형 + 캐릭터 조작형). 기획·설계 문서(01~04)를 2026-12-22에 작성했다. M1(실행기와 판정)을 2026-12-22에 완료했다(AC-01~24 통과, main 반영). M2(웹 플레이) 기능 정의서를 작성했고 구현 전이다(`docs/2.feature/M2_웹 플레이 기능 정의서.md`, AC-01~24). 화면 개발은 Node 24.18.0(nvm-windows로 전역 선택, 2026-12-22 확인)을 쓴다.
+웹에서 Python 코드를 작성해 서버에서 실행하고 판정받는 공개 학습 게임이다(혼합형: 문제 풀이형 + 캐릭터 조작형). 기획·설계 문서(01~04)를 2026-12-22에 작성했다. M1(실행기와 판정)을 2026-12-22에 완료했다(AC-01~24 통과, main 반영). M2(웹 플레이)를 2026-12-22에 구현했다(브랜치 `m2-web-play`, AC-01~24 통과, main 병합 전). 다음 할 일은 M3(캐릭터 조작형) 기능 정의서다. M3 전에 게임 API 함수 목록과 세계관(C2)을 정해야 한다. 화면 개발은 Node 24.18.0(nvm-windows로 전역 선택, 2026-12-22 확인)을 쓴다.
 
 - 기준 문서: `docs/1.architecture/play-python 기획·설계서.md`(2026-12-22, 결정 Q1~Q5 반영, 마일스톤 M1~M6)
 - 설계 문서: `docs/1.architecture/01_요구사항 정의서.md`~`04_화면 설계.md`
 - M1: `docs/2.feature/M1_실행기와 판정 기능 정의서.md`, `docs/3.specification/M1_실행기와 판정 개발 명세.md`, `docs/4.issue/M1_개발 이슈.md`
+- M2: `docs/2.feature/M2_웹 플레이 기능 정의서.md`, `docs/3.specification/M2_웹 플레이 개발 명세.md`, `docs/4.issue/M2_개발 이슈.md`
 - 사전 조사: `docs/0.reference/`
   - `아이디어 정리.md`: 컨셉, 판정 방식 5가지
   - `파이썬 기초 조사.md`: 기초 문법 주제, 챕터 순서
@@ -19,16 +20,30 @@
 
 <!-- 작업을 확인하는 명령을 `| 명령 | 내용 |` 표로 적는다: 설치, 실행, 전체 테스트, 테스트 하나만 돌리기, 린트·타입 검사. 실행에 필요한 전제(런타임 버전, 환경 변수, 포트)도 적는다. -->
 
-전제: Python 3.14, uv. 명령은 `backend/`에서 실행한다. 환경 변수는 모두 기본값이 있다(`docs/1.architecture/03_시스템 설계.md` 8절).
+전제: Python 3.14, uv, Node 24.18.0. 환경 변수는 모두 기본값이 있다(`docs/1.architecture/03_시스템 설계.md` 8절). 개발 DB는 `var/play.db`(처음 상태로 돌리려면 서버를 멈추고 `var/play.db*` 삭제).
+
+`backend/`에서:
 
 | 명령 | 내용 |
 | --- | --- |
 | `uv sync` | 의존성 설치 |
+| `uv run play serve` | DB 업그레이드 → 스테이지 동기화 → API 서버 127.0.0.1:8000 |
+| `uv run play db upgrade` | 마이그레이션 |
+| `uv run play content sync` | 스테이지 파일 → DB |
 | `uv run play judge <stage.yaml> <answer.py> [--hints N]` | 스테이지 하나 판정, 결과 JSON |
 | `uv run play content check` | 전체 스테이지 검증(모범 답안 별 3개, 시작 코드 실패) |
 | `uv run pytest` | 전체 시험 |
 | `uv run pytest tests/test_judge.py -k 별점` | 일부 시험 |
 | `uv run ruff check`, `uv run ruff format --check` | 린트, 포맷 |
+
+`frontend/`에서:
+
+| 명령 | 내용 |
+| --- | --- |
+| `npm install` | 의존성 설치 |
+| `npm run dev` | 화면 개발 서버 127.0.0.1:5173(`/api`는 8000으로 프록시). API 서버를 먼저 띄운다 |
+| `npm test` | 화면 시험(Vitest) |
+| `npm run lint`, `npm run typecheck`, `npm run build` | 린트, 타입 검사, 빌드 |
 
 ## 관례
 
@@ -39,6 +54,12 @@
 - 판정 값 비교는 타입을 구분한다(`judge/values.py`). Python `==`로 바꾸지 않는다.
 - ruff가 Python 3.14 기준으로 `except A, B:`(괄호 없음)로 포맷한다. 그대로 둔다.
 - 실행기 시험은 실제 하위 프로세스를 띄운다. 모의 객체로 바꾸지 않는다.
+- 스키마 변경은 Alembic 마이그레이션으로만 한다(`uv run alembic revision --autogenerate -m ... --rev-id 000N`, `backend/`에서).
+- 판정이 있는 API는 동기 함수로 둔다(FastAPI 스레드 풀). 판정 중에는 DB 쓰기를 열지 않는다.
+- 사용자 의존성은 `api/deps.py`의 `UserDep` 하나다. M5 로그인은 여기만 바꾼다.
+- FastAPI 의존성은 `Annotated[..., Depends()]` 별칭으로 쓴다(ruff B008).
+- 화면 확인 창은 `window.confirm` 대신 `ConfirmModal`을 쓴다.
+- TypeScript는 6.0을 쓴다. typescript-eslint가 6.1 미만만 지원한다.
 
 ## 주의
 
@@ -49,3 +70,5 @@
 - 개발은 Docker 없이 로컬 프로세스 실행기와 SQLite로 한다. 로컬 프로세스 실행기는 격리가 아니므로 외부 공개 서버에서 쓰지 않는다(운영은 컨테이너 실행기, M6).
 - DB 전용 기능(PostgreSQL `JSONB` 연산자 등)을 쓰지 않는다. SQLite와 운영 DB를 연결 주소만 바꿔 전환한다.
 - 판정에 쓰는 난수는 시드를 고정한다.
+- `backend/alembic.ini`에 한글을 쓰지 않는다. Alembic이 cp949로 읽어 실패한다.
+- 스테이지 상세 API에 `solution`, 숨은 케이스, 비공개 기대 출력, 변수 기대값, 열지 않은 힌트를 넣지 않는다(`api/routes.py` `public_checks`).

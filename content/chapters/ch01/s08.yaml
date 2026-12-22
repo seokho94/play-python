@@ -1,0 +1,26 @@
+type: quiz
+title: 한 줄로 세 줄 쓰기
+goal: '`첫째 줄`, `둘째 줄`, `셋째 줄`을 한 줄씩 출력하라. 보너스: print 한 번으로 끝낸다.'
+concept: |
+  문자열 안의 `\n`은 줄바꿈이다. 이런 글자를 **이스케이프 문자**라고 한다.
+  ```python
+  print("위\n아래")
+  ```
+starter_code: |
+  print("첫째 줄")
+checks:
+  - id: out
+    kind: output
+    expected: |
+      첫째 줄
+      둘째 줄
+      셋째 줄
+  - id: one-line
+    kind: code
+    max_lines: 1
+    bonus: true
+hints:
+  - '줄을 바꾸고 싶은 자리에 \n을 넣는다.'
+  - 'print("첫째 줄\n둘째 줄\n셋째 줄")'
+solution: |
+  print("첫째 줄\n둘째 줄\n셋째 줄")

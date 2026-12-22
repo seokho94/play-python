@@ -169,15 +169,13 @@ def test_기대값은_ExecJob에_들어가지_않는다(settings, content_dir): 
     )
     dumped = build_job(stage, "pass", settings).model_dump_json()
     assert "EXPECTED_" not in dumped
-    # 예시 스테이지: 코드에 기대값이 없을 때 ExecJob 어디에도 기대값이 없어야 한다
+    # 실제 콘텐츠: ExecJob에 기대값 필드가 구조적으로 없어야 한다.
+    # 짧은 숫자 기대 출력은 제한값 숫자와 겹치므로 문자열 포함 검사 대신 키를 본다
     for path in sorted(content_dir.glob("chapters/*/s*.yaml")):
         loaded = Stage.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
-        job_json = build_job(loaded, "pass", settings).model_dump_json()
-        for check in loaded.checks:
-            if check.kind == "output":
-                assert check.expected.strip() not in job_json
-            if check.kind == "variable" and isinstance(check.expected, str):
-                assert json.dumps(check.expected, ensure_ascii=False) not in job_json
+        job = json.loads(build_job(loaded, "pass", settings).model_dump_json())
+        assert "expected" not in json.dumps(job), path
+        assert all(set(call) == {"id", "name", "args", "kwargs"} for call in job["calls"])
 
 
 @pytest.mark.parametrize(

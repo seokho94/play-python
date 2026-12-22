@@ -1,0 +1,40 @@
+type: grid
+title: 동전 길
+goal: '출구까지 걸으면서 칸마다 동전을 모두 주워라.'
+concept: |
+  반복 안에 `if`를 넣으면 반복할 때마다 조건을 확인한다.
+  ```python
+  while not at_exit():
+      move()
+      if front_is_monster():
+          attack()
+  ```
+starter_code: |
+  while not at_exit():
+      move()
+grid:
+  map: |
+    #########
+    #SCCCCCE#
+    #########
+  dir: E
+  max_actions: 40
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: coins
+    kind: game
+    goal: collect_all
+  - id: while
+    kind: code
+    require: [while]
+hints:
+  - '시작 코드는 출구에 가지만 동전을 줍지 않는다.'
+  - 'move() 다음 줄에 if on_coin(): 을 같은 들여쓰기로 쓴다.'
+  - 'pick()은 if 아래 한 단계 더 들여 쓴다.'
+solution: |
+  while not at_exit():
+      move()
+      if on_coin():
+          pick()

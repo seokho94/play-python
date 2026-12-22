@@ -1,0 +1,29 @@
+type: quiz
+title: 숫자를 글자로
+goal: '`"레벨"`과 `level`을 `+`로 이어 `레벨7`을 만들어 `msg`에 넣고 출력하라.'
+concept: |
+  문자열끼리는 `+`로 이을 수 있다. 숫자를 이으려면 `str()`로 먼저 문자열로 바꾼다.
+  ```python
+  floor = 3
+  print(str(floor) + "층")   # 3층
+  ```
+starter_code: |
+  level = 7
+  msg = "레벨" + level
+  print(msg)
+checks:
+  - id: var
+    kind: variable
+    name: msg
+    expected: '레벨7'
+  - id: out
+    kind: output
+    expected: |
+      레벨7
+hints:
+  - '시작 코드의 에러는 문자열과 정수를 섞어서 난다.'
+  - 'msg = "레벨" + str(level)'
+solution: |
+  level = 7
+  msg = "레벨" + str(level)
+  print(msg)

@@ -1,0 +1,28 @@
+type: quiz
+title: 이름표 주문
+goal: 'f-string으로 `루나 Lv.3`을 출력하라.'
+concept: |
+  따옴표 앞에 `f`를 붙이면 **f-string**이다. 중괄호 `{}` 안에 변수를 쓰면 값이 들어간다. 숫자를 `str()`로 바꿀 필요가 없다.
+  ```python
+  hp = 100
+  print(f"체력 {hp}")   # 체력 100
+  ```
+starter_code: |
+  name = "루나"
+  level = 3
+  print(name + " Lv." + level)
+checks:
+  - id: out
+    kind: output
+    expected: |
+      루나 Lv.3
+  - id: fstring
+    kind: code
+    require: [fstring]
+hints:
+  - '시작 코드는 문자열과 정수를 + 해서 에러가 난다.'
+  - 'print(f"{name} Lv.{level}")'
+solution: |
+  name = "루나"
+  level = 3
+  print(f"{name} Lv.{level}")

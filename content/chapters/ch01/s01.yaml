@@ -1,20 +1,21 @@
 type: quiz
 title: 첫 인사
-goal: 화면에 `Hello, Python!`을 출력하라.
+goal: '화면에 `Hello, Python!`을 출력하라.'
 concept: |
-  `print()`는 괄호 안의 값을 화면에 출력한다. 문자열은 따옴표로 감싼다.
+  `print()`는 괄호 안의 값을 화면에 출력한다. 글자는 따옴표로 감싼다. 이런 값을 **문자열**이라고 한다.
   ```python
   print("안녕")
   ```
 starter_code: |
-  # 아래에 print를 작성한다
+  # 아래에 print를 쓴다
 checks:
   - id: out
     kind: output
     expected: |
       Hello, Python!
 hints:
-  - 출력할 문장을 따옴표로 감싸 `print()` 괄호 안에 넣는다.
-  - "`print(\"Hello, Python!\")`"
+  - '출력할 문장을 따옴표로 감싸 `print()` 괄호 안에 넣는다.'
+  - '대소문자와 쉼표, 느낌표까지 똑같아야 한다.'
+  - 'print("Hello, Python!")'
 solution: |
   print("Hello, Python!")

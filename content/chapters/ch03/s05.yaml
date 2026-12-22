@@ -1,0 +1,32 @@
+type: quiz
+title: 짝수 물약
+goal: '`n`이 짝수면 `True`, 홀수면 `False`를 돌려주게 하라. 보너스: 두 줄로 끝낸다.'
+concept: |
+  `==`는 두 값이 같은지 비교해 `True` 또는 `False`를 만든다. `=`(대입)와 다르다.
+  짝수는 2로 나눈 나머지가 0이다.
+  ```python
+  print(10 % 3 == 1)   # True
+  ```
+starter_code: |
+  def is_even(n):
+      # n이 짝수인지 비교한 결과를 돌려준다
+      return False
+checks:
+  - id: even
+    kind: function
+    name: is_even
+    cases:
+      - {args: [4], expected: true}
+      - {args: [7], expected: false}
+      - {args: [0], expected: true, hidden: true}
+      - {args: [-3], expected: false, hidden: true}
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - 'n % 2가 얼마인지 비교한다.'
+  - 'return n % 2 == 0'
+solution: |
+  def is_even(n):
+      return n % 2 == 0

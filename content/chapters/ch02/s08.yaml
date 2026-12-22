@@ -1,0 +1,24 @@
+type: quiz
+title: 이름을 묻는 문
+goal: '`input()`으로 이름을 한 줄 받아, 이름과 `환영`을 출력하라. 입력은 `루나`가 준비되어 있다.'
+concept: |
+  `input()`은 입력 한 줄을 읽어 문자열로 돌려준다. 이 스테이지는 입력값이 미리 준비되어 있다.
+  ```python
+  pet = input()
+  print(pet, "안녕")
+  ```
+starter_code: |
+  # input()으로 이름을 받는다
+stdin: |
+  루나
+checks:
+  - id: out
+    kind: output
+    expected: |
+      루나 환영
+hints:
+  - 'name = input()'
+  - 'print(name, "환영")'
+solution: |
+  name = input()
+  print(name, "환영")

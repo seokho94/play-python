@@ -1,0 +1,27 @@
+type: quiz
+title: 두루마리 해독
+goal: '암호 `code`를 뒤집고 `_`를 공백으로 바꿔 돌려주게 하라. 보너스: 두 줄로 끝낸다.'
+concept: |
+  지금까지 배운 슬라이싱과 메서드를 함께 쓴다. 예: `"egassem_terces"` → `"secret message"`.
+starter_code: |
+  def decode(code):
+      return code[::-1]
+checks:
+  - id: decode
+    kind: function
+    name: decode
+    cases:
+      - {args: ['egassem_terces'], expected: 'secret message'}
+      - {args: ['ab'], expected: 'ba'}
+      - {args: ['c_b_a'], expected: 'a b c', hidden: true}
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - '시작 코드는 뒤집기까지만 한다.'
+  - '뒤집은 결과에 바로 .replace()를 이어 부른다.'
+  - 'return code[::-1].replace("_", " ")'
+solution: |
+  def decode(code):
+      return code[::-1].replace("_", " ")

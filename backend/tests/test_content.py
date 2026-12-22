@@ -35,14 +35,9 @@ def _write_content(root: Path, stages: dict[str, str]) -> Path:
 def test_예시_스테이지_검사_통과(content_dir, executor, settings):  # AC-21
     report = check_content(content_dir, executor, settings)
     assert report.ok, [(s.stage_id, s.problems) for s in report.stages] + report.load_errors
-    assert [s.stage_id for s in report.stages] == [
-        "ch01-s01",
-        "ch01-s02",
-        "ch01-s03",
-        "ch02-s01",
-        "ch02-s02",
-        "ch02-s03",
-    ]
+    # M4 콘텐츠: 챕터 6개 x 스테이지 10개
+    expected = [f"ch{c:02d}-s{s:02d}" for c in range(1, 7) for s in range(1, 11)]
+    assert [s.stage_id for s in report.stages] == expected
 
 
 def test_필드가_빠지면_파일과_필드_경로를_알린다(tmp_path):  # AC-20

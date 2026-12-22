@@ -1,0 +1,30 @@
+type: quiz
+title: 사칙연산
+goal: '`a`와 `b`의 합, 차, 곱, 나눈 값을 한 줄씩 출력하라.'
+concept: |
+  `+` 더하기, `-` 빼기, `*` 곱하기, `/` 나누기다. `/`의 결과는 나누어떨어져도 실수(`float`)다.
+  ```python
+  print(9 / 3)   # 3.0
+  ```
+starter_code: |
+  a = 12
+  b = 4
+  # 합, 차, 곱, 나눈 값을 출력한다
+checks:
+  - id: out
+    kind: output
+    expected: |
+      16
+      8
+      48
+      3.0
+hints:
+  - 'print(a + b)'
+  - '나머지 세 줄도 연산자만 바꿔 쓴다.'
+solution: |
+  a = 12
+  b = 4
+  print(a + b)
+  print(a - b)
+  print(a * b)
+  print(a / b)

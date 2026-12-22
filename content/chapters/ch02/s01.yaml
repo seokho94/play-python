@@ -1,30 +1,26 @@
-type: grid
-title: 복도 걷기
-goal: 견습 마법사를 출구(E)까지 걸어가게 하라.
+type: quiz
+title: 첫 번째 이름표
+goal: '변수 `potion`에 `3`을 넣고, `potion`을 출력하라.'
 concept: |
-  `move()`를 부르면 바라보는 방향으로 한 칸 걷는다. 한 줄에 하나씩 쓴다.
+  `이름 = 값`은 값에 이름을 붙인다. 이것을 **대입**이라고 한다. 이후에는 이름으로 값을 쓴다.
   ```python
-  move()
-  move()
+  herb = 5
+  print(herb)   # 5
   ```
 starter_code: |
-  # move()로 출구까지 간다
-grid:
-  map: |
-    #######
-    #S...E#
-    #######
-  dir: E
-  max_actions: 20
+  # potion 변수를 만든다
 checks:
-  - id: exit
-    kind: game
-    goal: reach_exit
+  - id: var
+    kind: variable
+    name: potion
+    expected: 3
+  - id: out
+    kind: output
+    expected: |
+      3
 hints:
-  - 출구까지 몇 칸인지 세어 본다.
-  - "`move()`를 4번 쓴다."
+  - '= 왼쪽에 이름, 오른쪽에 값을 쓴다.'
+  - 'print(potion)처럼 따옴표 없이 이름을 쓰면 변수의 값이 나온다.'
 solution: |
-  move()
-  move()
-  move()
-  move()
+  potion = 3
+  print(potion)

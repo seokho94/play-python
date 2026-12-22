@@ -1,0 +1,28 @@
+type: quiz
+title: 안전한 온도
+goal: '`x`가 1보다 크고 10보다 작으면 `True`를 돌려주게 하라. 1과 10은 포함하지 않는다.'
+concept: |
+  비교 연산자: `<`, `<=`, `>`, `>=`, `==`, `!=`(다르다). Python은 비교를 이어 쓸 수 있다.
+  ```python
+  t = 25
+  print(20 <= t <= 30)   # True
+  ```
+starter_code: |
+  def in_range(x):
+      return False
+checks:
+  - id: range
+    kind: function
+    name: in_range
+    cases:
+      - {args: [5], expected: true}
+      - {args: [1], expected: false}
+      - {args: [10], expected: false}
+      - {args: [9], expected: true, hidden: true}
+      - {args: [0], expected: false, hidden: true}
+hints:
+  - '경계값 1과 10은 False여야 한다. <와 <= 중 무엇을 쓸지 정한다.'
+  - 'return 1 < x < 10'
+solution: |
+  def in_range(x):
+      return 1 < x < 10

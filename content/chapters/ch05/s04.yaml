@@ -1,0 +1,44 @@
+type: quiz
+title: 시험 등급
+goal: '점수가 90 이상이면 `"A"`, 80 이상이면 `"B"`, 그 밖에는 `"C"`를 돌려주게 하라.'
+concept: |
+  `elif`는 앞 조건이 거짓일 때 다음 조건을 확인한다. 위에서부터 처음 참인 블록 하나만 실행된다.
+  ```python
+  if hp > 50:
+      state = "건강"
+  elif hp > 0:
+      state = "위험"
+  else:
+      state = "쓰러짐"
+  ```
+starter_code: |
+  def grade(score):
+      if score >= 90:
+          return "A"
+      # 80점 이상이면 "B", 그 밖에는 "C"
+checks:
+  - id: grade
+    kind: function
+    name: grade
+    cases:
+      - {args: [95], expected: 'A'}
+      - {args: [85], expected: 'B'}
+      - {args: [50], expected: 'C'}
+      - {args: [90], expected: 'A', hidden: true}
+      - {args: [80], expected: 'B', hidden: true}
+      - {args: [79], expected: 'C', hidden: true}
+  - id: if
+    kind: code
+    require: [if]
+hints:
+  - '시작 코드는 85점일 때 아무것도 돌려주지 않는다(None).'
+  - 'elif score >= 80: 아래에 return "B"'
+  - '마지막에 else: return "C"'
+solution: |
+  def grade(score):
+      if score >= 90:
+          return "A"
+      elif score >= 80:
+          return "B"
+      else:
+          return "C"

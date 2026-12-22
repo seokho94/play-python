@@ -1,0 +1,27 @@
+type: quiz
+title: 쉬는 날
+goal: '`day`가 `"토"`이거나 `"일"`이면 `True`를 돌려주게 하라.'
+concept: |
+  `or`는 둘 중 하나만 참이어도 참이다. 문자열도 `==`로 비교한다.
+  ```python
+  color = "빨강"
+  print(color == "빨강" or color == "주황")   # True
+  ```
+starter_code: |
+  def is_weekend(day):
+      return day == "토"
+checks:
+  - id: weekend
+    kind: function
+    name: is_weekend
+    cases:
+      - {args: ['토'], expected: true}
+      - {args: ['일'], expected: true}
+      - {args: ['월'], expected: false}
+      - {args: ['금'], expected: false, hidden: true}
+hints:
+  - '시작 코드는 일요일을 놓친다.'
+  - 'or 뒤에 day == "일"을 붙인다.'
+solution: |
+  def is_weekend(day):
+      return day == "토" or day == "일"

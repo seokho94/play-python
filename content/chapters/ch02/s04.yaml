@@ -1,0 +1,32 @@
+type: quiz
+title: 금화 장부
+goal: '`gold`에서 30을 쓰고 5를 얻은 결과를 `gold`에 남기고 출력하라. `-=`와 `+=`를 쓴다.'
+concept: |
+  `x = x + 3`은 `x += 3`으로 줄여 쓴다. `-=`, `*=`도 같다.
+  ```python
+  score = 10
+  score += 3
+  score -= 1
+  print(score)   # 12
+  ```
+starter_code: |
+  gold = 100
+  # 30을 쓰고 5를 얻는다
+  print(gold)
+checks:
+  - id: var
+    kind: variable
+    name: gold
+    expected: 75
+  - id: out
+    kind: output
+    expected: |
+      75
+hints:
+  - '쓰는 것은 빼기, 얻는 것은 더하기다.'
+  - 'gold -= 30 다음 줄에 gold += 5'
+solution: |
+  gold = 100
+  gold -= 30
+  gold += 5
+  print(gold)

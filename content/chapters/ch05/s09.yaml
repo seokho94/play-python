@@ -1,0 +1,36 @@
+type: quiz
+title: 미궁 입장료
+goal: '나이가 8 미만이면 0원, 그 밖에는 회원이면 500원, 아니면 1000원을 돌려주게 하라.'
+concept: |
+  `return`을 만나면 함수는 바로 끝난다. 그래서 앞에서 걸러 낸 경우는 뒤의 조건을 보지 않는다.
+  `is_member`는 `True` 또는 `False`다. 참·거짓 값은 그대로 조건에 쓴다.
+  ```python
+  if is_open:
+      print("들어간다")
+  ```
+starter_code: |
+  def ticket_price(age, is_member):
+      return 1000
+checks:
+  - id: price
+    kind: function
+    name: ticket_price
+    cases:
+      - {args: [5, false], expected: 0}
+      - {args: [20, true], expected: 500}
+      - {args: [20, false], expected: 1000}
+      - {args: [8, true], expected: 500, hidden: true}
+      - {args: [7, true], expected: 0, hidden: true}
+  - id: if
+    kind: code
+    require: [if]
+hints:
+  - '나이 조건을 가장 먼저 확인한다.'
+  - 'if age < 8: return 0 다음에 if is_member: return 500'
+solution: |
+  def ticket_price(age, is_member):
+      if age < 8:
+          return 0
+      if is_member:
+          return 500
+      return 1000

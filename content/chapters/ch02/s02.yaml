@@ -1,46 +1,36 @@
-type: grid
-title: 벽을 따라서
-goal: |
-  `while`로 벽까지 걸어간 뒤 방향을 바꿔 출구(E)로 가라. 보너스: 가는 길의 동전(C)을 줍는다.
+type: quiz
+title: 이름과 학교
+goal: '변수 `name`에 `"루나"`, 변수 `school`에 `"마법 학교"`를 넣고 `루나 마법 학교`를 출력하라. 보너스: 세 줄로 끝낸다.'
 concept: |
-  `while 조건:`은 조건이 참인 동안 반복한다. `front_is_clear()`는 앞 칸이 비었는지 알려준다.
+  변수에는 문자열도 넣을 수 있다. print에 변수 여러 개를 쉼표로 넣으면 공백으로 이어 출력한다.
   ```python
-  while front_is_clear():
-      move()
+  pet = "부엉이"
+  color = "흰색"
+  print(color, pet)   # 흰색 부엉이
   ```
 starter_code: |
-  # while과 front_is_clear()로 벽까지 간다
-grid:
-  map: |
-    #######
-    #S..C.#
-    #.###.#
-    #...M.E
-    #######
-  dir: E
-  max_actions: 50
+  name = "루나"
 checks:
-  - id: exit
-    kind: game
-    goal: reach_exit
-  - id: coins
-    kind: game
-    goal: collect_all
-    bonus: true
-  - id: loop
+  - id: name
+    kind: variable
+    name: name
+    expected: '루나'
+  - id: school
+    kind: variable
+    name: school
+    expected: '마법 학교'
+  - id: out
+    kind: output
+    expected: |
+      루나 마법 학교
+  - id: short
     kind: code
-    require: [while]
+    max_lines: 3
+    bonus: true
 hints:
-  - 오른쪽 벽까지 간 다음 아래로, 다시 오른쪽으로 간다.
-  - "걷는 반복문 안에서 `if on_coin(): pick()`으로 동전을 줍는다."
-  - "`turn_right()`로 아래를 보고, 벽까지 걸은 뒤 `turn_left()`와 `move()`를 한 번 한다."
+  - 'school 변수를 만든다.'
+  - 'print(name, school)'
 solution: |
-  while front_is_clear():
-      move()
-      if on_coin():
-          pick()
-  turn_right()
-  while front_is_clear():
-      move()
-  turn_left()
-  move()
+  name = "루나"
+  school = "마법 학교"
+  print(name, school)

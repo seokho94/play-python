@@ -1,0 +1,48 @@
+type: grid
+title: 미궁의 첫 관문
+goal: '배운 `if`를 모두 써서 출구로 가라. 몬스터는 반드시 물리친다. 보너스: 동전을 줍는다.'
+concept: |
+  지금까지 배운 함수와 `if`, `not`을 함께 쓴다. 칸마다 앞과 발밑을 확인한다.
+starter_code: |
+  # 앞에서 배운 if를 모두 쓴다
+grid:
+  map: |
+    #######
+    #S.C.##
+    ####M##
+    ####.E#
+    #######
+  dir: E
+  max_actions: 30
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: monster
+    kind: game
+    goal: defeat_all
+  - id: coins
+    kind: game
+    goal: collect_all
+    bonus: true
+  - id: if
+    kind: code
+    require: [if]
+hints:
+  - '오른쪽 끝까지 가면 벽이다. 돌아서면 앞에 몬스터가 있다.'
+  - '막히면 turn_right(), 앞에 몬스터가 있으면 attack()'
+  - '아래로 두 칸 걸은 뒤 turn_left()와 move()로 출구에 닿는다.'
+solution: |
+  move()
+  move()
+  if on_coin():
+      pick()
+  move()
+  if not front_is_clear():
+      turn_right()
+  if front_is_monster():
+      attack()
+  move()
+  move()
+  turn_left()
+  move()

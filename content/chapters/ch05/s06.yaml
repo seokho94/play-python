@@ -1,0 +1,38 @@
+type: quiz
+title: 가장 큰 마법석
+goal: '`max()` 없이 세 수 중 가장 큰 수를 돌려주게 하라.'
+concept: |
+  조건에 `and`를 쓰면 두 비교를 한 번에 확인한다. 같은 값이 있을 때도 맞게 동작하는지 생각한다.
+  ```python
+  if a >= b and a >= c:
+      ...
+  ```
+starter_code: |
+  def max_of_three(a, b, c):
+      return a
+checks:
+  - id: max3
+    kind: function
+    name: max_of_three
+    cases:
+      - {args: [1, 2, 3], expected: 3}
+      - {args: [9, 4, 7], expected: 9}
+      - {args: [5, 8, 2], expected: 8}
+      - {args: [3, 3, 1], expected: 3, hidden: true}
+      - {args: [-1, -5, -3], expected: -1, hidden: true}
+  - id: rules
+    kind: code
+    require: [if]
+    forbid: ['call:max']
+hints:
+  - 'a가 b와 c 둘 다보다 크거나 같으면 a가 가장 크다.'
+  - 'a가 아니라면 b와 c만 비교하면 된다.'
+  - 'if a >= b and a >= c: / elif b >= c: / else:'
+solution: |
+  def max_of_three(a, b, c):
+      if a >= b and a >= c:
+          return a
+      elif b >= c:
+          return b
+      else:
+          return c

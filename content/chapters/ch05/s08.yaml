@@ -1,0 +1,38 @@
+type: grid
+title: 막히면 왼쪽
+goal: '앞이 막혀 있으면 왼쪽으로 돌아 출구로 가라. 조건에 `not`을 쓴다.'
+concept: |
+  `not`은 참과 거짓을 뒤집는다. `not front_is_clear()`는 앞이 막혔을 때 `True`다. `turn_left()`는 왼쪽으로 돈다.
+  ```python
+  if not on_coin():
+      move()
+  ```
+starter_code: |
+  move()
+  move()
+grid:
+  map: |
+    #####
+    ##E##
+    ##.##
+    #S.##
+    #####
+  dir: E
+  max_actions: 20
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: if
+    kind: code
+    require: [if]
+hints:
+  - '한 칸 걸으면 앞이 벽이다.'
+  - 'if not front_is_clear(): 아래에 turn_left()'
+  - '왼쪽으로 돈 뒤 위로 두 칸 걷는다.'
+solution: |
+  move()
+  if not front_is_clear():
+      turn_left()
+  move()
+  move()

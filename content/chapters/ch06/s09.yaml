@@ -1,0 +1,39 @@
+type: quiz
+title: 두 배로 자라는 덩굴
+goal: '`2 ** n`이 `limit`보다 커지는 가장 작은 `n`을 돌려주게 하라. `while`을 쓴다.'
+concept: |
+  `while`은 문제 풀이에도 쓴다. 조건이 거짓이 될 때까지 값을 바꾸며 반복한다.
+  ```python
+  k = 1
+  while k * k < 20:
+      k += 1
+  print(k)   # 5
+  ```
+starter_code: |
+  def power_over(limit):
+      n = 0
+      # 2 ** n이 limit보다 커질 때까지 n을 늘린다
+      return n
+checks:
+  - id: power
+    kind: function
+    name: power_over
+    cases:
+      - {args: [10], expected: 4}
+      - {args: [1], expected: 1}
+      - {args: [100], expected: 7}
+      - {args: [0], expected: 0, hidden: true}
+      - {args: [1000], expected: 10, hidden: true}
+  - id: while
+    kind: code
+    require: [while]
+hints:
+  - '2 ** n이 limit 이하인 동안 반복한다.'
+  - 'while 2 ** n <= limit:'
+  - '반복 안에서 n += 1'
+solution: |
+  def power_over(limit):
+      n = 0
+      while 2 ** n <= limit:
+          n += 1
+      return n

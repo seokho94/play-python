@@ -1,0 +1,44 @@
+type: grid
+title: 두 가지 확인
+goal: '동전은 줍고, 몬스터는 물리치고 출구로 가라.'
+concept: |
+  `if`는 여러 번 쓸 수 있다. 칸마다 무엇이 있는지 확인하고 알맞은 행동을 고른다.
+starter_code: |
+  move()
+  move()
+  move()
+  move()
+  move()
+grid:
+  map: |
+    ########
+    #S.CM.E#
+    ########
+  dir: E
+  max_actions: 20
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: coins
+    kind: game
+    goal: collect_all
+  - id: monster
+    kind: game
+    goal: defeat_all
+  - id: if
+    kind: code
+    require: [if]
+hints:
+  - '동전 칸에 서서 줍고, 그 자리에서 앞의 몬스터를 확인한다.'
+  - '두 칸 걸은 뒤 if on_coin(): pick() 다음 if front_is_monster(): attack()'
+solution: |
+  move()
+  move()
+  if on_coin():
+      pick()
+  if front_is_monster():
+      attack()
+  move()
+  move()
+  move()

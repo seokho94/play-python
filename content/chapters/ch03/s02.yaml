@@ -1,0 +1,31 @@
+type: quiz
+title: 금화 나누기
+goal: '금화 17개를 5명에게 똑같이 나눈다. 한 명이 받는 금화와 남는 금화를 차례로 출력하라. 보너스: 네 줄로 끝낸다.'
+concept: |
+  `//`는 몫, `%`는 나머지를 구한다.
+  ```python
+  print(7 // 2)   # 3
+  print(7 % 2)    # 1
+  ```
+starter_code: |
+  gold = 17
+  people = 5
+  # 몫과 나머지를 출력한다
+checks:
+  - id: out
+    kind: output
+    expected: |
+      3
+      2
+  - id: short
+    kind: code
+    max_lines: 4
+    bonus: true
+hints:
+  - '몫은 한 명이 받는 금화, 나머지는 남는 금화다.'
+  - 'print(gold // people)과 print(gold % people)'
+solution: |
+  gold = 17
+  people = 5
+  print(gold // people)
+  print(gold % people)

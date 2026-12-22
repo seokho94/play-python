@@ -1,0 +1,27 @@
+type: quiz
+title: 주문을 쓸 수 있는가
+goal: '마나가 10 이상이고 레벨이 3 이상일 때만 `True`를 돌려주게 하라.'
+concept: |
+  `and`는 양쪽이 모두 참일 때 참이다. `or`는 한쪽만 참이어도 참이다.
+  ```python
+  hp = 30
+  print(hp > 0 and hp < 50)   # True
+  ```
+starter_code: |
+  def can_cast(mana, level):
+      return mana >= 10
+checks:
+  - id: cast
+    kind: function
+    name: can_cast
+    cases:
+      - {args: [10, 3], expected: true}
+      - {args: [9, 5], expected: false}
+      - {args: [20, 2], expected: false}
+      - {args: [50, 10], expected: true, hidden: true}
+hints:
+  - '시작 코드는 레벨 조건이 빠졌다.'
+  - 'return mana >= 10 and level >= 3'
+solution: |
+  def can_cast(mana, level):
+      return mana >= 10 and level >= 3

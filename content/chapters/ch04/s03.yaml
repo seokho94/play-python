@@ -1,0 +1,24 @@
+type: quiz
+title: 숨은 단어
+goal: '`secret`에서 가운데 `MAGIC`만 잘라 출력하라.'
+concept: |
+  `문자열[시작:끝]`은 시작 번호부터 끝 번호 **바로 앞**까지 자른다. 이것을 **슬라이싱**이라고 한다.
+  ```python
+  s = "abcdef"
+  print(s[1:4])   # bcd
+  ```
+starter_code: |
+  secret = "xxMAGICxx"
+  # MAGIC만 잘라 출력한다
+checks:
+  - id: out
+    kind: output
+    expected: |
+      MAGIC
+hints:
+  - 'M의 번호는 2다. C의 번호는 6이다.'
+  - '끝 번호는 포함되지 않으므로 6 다음 번호를 쓴다.'
+  - 'print(secret[2:7])'
+solution: |
+  secret = "xxMAGICxx"
+  print(secret[2:7])

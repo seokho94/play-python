@@ -1,0 +1,39 @@
+type: grid
+title: 빛나는 동전
+goal: '지나는 칸에 동전(노란 원)이 있으면 줍고 출구로 가라.'
+concept: |
+  `on_coin()`은 지금 칸에 동전이 있으면 `True`, `pick()`은 지금 칸의 동전을 줍는다.
+  ```python
+  if on_coin():
+      pick()
+  ```
+starter_code: |
+  move()
+  move()
+  move()
+grid:
+  map: |
+    ######
+    #SC.E#
+    ######
+  dir: E
+  max_actions: 20
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: coins
+    kind: game
+    goal: collect_all
+  - id: if
+    kind: code
+    require: [if]
+hints:
+  - '시작 코드는 출구에 가지만 동전을 줍지 않는다.'
+  - '첫 move() 다음에 if on_coin(): 과 pick()을 넣는다.'
+solution: |
+  move()
+  if on_coin():
+      pick()
+  move()
+  move()

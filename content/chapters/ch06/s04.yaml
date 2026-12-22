@@ -1,0 +1,30 @@
+type: quiz
+title: 별 모으기
+goal: '`for`와 `range`로 1부터 100까지 더해 `total`에 넣어라.'
+concept: |
+  `range(a, b)`는 a부터 b **바로 앞**까지의 수를 차례로 만든다. `for i in range(...)`의 `i`에 수가 하나씩 들어간다.
+  ```python
+  s = 0
+  for i in range(1, 4):
+      s += i
+  print(s)   # 6
+  ```
+starter_code: |
+  total = 0
+  # for와 range로 1부터 100까지 더한다
+checks:
+  - id: total
+    kind: variable
+    name: total
+    expected: 5050
+  - id: for
+    kind: code
+    require: [for]
+hints:
+  - 'range(1, 100)은 100을 포함하지 않는다.'
+  - 'for i in range(1, 101):'
+  - '반복 안에서 total += i'
+solution: |
+  total = 0
+  for i in range(1, 101):
+      total += i

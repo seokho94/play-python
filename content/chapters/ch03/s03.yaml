@@ -1,0 +1,21 @@
+type: quiz
+title: 거듭제곱
+goal: '2의 10제곱과 3의 4제곱을 한 줄씩 출력하라.'
+concept: |
+  `**`는 거듭제곱이다. `2 ** 3`은 2를 세 번 곱한 8이다.
+  ```python
+  print(5 ** 2)   # 25
+  ```
+starter_code: |
+  # ** 연산자를 쓴다
+checks:
+  - id: out
+    kind: output
+    expected: |
+      1024
+      81
+hints:
+  - 'print(2 ** 10)'
+solution: |
+  print(2 ** 10)
+  print(3 ** 4)

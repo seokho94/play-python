@@ -1,0 +1,50 @@
+type: grid
+title: 막다른 벽
+goal: '앞이 비었으면 걷고, 막혔으면 오른쪽으로 돌아 출구로 가라. 보너스: 동전을 줍는다.'
+concept: |
+  `else:` 아래 줄은 `if` 조건이 거짓일 때 실행된다. `front_is_clear()`는 앞으로 걸을 수 있으면 `True`다. `turn_right()`는 오른쪽으로 돈다.
+  ```python
+  if front_is_clear():
+      move()
+  else:
+      turn_right()
+  ```
+starter_code: |
+  move()
+  move()
+  move()
+grid:
+  map: |
+    #####
+    #SC.#
+    ###.#
+    ###E#
+    #####
+  dir: E
+  max_actions: 20
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: coins
+    kind: game
+    goal: collect_all
+    bonus: true
+  - id: if
+    kind: code
+    require: [if]
+hints:
+  - '두 칸 걸으면 앞이 벽이다. 그 자리에서 if-else를 쓴다.'
+  - '오른쪽으로 돈 뒤에는 아래로 두 칸 걷는다.'
+  - '보너스: 첫 move() 다음에 if on_coin(): pick()'
+solution: |
+  move()
+  if on_coin():
+      pick()
+  move()
+  if front_is_clear():
+      move()
+  else:
+      turn_right()
+  move()
+  move()

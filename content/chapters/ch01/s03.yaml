@@ -1,31 +1,23 @@
 type: quiz
-title: 두 배 주문
-goal: 숫자 `n`을 받아 두 배를 돌려주는 함수 `double(n)`을 만들어라.
+title: 숫자도 출력된다
+goal: '숫자 `2026`과 `3.14`를 따옴표 없이 한 줄씩 출력하라.'
 concept: |
-  `def`로 함수를 만들고 `return`으로 결과를 돌려준다.
+  숫자는 따옴표 없이 쓴다. 소수점이 있는 숫자도 그대로 쓴다.
   ```python
-  def add_one(n):
-      return n + 1
+  print(7)
+  print(0.5)
   ```
 starter_code: |
-  def double(n):
-      # 여기에 작성
-      pass
+  # 숫자는 따옴표가 필요 없다
 checks:
-  - id: double
-    kind: function
-    name: double
-    cases:
-      - {args: [2], expected: 4}
-      - {args: [5], expected: 10}
-      - {args: [0], expected: 0, hidden: true}
-      - {args: [-3], expected: -6, hidden: true}
-  - id: syntax
-    kind: code
-    require: [def, return]
+  - id: out
+    kind: output
+    expected: |
+      2026
+      3.14
 hints:
-  - "`print`로 출력하지 말고 `return`으로 돌려준다."
-  - "`return n * 2`"
+  - 'print를 두 번 쓴다.'
+  - 'print(2026)'
 solution: |
-  def double(n):
-      return n * 2
+  print(2026)
+  print(3.14)

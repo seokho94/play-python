@@ -1,0 +1,26 @@
+type: quiz
+title: 구분자 바꾸기
+goal: '`2026-12-25`와 `불꽃/얼음/번개`를 한 줄씩 출력하라. 값은 쉼표로 나눠 넣고, 사이 글자는 `sep`로 바꾼다.'
+concept: |
+  `sep=`로 값 사이에 들어갈 글자를 바꾼다. 기본값은 공백이다.
+  ```python
+  print("a", "b", "c", sep=".")   # a.b.c
+  ```
+starter_code: |
+  print("2026", "12", "25")
+checks:
+  - id: out
+    kind: output
+    expected: |
+      2026-12-25
+      불꽃/얼음/번개
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - '첫 줄은 sep="-"를 쓴다.'
+  - 'print("2026", "12", "25", sep="-")'
+solution: |
+  print("2026", "12", "25", sep="-")
+  print("불꽃", "얼음", "번개", sep="/")

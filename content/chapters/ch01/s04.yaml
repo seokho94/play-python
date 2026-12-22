@@ -1,0 +1,26 @@
+type: quiz
+title: 잠자는 주문
+goal: '`얼음` 줄을 주석으로 바꿔서 `불꽃`과 `번개`만 출력되게 하라.'
+concept: |
+  `#` 뒤에 쓴 내용은 **주석**이다. Python은 주석을 실행하지 않는다. 설명을 남기거나 코드를 잠시 끌 때 쓴다.
+  ```python
+  # 이 줄은 실행되지 않는다
+  print("실행된다")
+  ```
+starter_code: |
+  print("불꽃")
+  print("얼음")
+  print("번개")
+checks:
+  - id: out
+    kind: output
+    expected: |
+      불꽃
+      번개
+hints:
+  - '지우지 말고 줄 맨 앞에 기호 하나를 붙인다.'
+  - '# print("얼음")'
+solution: |
+  print("불꽃")
+  # print("얼음")
+  print("번개")

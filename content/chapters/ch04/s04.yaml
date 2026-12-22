@@ -1,0 +1,31 @@
+type: quiz
+title: 거울 문자
+goal: '`text`를 거꾸로 뒤집어 돌려주게 하라. 보너스: 두 줄로 끝낸다.'
+concept: |
+  슬라이싱에 세 번째 값(간격)을 줄 수 있다. 간격이 `-1`이면 뒤에서부터 읽는다.
+  ```python
+  print("12345"[::2])    # 135
+  print("12345"[::-1])   # 54321
+  ```
+starter_code: |
+  def reverse(text):
+      return text
+checks:
+  - id: reverse
+    kind: function
+    name: reverse
+    cases:
+      - {args: ['abc'], expected: 'cba'}
+      - {args: ['마법'], expected: '법마'}
+      - {args: ['level'], expected: 'level', hidden: true}
+      - {args: [''], expected: '', hidden: true}
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - '시작과 끝을 비우고 간격만 쓴다.'
+  - 'return text[::-1]'
+solution: |
+  def reverse(text):
+      return text[::-1]

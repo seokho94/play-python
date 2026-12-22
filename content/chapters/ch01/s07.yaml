@@ -1,0 +1,24 @@
+type: quiz
+title: 줄을 바꾸지 않는 주문
+goal: '두 print를 그대로 두고, 첫 번째 print에 `end`를 넣어 `마법 학교`가 한 줄에 출력되게 하라.'
+concept: |
+  `print()`는 출력 끝에 줄바꿈을 붙인다. `end=`로 끝에 붙일 글자를 바꾼다.
+  ```python
+  print("가", end="")
+  print("나")   # 가나
+  ```
+starter_code: |
+  print("마법")
+  print("학교")
+checks:
+  - id: out
+    kind: output
+    expected: |
+      마법 학교
+hints:
+  - '두 단어 사이에는 공백이 하나 있다.'
+  - 'end=" "'
+  - 'print("마법", end=" ")'
+solution: |
+  print("마법", end=" ")
+  print("학교")

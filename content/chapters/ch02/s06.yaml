@@ -1,0 +1,30 @@
+type: quiz
+title: 글자를 숫자로
+goal: '문자열 `"42"`를 정수로 바꿔 `number`에 넣고, `number + 8`을 출력하라.'
+concept: |
+  문자열 `"42"`와 숫자 `42`는 다르다. 문자열에 숫자를 더하면 `TypeError`가 난다.
+  `int()`는 문자열을 정수로 바꾼다.
+  ```python
+  age = int("12")
+  print(age + 1)   # 13
+  ```
+starter_code: |
+  text = "42"
+  number = text
+  print(number + 8)
+checks:
+  - id: var
+    kind: variable
+    name: number
+    expected: 42
+  - id: out
+    kind: output
+    expected: |
+      50
+hints:
+  - '시작 코드를 실행해 에러 메시지를 읽어 본다.'
+  - 'number = int(text)'
+solution: |
+  text = "42"
+  number = int(text)
+  print(number + 8)

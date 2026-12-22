@@ -1,0 +1,42 @@
+type: quiz
+title: 재료의 종류
+goal: '`a`, `b`, `c`, `d`의 자료형을 `type()`으로 차례로 출력하라.'
+concept: |
+  값에는 종류가 있다. 이것을 **자료형**이라고 한다. `type()`은 값의 자료형을 알려준다.
+
+  | 예 | 자료형 |
+  | --- | --- |
+  | `3` | `int`(정수) |
+  | `3.0` | `float`(실수) |
+  | `"3"` | `str`(문자열) |
+  | `True`, `False` | `bool`(참·거짓) |
+
+  ```python
+  print(type(10))   # <class 'int'>
+  ```
+starter_code: |
+  a = 3
+  b = "3"
+  c = 3.0
+  d = True
+  # 네 변수의 자료형을 출력한다
+checks:
+  - id: out
+    kind: output
+    expected: |
+      <class 'int'>
+      <class 'str'>
+      <class 'float'>
+      <class 'bool'>
+hints:
+  - 'print 안에 type(a)를 넣는다.'
+  - 'print(type(a))를 네 변수에 대해 쓴다.'
+solution: |
+  a = 3
+  b = "3"
+  c = 3.0
+  d = True
+  print(type(a))
+  print(type(b))
+  print(type(c))
+  print(type(d))

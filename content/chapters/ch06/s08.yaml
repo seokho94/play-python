@@ -1,0 +1,33 @@
+type: grid
+title: 몬스터 무리
+goal: '길을 막은 몬스터를 모두 물리치고 출구에 도착하라.'
+concept: |
+  몬스터가 연달아 있어도 같은 규칙을 반복하면 된다. 걷기 전에 앞을 확인한다.
+starter_code: |
+  while not at_exit():
+      move()
+grid:
+  map: |
+    ##########
+    #S.M.MM.E#
+    ##########
+  dir: E
+  max_actions: 40
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: monster
+    kind: game
+    goal: defeat_all
+  - id: while
+    kind: code
+    require: [while]
+hints:
+  - '시작 코드는 첫 몬스터에 부딪힌다.'
+  - 'move() 앞에 if front_is_monster(): attack()을 넣는다.'
+solution: |
+  while not at_exit():
+      if front_is_monster():
+          attack()
+      move()

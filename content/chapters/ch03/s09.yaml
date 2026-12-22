@@ -1,0 +1,35 @@
+type: quiz
+title: 모래시계
+goal: '`seconds`(3725초)를 시간 `h`, 분 `m`, 초 `s`로 나눠 변수에 넣어라.'
+concept: |
+  큰 단위부터 몫으로 떼어 내고, 남은 값은 나머지로 구한다. 1시간은 3600초, 1분은 60초다.
+  ```python
+  total = 130
+  minutes = total // 60   # 2
+  rest = total % 60       # 10
+  ```
+starter_code: |
+  seconds = 3725
+  # h, m, s를 구한다
+checks:
+  - id: h
+    kind: variable
+    name: h
+    expected: 1
+  - id: m
+    kind: variable
+    name: m
+    expected: 2
+  - id: s
+    kind: variable
+    name: s
+    expected: 5
+hints:
+  - 'h = seconds // 3600'
+  - '분은 3600으로 나눈 나머지를 다시 60으로 나눈 몫이다.'
+  - 'm = seconds % 3600 // 60, s = seconds % 60'
+solution: |
+  seconds = 3725
+  h = seconds // 3600
+  m = seconds % 3600 // 60
+  s = seconds % 60

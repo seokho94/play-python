@@ -1,0 +1,41 @@
+type: grid
+title: 문 앞의 몬스터
+goal: '몬스터(빨간 마름모)가 앞에 있으면 물리치고 출구(초록 문)로 가라. `if`를 쓴다.'
+concept: |
+  `move()`는 바라보는 방향으로 한 칸 걷는다. 몬스터 칸으로 걸으면 부딪혀 멈춘다.
+  `front_is_monster()`는 앞에 몬스터가 있으면 `True`를 돌려준다. `if 조건:` 아래 **들여 쓴 줄**은 조건이 참일 때만 실행된다.
+  ```python
+  if front_is_monster():
+      attack()
+  ```
+starter_code: |
+  move()
+  move()
+grid:
+  map: |
+    #######
+    #S.M.E#
+    #######
+  dir: E
+  max_actions: 20
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: monster
+    kind: game
+    goal: defeat_all
+  - id: if
+    kind: code
+    require: [if]
+hints:
+  - '시작 코드를 실행해 어디서 부딪히는지 본다.'
+  - '한 칸 걸은 뒤 if front_is_monster(): 아래에 attack()을 쓴다.'
+  - '몬스터를 물리친 뒤 출구까지 move()를 세 번 더 한다.'
+solution: |
+  move()
+  if front_is_monster():
+      attack()
+  move()
+  move()
+  move()

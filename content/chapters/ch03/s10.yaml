@@ -1,0 +1,26 @@
+type: quiz
+title: 물약 가게 거스름돈
+goal: '가진 돈 `money`로 `price`원짜리 물약을 `count`개 사고 남는 돈을 돌려주게 하라. 보너스: 두 줄로 끝낸다.'
+concept: |
+  지금까지 배운 연산자와 우선순위를 함께 쓴다.
+starter_code: |
+  def change(money, price, count):
+      return money - price
+checks:
+  - id: change
+    kind: function
+    name: change
+    cases:
+      - {args: [1000, 300, 2], expected: 400}
+      - {args: [500, 100, 5], expected: 0}
+      - {args: [1200, 250, 3], expected: 450, hidden: true}
+  - id: short
+    kind: code
+    max_lines: 2
+    bonus: true
+hints:
+  - '물약값은 price에 count를 곱한 값이다.'
+  - 'return money - price * count'
+solution: |
+  def change(money, price, count):
+      return money - price * count

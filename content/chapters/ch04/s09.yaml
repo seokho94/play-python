@@ -1,0 +1,25 @@
+type: quiz
+title: 먼지 털기
+goal: '`text`의 앞뒤 공백을 없애고 소문자로 바꿔 돌려주게 하라.'
+concept: |
+  `strip()`은 앞뒤의 공백·탭·줄바꿈을 없앤다. 메서드는 이어서 부를 수 있다.
+  ```python
+  print("  Hi ".strip().upper())   # HI
+  ```
+starter_code: |
+  def clean(text):
+      return text.lower()
+checks:
+  - id: clean
+    kind: function
+    name: clean
+    cases:
+      - {args: ['  Hello  '], expected: 'hello'}
+      - {args: ['PYTHON'], expected: 'python'}
+      - {args: ["\tMix Ed \n"], expected: 'mix ed', hidden: true}
+hints:
+  - '시작 코드는 앞뒤 공백을 남긴다.'
+  - 'return text.strip().lower()'
+solution: |
+  def clean(text):
+      return text.strip().lower()

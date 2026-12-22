@@ -1,0 +1,26 @@
+type: quiz
+title: 첫 글자와 끝 글자
+goal: '`word`의 첫 글자와 마지막 글자를 한 줄씩 출력하라.'
+concept: |
+  문자열의 각 글자는 번호(**인덱스**)로 꺼낸다. 번호는 0부터 시작한다. `-1`은 마지막 글자다.
+  ```python
+  s = "마법사"
+  print(s[0])    # 마
+  print(s[-1])   # 사
+  ```
+starter_code: |
+  word = "python"
+  print(word[1])
+checks:
+  - id: out
+    kind: output
+    expected: |
+      p
+      n
+hints:
+  - '시작 코드는 y를 출력한다. 첫 글자의 번호는 1이 아니다.'
+  - 'print(word[0])과 print(word[-1])'
+solution: |
+  word = "python"
+  print(word[0])
+  print(word[-1])

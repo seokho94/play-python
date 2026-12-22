@@ -1,0 +1,26 @@
+type: quiz
+title: 기호 지우기
+goal: '`text`의 `#`을 모두 공백으로 바꿔 돌려주게 하라.'
+concept: |
+  `replace(찾을 것, 바꿀 것)`은 찾은 부분을 모두 바꾼 새 문자열을 돌려준다.
+  ```python
+  print("a-b-c".replace("-", "+"))   # a+b+c
+  ```
+starter_code: |
+  def fix(text):
+      return text
+checks:
+  - id: fix
+    kind: function
+    name: fix
+    cases:
+      - {args: ['마법#학교'], expected: '마법 학교'}
+      - {args: ['불#꽃#놀이'], expected: '불 꽃 놀이'}
+      - {args: ['a#b#c'], expected: 'a b c', hidden: true}
+      - {args: ['기호없음'], expected: '기호없음', hidden: true}
+hints:
+  - 'replace의 첫 값은 "#", 둘째 값은 " "다.'
+  - 'return text.replace("#", " ")'
+solution: |
+  def fix(text):
+      return text.replace("#", " ")

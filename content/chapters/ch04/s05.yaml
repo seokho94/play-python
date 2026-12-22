@@ -1,0 +1,25 @@
+type: quiz
+title: 외치는 주문
+goal: '`text`를 모두 대문자로 바꾸고 끝에 `!`를 붙여 돌려주게 하라.'
+concept: |
+  문자열 뒤에 `.`을 찍고 부르는 함수를 **메서드**라고 한다. `upper()`는 대문자로, `lower()`는 소문자로 바꾼 새 문자열을 돌려준다.
+  ```python
+  print("Hello".lower())   # hello
+  ```
+starter_code: |
+  def shout(text):
+      return text + "!"
+checks:
+  - id: shout
+    kind: function
+    name: shout
+    cases:
+      - {args: ['fire'], expected: 'FIRE!'}
+      - {args: ['Ice'], expected: 'ICE!'}
+      - {args: ['a'], expected: 'A!', hidden: true}
+hints:
+  - 'text.upper()가 대문자 문자열을 돌려준다.'
+  - 'return text.upper() + "!"'
+solution: |
+  def shout(text):
+      return text.upper() + "!"

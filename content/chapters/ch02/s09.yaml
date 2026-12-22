@@ -1,0 +1,27 @@
+type: quiz
+title: 두 수를 더하는 문
+goal: '입력 두 줄(`3`, `4`)을 받아 두 수의 합 `7`을 출력하라.'
+concept: |
+  `input()`은 항상 문자열을 돌려준다. 문자열 `"3"`과 `"4"`를 `+` 하면 `"34"`가 된다. 계산하려면 `int()`로 바꾼다.
+  ```python
+  n = int(input())
+  ```
+starter_code: |
+  a = input()
+  b = input()
+  print(a + b)
+stdin: |
+  3
+  4
+checks:
+  - id: out
+    kind: output
+    expected: |
+      7
+hints:
+  - '시작 코드를 실행하면 34가 나온다. 왜 그런지 생각해 본다.'
+  - 'a = int(input())'
+solution: |
+  a = int(input())
+  b = int(input())
+  print(a + b)

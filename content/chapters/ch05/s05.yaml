@@ -1,0 +1,35 @@
+type: quiz
+title: 거리 재기
+goal: '`abs()` 없이 `n`의 절댓값을 돌려주게 하라. 음수면 부호를 바꾼다.'
+concept: |
+  절댓값은 0에서 떨어진 거리다. 음수는 `-n`으로 부호를 바꾼다.
+  ```python
+  t = -4
+  if t < 0:
+      t = -t
+  print(t)   # 4
+  ```
+starter_code: |
+  def absolute(n):
+      return n
+checks:
+  - id: abs
+    kind: function
+    name: absolute
+    cases:
+      - {args: [3], expected: 3}
+      - {args: [-5], expected: 5}
+      - {args: [0], expected: 0, hidden: true}
+      - {args: [-1], expected: 1, hidden: true}
+  - id: rules
+    kind: code
+    require: [if]
+    forbid: ['call:abs']
+hints:
+  - 'n이 0보다 작은지 if로 확인한다.'
+  - 'if n < 0: 아래에 return -n'
+solution: |
+  def absolute(n):
+      if n < 0:
+          return -n
+      return n

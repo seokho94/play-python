@@ -1,0 +1,21 @@
+type: quiz
+title: 주문의 길이
+goal: '`spell`의 글자 수를 출력하라.'
+concept: |
+  `len()`은 문자열의 글자 수를 돌려준다. 공백도 한 글자다.
+  ```python
+  print(len("불꽃 마법"))   # 5
+  ```
+starter_code: |
+  spell = "아브라카다브라"
+  # spell의 글자 수를 출력한다
+checks:
+  - id: out
+    kind: output
+    expected: |
+      7
+hints:
+  - 'print(len(spell))'
+solution: |
+  spell = "아브라카다브라"
+  print(len(spell))

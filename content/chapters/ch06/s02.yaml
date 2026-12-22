@@ -1,0 +1,31 @@
+type: grid
+title: 벽까지 달려라
+goal: '앞이 비어 있는 동안 계속 걸어 출구로 가라. `while`을 쓴다.'
+concept: |
+  `while 조건:` 아래 줄은 조건이 참인 동안 반복한다. 몇 번 반복할지 몰라도 된다.
+  ```python
+  while front_is_monster():
+      attack()
+  ```
+starter_code: |
+  move()
+grid:
+  map: |
+    ############
+    #S........E#
+    ############
+  dir: E
+  max_actions: 30
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: while
+    kind: code
+    require: [while]
+hints:
+  - '조건은 front_is_clear()다.'
+  - 'while front_is_clear(): 아래에 move()'
+solution: |
+  while front_is_clear():
+      move()

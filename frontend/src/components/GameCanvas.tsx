@@ -211,7 +211,8 @@ export function GameCanvas({ frame, prev = null, durationMs = 300, shake }: Prop
     <canvas
       ref={ref}
       className={shake ? "game-canvas shake" : "game-canvas"}
-      style={{ width: width * cell, height: height * cell }}
+      // 좁은 화면에서 부모 폭에 맞춰 비율을 지키며 줄어든다(M12)
+      style={{ width: width * cell, maxWidth: "100%", aspectRatio: `${width} / ${height}` }}
       role="img"
       aria-label={describeFrame(frame)}
     />

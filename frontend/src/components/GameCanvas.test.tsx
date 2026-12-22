@@ -58,3 +58,20 @@ describe("GameCanvas 이동 보간", () => {
     expect(raf).not.toHaveBeenCalled();
   });
 });
+
+describe("GameCanvas 크기(M12)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("부모보다 넓어지지 않고 맵 비율을 지킨다", () => {
+    setup(true);
+    const [first] = buildFrames(GRID, EVENTS);
+    const { container } = render(<GameCanvas frame={first} shake={false} />);
+    const canvas = container.querySelector("canvas") as HTMLCanvasElement;
+    expect(canvas.style.maxWidth).toBe("100%");
+    expect(canvas.style.aspectRatio).toBe("5 / 3");
+    expect(canvas.style.height).toBe("");
+  });
+});

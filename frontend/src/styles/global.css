@@ -4,7 +4,7 @@
 html { color-scheme: dark; }
 body {
   margin: 0;
-  min-width: 1280px;
+  min-width: 360px;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
@@ -351,7 +351,7 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
   box-shadow: var(--shadow-modal);
   padding: var(--space-5);
   min-width: 380px;
-  max-width: 480px;
+  max-width: min(480px, calc(100vw - 32px));
   animation: modal-in 0.15s ease-out;
 }
 .modal-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
@@ -415,6 +415,36 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 
 /* ---- 편집기 에러 줄: CodeMirror 활성 줄 배경보다 앞서야 한다 ---- */
 .code-editor .cm-editor .cm-line.cm-error-line { background: var(--code-error-line); }
+
+/* ---- 좁은 화면(M12): 1024px 미만은 위아래로 쌓고, 640px 이하는 한 줄로 ---- */
+@media (max-width: 1023px) {
+  .chapter-grid { grid-template-columns: repeat(2, 1fr); }
+  .stage-path { column-gap: var(--space-4); }
+  .stage-path li:not(:last-child):not(:nth-child(5n))::after { right: calc(-1 * var(--space-4)); width: var(--space-4); }
+  .stage-page { height: auto; }
+  .stage-body { flex-direction: column; }
+  .stage-info { width: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--border); }
+  .code-editor { flex: none; height: 320px; min-height: 0; }
+  .result-panel { height: 320px; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 0 var(--space-3); }
+  .page { padding: var(--space-4) var(--space-3); }
+  .chapter-grid { grid-template-columns: 1fr; }
+  .continue-card { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .stage-path { grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+  .stage-path li:not(:last-child):not(:nth-child(5n))::after { display: none; }
+  .stage-summary { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .stage-summary .btn.lg { width: 100%; }
+  .stage-head { flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+  .stage-info { padding: var(--space-3); }
+  .toolbar { flex-wrap: wrap; }
+  .btn .kbd { display: none; }
+  .modal { min-width: 0; width: calc(100vw - 32px); }
+  .modal.success { width: min(320px, calc(100vw - 32px)); }
+  .cases { display: block; overflow-x: auto; }
+  .speed { margin-left: 0; }
+}
 
 /* ---- 움직임 줄이기 ---- */
 @media (prefers-reduced-motion: reduce) {

@@ -337,16 +337,28 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
   animation: modal-in 0.15s ease-out;
 }
 .modal-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
-.success { text-align: center; }
-.success h2 { color: var(--gold); }
-/* 가운데 정렬된 내용과 맞춰 버튼도 가운데에 같은 폭으로 둔다 */
-.success .modal-actions { justify-content: center; }
-.success .modal-actions button { flex: 0 1 160px; justify-content: center; }
-.big-stars { margin: var(--space-4) 0 var(--space-2); }
-.star-conditions { list-style: none; padding: 0; margin: var(--space-3) auto 0; text-align: left; display: inline-flex; flex-direction: column; gap: var(--space-1); }
+/* 성공 창: 좁은 폭에 내용을 꽉 채워 빈 여백을 줄인다 */
+.modal.success { min-width: 0; width: 320px; padding: var(--space-5) var(--space-5) var(--space-4); text-align: center; }
+.success h2 { color: var(--gold); margin-bottom: var(--space-2); }
+.big-stars { margin: 0 0 var(--space-3); line-height: 0; }
+.best-note { margin: calc(-1 * var(--space-2)) 0 var(--space-3); font-size: var(--size-small); }
+.star-conditions {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-2);
+  border-radius: var(--radius-m);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .star-conditions li { display: flex; align-items: center; gap: var(--space-2); }
 .star-conditions .pass { color: var(--success); }
 .star-conditions .fail { color: var(--muted); }
+/* 버튼 두 개가 폭을 반씩 나눠 가운데 대칭으로 놓인다 */
+.success .modal-actions { justify-content: center; margin-top: var(--space-4); }
+.success .modal-actions button { flex: 1; justify-content: center; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes modal-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
 

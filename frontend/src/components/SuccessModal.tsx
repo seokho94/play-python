@@ -26,9 +26,9 @@ export function SuccessModal({ result, nextLabel, onNext, onRetry }: Props) {
       <div className="modal success" role="dialog" aria-modal="true" aria-label="스테이지 완료">
         <h2>스테이지 완료</h2>
         <p className="big-stars">
-          <Stars count={result.stars} size={44} animate />
+          <Stars count={result.stars} size={40} animate />
         </p>
-        {best !== result.stars && <p className="muted">최고 별점 ★{best}</p>}
+        {best !== result.stars && <p className="muted best-note">최고 별점 ★{best}</p>}
         <ul className="star-conditions">
           {starConditions(result).map((c) => (
             <li key={c.label} className={c.ok ? "pass" : "fail"}>

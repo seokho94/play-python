@@ -1,0 +1,21 @@
+# 비밀 값
+.env
+.env.*
+!.env.example
+
+# Claude Code 개인 설정
+.claude/settings.local.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# 실행 데이터(SQLite, 실행 임시 폴더)
+var/
+
+# Node
+node_modules/
+dist/

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Bash(uv publish *)",
+      "Bash(twine upload *)",
+      "PowerShell(uv publish *)",
+      "PowerShell(twine upload *)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ],
+    "allow": [
+      "Bash(uv run pytest *)",
+      "Bash(uv run ruff check *)",
+      "Bash(uv run ruff format *)",
+      "Bash(pytest *)",
+      "PowerShell(uv run pytest *)",
+      "PowerShell(uv run ruff check *)",
+      "PowerShell(uv run ruff format *)",
+      "PowerShell(pytest *)"
+    ]
+  }
+}

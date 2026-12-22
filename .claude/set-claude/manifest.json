@@ -1,0 +1,38 @@
+{
+  "tool": "set-claude",
+  "formatVersion": 1,
+  "installerVersion": "1.2.0",
+  "source": {
+    "commit": "7a4017a",
+    "dirty": false
+  },
+  "projectName": "play-python",
+  "installedAt": "2026-12-22",
+  "updatedAt": "2026-12-22T09:28:29",
+  "bundles": [
+    "core",
+    "profile-python"
+  ],
+  "files": {
+    ".claude/rules/python.md": {
+      "mode": "file",
+      "hash": "38c38c923d9d5eb960a10630fef7470f382287fa563d2e1bb4c4b3d18d6a21c1"
+    },
+    ".claude/rules/set-claude.md": {
+      "mode": "file",
+      "hash": "fed0d73f2b4f338c7d8085623bc532a866628bd6fd1eacb9f94421802752ee23"
+    },
+    ".claude/set-claude/.gitignore": {
+      "mode": "file",
+      "hash": "508edfcbccd0a31917ce5c69027c9b3a475639f7c145525a4737125029522d3d"
+    },
+    ".claude/settings.json": {
+      "mode": "json",
+      "hash": "bc3ca8da3990458f4c3cfbdd7fcae8cc791eaeeceaa7f0001e83c35e1c008fea"
+    },
+    "docs/README.md": {
+      "mode": "file",
+      "hash": "ad79faff9a66a28ead70ca8e31402d4deafbeb6444a4dd0ccc79063b117e8e6d"
+    }
+  }
+}

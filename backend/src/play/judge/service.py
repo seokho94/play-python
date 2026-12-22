@@ -1,0 +1,243 @@
+"""판정 진입점(03 문서 3.2절 순서). 기대값 비교는 실행기 밖, 여기서만 한다."""
+
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from play.config import CODE_LIMIT_BYTES, Settings
+from play.content.schema import CodeCheck, FunctionCheck, OutputCheck, Stage, VariableCheck
+from play.executor.base import ExecCall, ExecError, ExecJob, ExecLimits, ExecResult, Executor
+from play.judge import code_checks
+from play.judge.compare import compare_output
+from play.judge.parse import parse_code
+from play.judge.stars import compute_stars
+from play.judge.values import values_equal
+from play.sandbox.jsonvalue import Unrepresentable, to_json_value
+
+
+class CaseResult(BaseModel):
+    index: int
+    args: list[Any]
+    kwargs: dict[str, Any]
+    expected: Any
+    actual: Any = None
+    passed: bool
+    error: str | None = None
+
+
+class CheckResult(BaseModel):
+    id: str
+    kind: str
+    passed: bool
+    bonus: bool
+    message: str
+    expected: Any = None
+    cases: list[CaseResult] | None = None
+
+
+class JudgeResult(BaseModel):
+    passed: bool
+    stars: int
+    status: str
+    stdout: str = ""
+    stdout_truncated: bool = False
+    stderr: str = ""
+    checks: list[CheckResult] = Field(default_factory=list)
+    error: ExecError | None = None
+    error_guide: dict[str, Any] | None = None  # M2(errors.yaml)
+    events: list[dict[str, Any]] | None = None  # M3(캐릭터 조작형)
+    duration_ms: int = 0
+
+
+_NOT_RUN_MESSAGE = {
+    "error": "실행이 에러로 끝나 판정하지 않았다",
+    "timeout": "시간 제한 안에 끝나지 않아 판정하지 않았다",
+    "memory": "메모리를 너무 많이 써서 판정하지 않았다",
+    "internal": "실행기 오류로 판정하지 않았다",
+}
+
+
+def build_job(stage: Stage, code: str, settings: Settings) -> ExecJob:
+    """기대값(expected)은 넣지 않는다(FR-JDG-06)."""
+    calls: list[ExecCall] = []
+    capture_vars: list[str] = []
+    for check in stage.checks:
+        if isinstance(check, FunctionCheck):
+            for i, case in enumerate(check.cases):
+                calls.append(
+                    ExecCall(
+                        id=f"{check.id}#{i}", name=check.name, args=case.args, kwargs=case.kwargs
+                    )
+                )
+        elif isinstance(check, VariableCheck) and check.name not in capture_vars:
+            capture_vars.append(check.name)
+    return ExecJob(
+        code=code,
+        stdin=stage.stdin,
+        seed=stage.seed,
+        limits=ExecLimits(
+            time_sec=settings.time_limit_sec,
+            memory_mb=settings.memory_limit_mb,
+            stdout_bytes=settings.stdout_limit_bytes,
+            stderr_bytes=settings.stderr_limit_bytes,
+        ),
+        calls=calls,
+        capture_vars=capture_vars,
+    )
+
+
+def _show(value: Any) -> str:
+    try:
+        return repr(to_json_value(value))
+    except Unrepresentable:
+        return repr(value)
+
+
+def _judge_function(check: FunctionCheck, result: ExecResult) -> CheckResult:
+    by_id = {call.id: call for call in result.calls}
+    visible: list[CaseResult] = []
+    passed_count = 0
+    hidden_failed = 0
+    for i, case in enumerate(check.cases):
+        call = by_id.get(f"{check.id}#{i}")
+        ok = bool(call and call.ok and values_equal(case.expected, call.value, case.abs_tol))
+        if ok:
+            passed_count += 1
+        elif case.hidden:
+            hidden_failed += 1
+        if case.hidden:
+            continue
+        error = None
+        if call is None:
+            error = "호출 결과가 없다"
+        elif not call.ok and call.error is not None:
+            error = f"{call.error.type}: {call.error.message}"
+        visible.append(
+            CaseResult(
+                index=i,
+                args=case.args,
+                kwargs=case.kwargs,
+                expected=case.expected,
+                actual=call.value if call and call.ok else None,
+                passed=ok,
+                error=error,
+            )
+        )
+    total = len(check.cases)
+    message = f"테스트 {total}개 중 {passed_count}개 통과"
+    if hidden_failed:
+        message += f", 숨은 테스트 {hidden_failed}개 실패"
+    return CheckResult(
+        id=check.id,
+        kind=check.kind,
+        passed=passed_count == total,
+        bonus=check.bonus,
+        message=message,
+        cases=visible,
+    )
+
+
+def _judge_variable(check: VariableCheck, result: ExecResult) -> CheckResult:
+    var = result.vars.get(check.name)
+    if var is None or not var.ok:
+        reason = var.reason if var and var.reason else f"변수 {check.name}가 없다"
+        return CheckResult(
+            id=check.id, kind=check.kind, passed=False, bonus=check.bonus, message=reason
+        )
+    ok = values_equal(check.expected, var.value)
+    message = (
+        f"{check.name}의 값이 맞다"
+        if ok
+        else f"{check.name}의 값이 {_show(var.value)}이다. 목표와 다르다"
+    )
+    return CheckResult(id=check.id, kind=check.kind, passed=ok, bonus=check.bonus, message=message)
+
+
+def _judge_output(check: OutputCheck, result: ExecResult) -> CheckResult:
+    ok, message = compare_output(check.expected, result.stdout)
+    if not ok and result.stdout_truncated:
+        message += "(출력이 너무 길어 잘렸다)"
+    return CheckResult(
+        id=check.id,
+        kind=check.kind,
+        passed=ok,
+        bonus=check.bonus,
+        message=message,
+        expected=check.expected if check.show_expected else None,
+    )
+
+
+def _not_run(check, status: str, message: str | None = None) -> CheckResult:
+    expected = check.expected if isinstance(check, OutputCheck) and check.show_expected else None
+    return CheckResult(
+        id=check.id,
+        kind=check.kind,
+        passed=False,
+        bonus=check.bonus,
+        message=message or _NOT_RUN_MESSAGE.get(status, "판정하지 않았다"),
+        expected=expected,
+    )
+
+
+def _finish(checks: list[CheckResult], status: str, hints_opened: int, **fields) -> JudgeResult:
+    required_ok = all(c.passed for c in checks if not c.bonus)
+    passed = status == "ok" and required_ok
+    bonus_checks = [c for c in checks if c.bonus]
+    stars = compute_stars(
+        passed=passed,
+        hints_opened=hints_opened,
+        has_bonus=bool(bonus_checks),
+        bonus_passed=all(c.passed for c in bonus_checks),
+    )
+    return JudgeResult(passed=passed, stars=stars, status=status, checks=checks, **fields)
+
+
+def judge_stage(
+    stage: Stage,
+    code: str,
+    executor: Executor,
+    settings: Settings,
+    hints_opened: int = 0,
+) -> JudgeResult:
+    if len(code.encode("utf-8")) > CODE_LIMIT_BYTES:
+        error = ExecError(
+            type="CodeTooLarge", message=f"코드가 {CODE_LIMIT_BYTES // 1024}KB를 넘는다"
+        )
+        checks = [_not_run(c, "error", "코드가 너무 커서 판정하지 않았다") for c in stage.checks]
+        return _finish(checks, "error", hints_opened, error=error)
+
+    parsed = parse_code(code)
+    if parsed.error is not None or parsed.tree is None:
+        checks = [_not_run(c, "error", "문법 오류로 판정하지 않았다") for c in stage.checks]
+        return _finish(checks, "error", hints_opened, error=parsed.error)
+
+    result = executor.run(build_job(stage, code, settings))
+
+    checks: list[CheckResult] = []
+    for check in stage.checks:
+        if isinstance(check, CodeCheck):
+            ok, message = code_checks.evaluate(check, parsed.tree, code)
+            checks.append(
+                CheckResult(
+                    id=check.id, kind=check.kind, passed=ok, bonus=check.bonus, message=message
+                )
+            )
+        elif result.status != "ok":
+            checks.append(_not_run(check, result.status))
+        elif isinstance(check, OutputCheck):
+            checks.append(_judge_output(check, result))
+        elif isinstance(check, FunctionCheck):
+            checks.append(_judge_function(check, result))
+        elif isinstance(check, VariableCheck):
+            checks.append(_judge_variable(check, result))
+
+    return _finish(
+        checks,
+        result.status,
+        hints_opened,
+        stdout=result.stdout,
+        stdout_truncated=result.stdout_truncated,
+        stderr=result.stderr,
+        error=result.error,
+        duration_ms=result.duration_ms,
+    )

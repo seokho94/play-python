@@ -1,0 +1,38 @@
+type: quiz
+title: 이름표 만들기
+goal: |
+  변수 `name`에 `"용사"`, 변수 `level`에 `1`을 넣고 `용사 Lv.1` 형식으로 출력하라.
+concept: |
+  변수는 값에 붙이는 이름이다. f-string은 문자열 안에 `{변수}`로 값을 넣는다.
+  ```python
+  hp = 100
+  print(f"HP {hp}")  # HP 100
+  ```
+starter_code: |
+  name = ""
+  level = 0
+  # 이름표를 출력한다
+checks:
+  - id: name
+    kind: variable
+    name: name
+    expected: 용사
+  - id: level
+    kind: variable
+    name: level
+    expected: 1
+  - id: out
+    kind: output
+    expected: |
+      용사 Lv.1
+  - id: fstring
+    kind: code
+    require: [fstring]
+    bonus: true
+hints:
+  - "`level`에는 문자열 `\"1\"`이 아니라 정수 `1`을 넣는다."
+  - "`print(f\"{name} Lv.{level}\")`처럼 f-string을 쓴다."
+solution: |
+  name = "용사"
+  level = 1
+  print(f"{name} Lv.{level}")

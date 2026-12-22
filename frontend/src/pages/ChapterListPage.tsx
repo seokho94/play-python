@@ -5,6 +5,7 @@ import type { ChaptersResponse } from "../api/types";
 import { Icon } from "../components/Icon";
 import { ErrorBox, Loading } from "../components/LoadState";
 import { Stars } from "../components/Stars";
+import { Button } from "../components/Button";
 
 /** S01 챕터 목록 */
 export function ChapterListPage() {
@@ -48,9 +49,9 @@ export function ChapterListPage() {
             <div className="label">다음 스테이지</div>
             <div className="title">{data.continue_stage_title}</div>
           </div>
-          <button type="button" className="primary" onClick={() => navigate(`/stages/${data.continue_stage_id}`)}>
+          <Button variant="primary" size="lg" onClick={() => navigate(`/stages/${data.continue_stage_id}`)}>
             이어서 하기: {data.continue_stage_title} →
-          </button>
+          </Button>
         </section>
       )}
       <div className="chapter-grid">

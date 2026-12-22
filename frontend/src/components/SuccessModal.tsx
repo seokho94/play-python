@@ -3,6 +3,7 @@ import type { SubmissionResult } from "../api/types";
 import { starConditions } from "../lib/result";
 import { Icon } from "./Icon";
 import { Stars } from "./Stars";
+import { Button } from "./Button";
 
 interface Props {
   result: SubmissionResult;
@@ -37,12 +38,10 @@ export function SuccessModal({ result, nextLabel, onNext, onRetry }: Props) {
           ))}
         </ul>
         <div className="modal-actions">
-          <button type="button" onClick={onRetry}>
-            다시 하기
-          </button>
-          <button type="button" className="primary" onClick={onNext}>
+          <Button onClick={onRetry}>다시 하기</Button>
+          <Button variant="primary" onClick={onNext}>
             {nextLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

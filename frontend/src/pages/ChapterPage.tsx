@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { api, errorMessage } from "../api/client";
 import type { ChapterDetail, StageSummary } from "../api/types";
+import { Button, ButtonLink } from "../components/Button";
 import { Icon } from "../components/Icon";
 import { ErrorBox, Loading } from "../components/LoadState";
 import { Markdown } from "../components/Markdown";
@@ -64,8 +65,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
       <ol className="stage-path">
         {data.stages.map((s, i) => (
           <li key={s.id}>
-            <button
-              type="button"
+            <Button
               className={`stage-node ${s.state}${s.id === selected ? " selected" : ""}`}
               onClick={() => setSelected(s.id)}
               aria-pressed={s.id === selected}
@@ -82,25 +82,40 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
                   </>
                 )}
               </span>
-            </button>
+            </Button>
           </li>
         ))}
       </ol>
       {stage && (
         <section className="card stage-summary">
-          <h2>
-            {data.stages.indexOf(stage) + 1}. {stage.title}
-            <span className="type">{TYPE_LABEL[stage.type] ?? stage.type}</span>
-          </h2>
-          <Markdown text={stage.goal} />
+          <div className="summary-info">
+            <h2>
+              {data.stages.indexOf(stage) + 1}. {stage.title}
+              <span className="badge type">{TYPE_LABEL[stage.type] ?? stage.type}</span>
+            </h2>
+            <Markdown text={stage.goal} />
+            <p className="summary-state">
+              {stage.state === "cleared" && (
+                <>
+                  최고 <Stars count={stage.best_stars} size={15} />
+                </>
+              )}
+              {stage.state === "open" && "아직 풀지 않았다"}
+              {stage.state === "locked" && (
+                <>
+                  <Icon name="lock" size={14} /> 앞 스테이지를 완료하면 열린다
+                </>
+              )}
+            </p>
+          </div>
           {stage.state === "locked" ? (
-            <button type="button" className="primary" disabled>
-              <Icon name="lock" /> 잠김
-            </button>
+            <Button variant="primary" size="lg" icon="lock" disabled>
+              잠김
+            </Button>
           ) : (
-            <Link className="button primary" to={`/stages/${stage.id}`}>
-              시작 <Icon name="arrow" />
-            </Link>
+            <ButtonLink variant="primary" size="lg" iconEnd="arrow" to={`/stages/${stage.id}`}>
+              {stage.state === "cleared" ? "다시 하기" : "시작"}
+            </ButtonLink>
           )}
         </section>
       )}

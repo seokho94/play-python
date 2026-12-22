@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { check, result, runResult } from "../test/fixtures";
-import { formatCall, formatValue, pickTab, sortChecks, starConditions } from "./result";
+import {
+  SUBMIT_CODE_CHANGED,
+  SUBMIT_NEED_RUN,
+  formatCall,
+  formatValue,
+  pickTab,
+  sortChecks,
+  starConditions,
+  submitBlock,
+} from "./result";
 
 describe("sortChecks", () => {
   it("실패한 조건을 앞에 두고 순서를 유지한다", () => {
@@ -63,5 +72,17 @@ describe("formatValue", () => {
   });
   it("함수 호출 모양", () => {
     expect(formatCall("f", [1, "a"], { k: true })).toBe("f(1, 'a', k=True)");
+  });
+});
+
+describe("submitBlock(M9: 실행한 뒤에만 제출)", () => {
+  it("실행 전에는 막는다", () => {
+    expect(submitBlock(null, "print(1)")).toBe(SUBMIT_NEED_RUN);
+  });
+  it("실행 뒤 코드를 고치면 막는다", () => {
+    expect(submitBlock("print(1)", "print(2)")).toBe(SUBMIT_CODE_CHANGED);
+  });
+  it("지금 코드로 실행했으면 열린다", () => {
+    expect(submitBlock("print(1)", "print(1)")).toBeNull();
   });
 });

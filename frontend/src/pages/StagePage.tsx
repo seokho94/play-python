@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { api, errorMessage } from "../api/client";
 import type { GameGoal, PublicCheck, StageDetail } from "../api/types";
 import { CodeEditor } from "../components/CodeEditor";
+import { Button } from "../components/Button";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { GamePanel } from "../components/GamePanel";
 import { HintPanel } from "../components/HintPanel";
@@ -15,7 +16,7 @@ import { SuccessModal } from "../components/SuccessModal";
 import { useSummary } from "../components/SummaryContext";
 import { Toast } from "../components/Toast";
 import { createDebouncer } from "../lib/debounce";
-import { formatCall, formatValue, hasError, type Outcome } from "../lib/result";
+import { formatCall, formatValue, hasError, submitBlock, type Outcome } from "../lib/result";
 
 const DRAFT_DELAY_MS = 1000;
 const SAVE_ERROR_MS = 3000;
@@ -36,10 +37,13 @@ export function StagePage({ stageId }: { stageId: string }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  // 캐릭터 조작형: 재생이 끝나야 결과를 보여준다. 처음 코드로 되돌리면 맵을 초기 상태로
+  // 캐릭터 조작형 실행: 재생이 끝나야 출력을 보여준다. 게임 화면은 마지막 실행의 재생만 보여준다
   const [revealed, setRevealed] = useState(true);
-  const [showRun, setShowRun] = useState(false);
+  const [replay, setReplay] = useState<{ attempt: number; outcome: Outcome } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // 제출은 지금 코드로 실행한 뒤에만 한다(M9)
+  const [lastRunCode, setLastRunCode] = useState<string | null>(null);
+  const blocked = submitBlock(lastRunCode, code);
 
   useEffect(() => {
     let cancelled = false;
@@ -95,6 +99,7 @@ export function StagePage({ stageId }: { stageId: string }) {
   const execute = useCallback(
     async (kind: Outcome["kind"]) => {
       if (busy) return;
+      if (kind === "submit" && blocked !== null) return;
       setBusy(kind);
       setRunError(null);
       // 실행·제출 모두 서버가 작성 중 코드를 저장한다
@@ -106,10 +111,13 @@ export function StagePage({ stageId }: { stageId: string }) {
         const isGrid = result.events !== null;
         setAttempt(next);
         setOutcome(nextOutcome);
-        setShowRun(isGrid);
-        setRevealed(!isGrid);
-        // 캐릭터 조작형 제출은 재생이 끝난 뒤 별점을 반영한다(결과를 미리 드러내지 않는다)
-        if (nextOutcome.kind === "submit" && !isGrid) {
+        if (nextOutcome.kind === "run") {
+          setLastRunCode(code);
+          // 실행만 재생한다. 제출은 판정만 보여준다(M9)
+          setReplay(isGrid ? { attempt: next, outcome: nextOutcome } : null);
+          setRevealed(!isGrid);
+        } else {
+          setRevealed(true);
           setBestStars(nextOutcome.result.progress.best_stars);
           if (nextOutcome.result.passed) {
             refresh();
@@ -122,7 +130,7 @@ export function StagePage({ stageId }: { stageId: string }) {
         setBusy(null);
       }
     },
-    [attempt, busy, code, drafts, refresh, stageId],
+    [attempt, blocked, busy, code, drafts, refresh, stageId],
   );
 
   const openHint = useCallback(async () => {
@@ -134,20 +142,12 @@ export function StagePage({ stageId }: { stageId: string }) {
     }
   }, [stageId]);
 
-  const onReplayFinished = useCallback(() => {
-    setRevealed(true);
-    if (outcome?.kind !== "submit") return;
-    setBestStars(outcome.result.progress.best_stars);
-    if (outcome.result.passed) {
-      refresh();
-      setShowSuccess(true);
-    }
-  }, [refresh, outcome]);
+  const onReplayFinished = useCallback(() => setRevealed(true), []);
 
   const reset = () => {
     if (!stage) return;
     setConfirmReset(false);
-    setShowRun(false);
+    setReplay(null);
     setRevealed(true);
     setCode(stage.starter_code);
     drafts.cancel();
@@ -203,10 +203,10 @@ export function StagePage({ stageId }: { stageId: string }) {
           {stage.grid && (
             <section className="card info-card game-card">
             <GamePanel
-              key={showRun && current ? attempt : "initial"}
+              key={replay ? replay.attempt : "initial"}
               grid={stage.grid}
-              events={showRun && current ? current.events : null}
-              game={showRun && current ? current.game : null}
+              events={replay ? replay.outcome.result.events : null}
+              game={replay ? replay.outcome.result.game : null}
               onFinished={onReplayFinished}
             />
             </section>
@@ -221,19 +221,27 @@ export function StagePage({ stageId }: { stageId: string }) {
         </aside>
         <div className="stage-work">
           <div className="toolbar">
-            <button type="button" onClick={() => void execute("run")} disabled={busy !== null}>
-              <Icon name="play" />
+            <Button icon="play" kbd="Ctrl+Enter" onClick={() => void execute("run")} disabled={busy !== null}>
               {busy === "run" ? "실행 중" : "실행"}
-              <span className="kbd">Ctrl+Enter</span>
-            </button>
-            <button type="button" className="primary" onClick={() => void execute("submit")} disabled={busy !== null}>
-              <Icon name="check" />
+            </Button>
+            <Button
+              variant="primary"
+              icon="check"
+              kbd="Ctrl+Shift+Enter"
+              onClick={() => void execute("submit")}
+              disabled={busy !== null || blocked !== null}
+              aria-describedby={blocked ? "submit-block" : undefined}
+            >
               {busy === "submit" ? "제출 중" : "제출"}
-              <span className="kbd">Ctrl+Shift+Enter</span>
-            </button>
-            <button type="button" onClick={() => setConfirmReset(true)}>
-              <Icon name="reset" /> 처음 코드로
-            </button>
+            </Button>
+            <Button icon="reset" onClick={() => setConfirmReset(true)}>
+              처음 코드로
+            </Button>
+            {blocked && busy === null && (
+              <span id="submit-block" className="submit-block">
+                {blocked}
+              </span>
+            )}
             {runError && <span className="run-error">{runError}</span>}
           </div>
           <CodeEditor

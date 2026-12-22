@@ -95,12 +95,13 @@ def test_챕터를_모두_완료하면_다음_챕터가_열린다(client):
     assert data["total_stars"] == 6
 
 
-def test_힌트를_열면_별_1개_최고_별점은_유지(client):  # AC-10
+def test_힌트를_열면_별이_1개_줄고_최고_별점은_유지(client):  # AC-10, M9 별점 규칙
     _clear(client, "ch01-s01", SOLUTION_A)
     hint = client.post("/api/stages/ch01-s01/hints/next").json()
     assert hint == {"hints_opened": ["첫 힌트"], "hints_total": 2}
     data = _clear(client, "ch01-s01", SOLUTION_A)
-    assert data["stars"] == 1
+    # 보너스 조건이 없는 스테이지: 통과 + 보너스(없음) = 2개
+    assert data["stars"] == 2
     assert data["hints_opened"] == 1
     assert data["progress"]["best_stars"] == 3
 

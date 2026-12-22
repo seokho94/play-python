@@ -182,11 +182,13 @@ def test_기대값은_ExecJob에_들어가지_않는다(settings, content_dir): 
     ("passed", "hints", "has_bonus", "bonus_passed", "stars"),
     [
         (False, 0, True, True, 0),
-        (True, 1, True, True, 1),
+        (False, 0, False, False, 0),
+        (True, 1, True, True, 2),  # 힌트를 열고 보너스를 채움(M9: 조건 2개 → 별 2개)
         (True, 0, True, False, 2),
         (True, 0, True, True, 3),
         (True, 0, False, False, 3),
-        (True, 2, False, False, 1),
+        (True, 2, False, False, 2),
+        (True, 1, True, False, 1),
     ],
 )
 def test_별점(passed, hints, has_bonus, bonus_passed, stars):  # AC-15

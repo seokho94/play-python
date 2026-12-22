@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameEvent, GameSummary, Grid } from "../api/types";
 import { buildFrames, eventMessage } from "../game/frames";
 import { GameCanvas } from "./GameCanvas";
-import { Icon } from "./Icon";
+import { Button } from "./Button";
 
 export const FRAME_MS = 300;
 const SPEEDS = [1, 2, 4] as const;
@@ -62,27 +62,47 @@ export function GamePanel({ grid, events, game, onFinished }: Props) {
         )}
       </div>
       <div className="game-controls">
-        <button type="button" className="small" onClick={() => { setIndex(0); setPlaying(true); }} disabled={disabled}>
-          <Icon name="restart" size={14} /> 처음부터
-        </button>
-        <button type="button" className="small" onClick={() => setPlaying(!running)} disabled={disabled || index >= last}>
-          <Icon name={running ? "pause" : "play"} size={14} />
+        <Button
+          size="sm"
+          icon="restart"
+          onClick={() => {
+            setIndex(0);
+            setPlaying(true);
+          }}
+          disabled={disabled}
+        >
+          처음부터
+        </Button>
+        <Button
+          size="sm"
+          icon={running ? "pause" : "play"}
+          onClick={() => setPlaying(!running)}
+          disabled={disabled || index >= last}
+        >
           {running ? "일시정지" : "재생"}
-        </button>
-        <button type="button" className="small" onClick={() => { setIndex(last); setPlaying(false); }} disabled={disabled}>
-          <Icon name="end" size={14} /> 끝으로
-        </button>
+        </Button>
+        <Button
+          size="sm"
+          icon="end"
+          onClick={() => {
+            setIndex(last);
+            setPlaying(false);
+          }}
+          disabled={disabled}
+        >
+          끝으로
+        </Button>
         <span className="speed" role="group" aria-label="재생 속도">
           {SPEEDS.map((s) => (
-            <button
+            <Button
               key={s}
-              type="button"
+              size="sm"
               aria-pressed={speed === s}
-              className={speed === s ? "small active" : "small"}
+              className={speed === s ? "active" : undefined}
               onClick={() => setSpeed(s)}
             >
               {s}x
-            </button>
+            </Button>
           ))}
         </span>
         <span className="frame-counter" aria-label="현재 이벤트">

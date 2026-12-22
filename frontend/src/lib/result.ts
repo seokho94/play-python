@@ -74,3 +74,13 @@ const STATUS_MESSAGE: Record<string, string> = {
 export function statusMessage(result: { status: ExecStatus }): string | null {
   return STATUS_MESSAGE[result.status] ?? null;
 }
+
+export const SUBMIT_NEED_RUN = "실행한 뒤 제출할 수 있다";
+export const SUBMIT_CODE_CHANGED = "코드가 바뀌었다. 다시 실행한다";
+
+/** 제출은 지금 코드로 실행한 뒤에만 할 수 있다(M9, FR-PLY-12) */
+export function submitBlock(lastRunCode: string | null, code: string): string | null {
+  if (lastRunCode === null) return SUBMIT_NEED_RUN;
+  if (lastRunCode !== code) return SUBMIT_CODE_CHANGED;
+  return null;
+}

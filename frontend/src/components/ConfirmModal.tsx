@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Button } from "./Button";
 
 interface Props {
   message: string;
@@ -22,12 +23,10 @@ export function ConfirmModal({ message, confirmLabel, onConfirm, onCancel }: Pro
       <div className="modal" role="dialog" aria-modal="true" aria-label="확인">
         <p>{message}</p>
         <div className="modal-actions">
-          <button type="button" onClick={onCancel}>
-            취소
-          </button>
-          <button type="button" className="primary" onClick={onConfirm}>
+          <Button onClick={onCancel}>취소</Button>
+          <Button variant="primary" onClick={onConfirm}>
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

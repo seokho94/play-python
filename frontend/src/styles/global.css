@@ -44,9 +44,12 @@ code {
 .loading { padding: var(--space-5); color: var(--muted); }
 
 /* ---- 버튼 ---- */
-button, .button {
+/* 버튼은 Button·ButtonLink 컴포넌트(.btn)로만 만든다(M9) */
+button { font: inherit; }
+.btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   font: inherit;
   font-weight: 600;
@@ -57,18 +60,19 @@ button, .button {
   color: var(--text);
   cursor: pointer;
   text-decoration: none;
+  white-space: nowrap;
   transition: background 0.12s, border-color 0.12s;
 }
-button:hover:not(:disabled), .button:hover { background: var(--surface-2); text-decoration: none; }
-button:disabled { cursor: default; opacity: 0.45; }
-button.primary, .button.primary {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--on-gold);
-}
-button.primary:hover:not(:disabled), .button.primary:hover { background: var(--gold); filter: brightness(1.08); }
-button.ghost { border-color: transparent; }
-button.small { padding: 4px 10px; font-size: var(--size-small); }
+.btn:hover:not(:disabled) { background: var(--surface-2); text-decoration: none; }
+.btn:disabled { cursor: default; opacity: 0.45; }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.btn.primary:hover:not(:disabled) { background: var(--gold); filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; }
+.btn.sm { padding: 4px 10px; font-size: var(--size-small); }
+.btn.lg { padding: 11px 22px; font-size: 16px; border-radius: var(--radius-m); }
+.btn .kbd { color: var(--muted); font-size: var(--size-small); font-weight: 500; }
+/* 금색 버튼 위에서는 보조색 대비가 낮아 버튼 글자색을 쓴다 */
+.btn.primary .kbd { color: var(--on-gold); }
 
 /* ---- 배지·카드 ---- */
 .badge {
@@ -183,7 +187,7 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
   height: 2px;
   background: var(--border-strong);
 }
-.stage-node {
+.btn.stage-node {
   flex-direction: column;
   gap: 2px;
   width: 100%;
@@ -194,15 +198,20 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
   background: var(--surface);
   font-weight: 500;
 }
-.stage-node.open { border-color: var(--gold); }
-.stage-node.cleared { border-color: var(--success); }
-.stage-node.locked { border-color: var(--border); color: var(--muted); }
-.stage-node.selected { background: var(--surface-2); box-shadow: 0 0 0 3px var(--gold-soft); }
+.btn.stage-node.open { border-color: var(--gold); }
+.btn.stage-node.cleared { border-color: var(--success); }
+.btn.stage-node.locked { border-color: var(--border); color: var(--muted); }
+.btn.stage-node.selected { background: var(--surface-2); box-shadow: 0 0 0 3px var(--gold-soft); }
 .stage-no { font-weight: 800; font-size: var(--size-h2); }
 .stage-name { font-size: var(--size-small); text-align: center; }
 .stage-state { font-size: var(--size-small); color: var(--muted); display: inline-flex; align-items: center; gap: 3px; }
-.stage-summary h2 { margin-bottom: var(--space-2); }
-.stage-summary .type { color: var(--muted); font-size: var(--size-small); font-weight: 500; margin-left: var(--space-2); }
+/* 왼쪽 정보, 오른쪽 큰 버튼(M9) */
+.stage-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
+.summary-info { flex: 1; min-width: 0; }
+.stage-summary h2 { margin-bottom: var(--space-2); display: flex; align-items: center; gap: var(--space-2); }
+.stage-summary .badge.type { color: var(--muted); font-weight: 500; }
+.summary-state { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--size-small); margin: var(--space-2) 0 0; }
+.stage-summary .btn.lg { min-width: 160px; }
 
 /* ---- S03·S04 스테이지 ---- */
 .stage-page { display: flex; flex-direction: column; height: calc(100vh - 52px); }
@@ -240,9 +249,7 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--border);
 }
-.toolbar .kbd { color: var(--muted); font-size: var(--size-small); margin-left: var(--space-1); font-weight: 500; }
-/* 금색 버튼 위에서는 보조색 대비가 낮아 버튼 글자색을 쓴다 */
-.toolbar .primary .kbd { color: var(--on-gold); }
+.submit-block { color: var(--muted); font-size: var(--size-small); }
 .run-error { color: var(--danger); margin-left: var(--space-2); }
 .code-editor { flex: 1; min-height: 240px; overflow: auto; border-bottom: 1px solid var(--border); }
 .code-editor .cm-editor { height: 100%; }
@@ -254,15 +261,15 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 .result-kind { font-size: var(--size-small); font-weight: 700; padding: 2px 10px; margin-bottom: var(--space-2); border-radius: 999px; border: 1px solid currentColor; }
 .result-kind.run { color: var(--link); }
 .result-kind.submit { color: var(--gold); }
-.tab {
+.btn.tab {
   border: none;
   border-bottom: 2px solid transparent;
   border-radius: 0;
   color: var(--muted);
   padding: 6px 12px;
 }
-.tab:hover:not(:disabled) { background: transparent; color: var(--text); }
-.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.btn.tab:hover:not(:disabled) { background: transparent; color: var(--text); }
+.btn.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
 .output {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -358,7 +365,7 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 .star-conditions .fail { color: var(--muted); }
 /* 버튼 두 개가 폭을 반씩 나눠 가운데 대칭으로 놓인다 */
 .success .modal-actions { justify-content: center; margin-top: var(--space-4); }
-.success .modal-actions button { flex: 1; justify-content: center; }
+.success .modal-actions .btn { flex: 1; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes modal-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
 
@@ -391,7 +398,7 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 .game-message.fail { color: var(--danger); }
 .game-controls { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; margin-top: var(--space-3); }
 .speed { display: inline-flex; gap: 2px; margin-left: var(--space-2); }
-.speed button.active { border-color: var(--gold); color: var(--gold); }
+.speed .btn.active { border-color: var(--gold); color: var(--gold); }
 .frame-counter { font-family: var(--font-code); color: var(--muted); margin-left: auto; }
 .game-actions { margin-top: var(--space-2); font-size: var(--size-small); }
 

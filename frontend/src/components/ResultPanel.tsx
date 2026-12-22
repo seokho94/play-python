@@ -11,6 +11,7 @@ import {
 } from "../lib/result";
 import { GameApiHelp } from "./GameApiHelp";
 import { Icon } from "./Icon";
+import { Button } from "./Button";
 
 type Tab = ResultTab | "game-api";
 
@@ -55,16 +56,16 @@ export function ResultPanel({ outcome, functionName, showGameApi = false, pendin
       <div className="result-head">
         <div className="tabs" role="tablist">
           {tabs.map((t) => (
-            <button
+            <Button
               key={t.id}
-              type="button"
+              variant="ghost"
               role="tab"
               aria-selected={tab === t.id}
               className={tab === t.id ? "tab active" : "tab"}
               onClick={() => setTab(t.id)}
             >
               {t.label}
-            </button>
+            </Button>
           ))}
         </div>
         {outcome && (

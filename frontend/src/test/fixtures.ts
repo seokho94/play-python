@@ -24,6 +24,8 @@ export function result(overrides: Partial<SubmissionResult> = {}): SubmissionRes
     checks: [check()],
     error: null,
     error_guide: null,
+    events: null,
+    game: null,
     duration_ms: 60,
     progress: { cleared: true, best_stars: 3 },
     next_stage_id: "ch01-s02",

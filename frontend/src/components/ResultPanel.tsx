@@ -1,8 +1,11 @@
 import { useState } from "react";
 import type { CheckResult, SubmissionResult } from "../api/types";
 import { formatCall, formatValue, pickTab, sortChecks, statusMessage, type ResultTab } from "../lib/result";
+import { GameApiHelp } from "./GameApiHelp";
 
-const TABS: { id: ResultTab; label: string }[] = [
+type Tab = ResultTab | "game-api";
+
+const TABS: { id: Tab; label: string }[] = [
   { id: "output", label: "출력" },
   { id: "judge", label: "판정" },
   { id: "error", label: "에러" },
@@ -12,15 +15,21 @@ interface Props {
   /** 새 결과마다 key를 바꿔 다시 만든다. 처음 탭은 결과 상태로 고른다. */
   result: SubmissionResult | null;
   functionName?: (checkId: string) => string | undefined;
+  /** 캐릭터 조작형: "게임 API" 탭을 보여준다 */
+  showGameApi?: boolean;
+  /** 캐릭터 조작형 재생 중: 판정 결과를 아직 보여주지 않는다 */
+  pending?: boolean;
 }
 
-export function ResultPanel({ result, functionName }: Props) {
-  const [tab, setTab] = useState<ResultTab>(result ? pickTab(result) : "judge");
+export function ResultPanel({ result, functionName, showGameApi = false, pending = false }: Props) {
+  const [tab, setTab] = useState<Tab>(result ? pickTab(result) : showGameApi ? "game-api" : "judge");
+  const tabs = showGameApi ? [...TABS, { id: "game-api" as const, label: "게임 API" }] : TABS;
+  const placeholder = pending ? "재생 중…" : "코드를 작성하고 실행하라.";
 
-  if (!result) {
+  if ((!result || pending) && !showGameApi) {
     return (
       <section className="result-panel">
-        <p className="muted">코드를 작성하고 실행하라.</p>
+        <p className="muted">{placeholder}</p>
       </section>
     );
   }
@@ -28,7 +37,7 @@ export function ResultPanel({ result, functionName }: Props) {
   return (
     <section className="result-panel">
       <div className="tabs" role="tablist">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -42,9 +51,11 @@ export function ResultPanel({ result, functionName }: Props) {
         ))}
       </div>
       <div className="tab-body" role="tabpanel">
-        {tab === "output" && <OutputTab result={result} />}
-        {tab === "judge" && <JudgeTab result={result} functionName={functionName} />}
-        {tab === "error" && <ErrorTab result={result} />}
+        {tab === "game-api" && <GameApiHelp />}
+        {tab !== "game-api" && (!result || pending) && <p className="muted">{placeholder}</p>}
+        {tab === "output" && result && !pending && <OutputTab result={result} />}
+        {tab === "judge" && result && !pending && <JudgeTab result={result} functionName={functionName} />}
+        {tab === "error" && result && !pending && <ErrorTab result={result} />}
       </div>
     </section>
   );

@@ -70,3 +70,18 @@ describe("ResultPanel", () => {
     expect(screen.getByText("출력이 너무 길어 잘렸다")).toBeTruthy();
   });
 });
+
+describe("ResultPanel 캐릭터 조작형", () => {
+  it("게임 API 탭에 함수 9개가 있다", () => {
+    render(<ResultPanel result={null} showGameApi />);
+    fireEvent.click(screen.getByRole("tab", { name: "게임 API" }));
+    expect(screen.getAllByRole("row")).toHaveLength(10);
+    expect(screen.getByText("front_is_monster()")).toBeTruthy();
+  });
+
+  it("재생 중에는 판정을 숨긴다", () => {
+    render(<ResultPanel result={result({ passed: false, checks: [check({ passed: false })] })} showGameApi pending />);
+    expect(screen.getByText("재생 중…")).toBeTruthy();
+    expect(screen.queryByText("실패")).toBeNull();
+  });
+});

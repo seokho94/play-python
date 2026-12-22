@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, errorMessage } from "../api/client";
-import type { PublicCheck, StageDetail, SubmissionResult } from "../api/types";
+import type { GameGoal, PublicCheck, StageDetail, SubmissionResult } from "../api/types";
 import { CodeEditor } from "../components/CodeEditor";
 import { ConfirmModal } from "../components/ConfirmModal";
+import { GamePanel } from "../components/GamePanel";
 import { HintPanel } from "../components/HintPanel";
 import { ErrorBox, Loading } from "../components/LoadState";
 import { Markdown } from "../components/Markdown";
@@ -17,7 +18,7 @@ import { formatCall, formatValue, hasError } from "../lib/result";
 const DRAFT_DELAY_MS = 1000;
 const SAVE_ERROR_MS = 3000;
 
-/** S03 스테이지(문제 풀이형) */
+/** S03 스테이지(문제 풀이형), S04 스테이지(캐릭터 조작형) */
 export function StagePage({ stageId }: { stageId: string }) {
   const navigate = useNavigate();
   const { refresh } = useSummary();
@@ -32,6 +33,9 @@ export function StagePage({ stageId }: { stageId: string }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  // 캐릭터 조작형: 재생이 끝나야 판정을 보여준다. 처음 코드로 되돌리면 맵을 초기 상태로
+  const [revealed, setRevealed] = useState(true);
+  const [showRun, setShowRun] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,11 +95,17 @@ export function StagePage({ stageId }: { stageId: string }) {
     drafts.cancel();
     try {
       const r = await api.submit(stageId, code);
+      const isGrid = r.events !== null;
       setResult(r);
-      setBestStars(r.progress.best_stars);
-      if (r.passed) {
-        setShowSuccess(true);
-        refresh();
+      setShowRun(isGrid);
+      setRevealed(!isGrid);
+      // 캐릭터 조작형은 재생이 끝난 뒤 별점을 반영한다(결과를 미리 드러내지 않는다)
+      if (!isGrid) {
+        setBestStars(r.progress.best_stars);
+        if (r.passed) {
+          refresh();
+          setShowSuccess(true);
+        }
       }
     } catch (e) {
       setRunError(errorMessage(e));
@@ -113,9 +123,21 @@ export function StagePage({ stageId }: { stageId: string }) {
     }
   }, [stageId]);
 
+  const onReplayFinished = useCallback(() => {
+    setRevealed(true);
+    if (!result) return;
+    setBestStars(result.progress.best_stars);
+    if (result.passed) {
+      refresh();
+      setShowSuccess(true);
+    }
+  }, [refresh, result]);
+
   const reset = () => {
     if (!stage) return;
     setConfirmReset(false);
+    setShowRun(false);
+    setRevealed(true);
     setCode(stage.starter_code);
     drafts.cancel();
     api.saveDraft(stageId, stage.starter_code).catch(() => setSaveFailed(true));
@@ -161,6 +183,15 @@ export function StagePage({ stageId }: { stageId: string }) {
           <h3>목표</h3>
           <Markdown text={stage.goal} />
           <ChecksInfo checks={stage.checks} />
+          {stage.grid && (
+            <GamePanel
+              key={showRun && result ? result.submission_id : "initial"}
+              grid={stage.grid}
+              events={showRun && result ? result.events : null}
+              game={showRun && result ? result.game : null}
+              onFinished={onReplayFinished}
+            />
+          )}
           <h3>개념</h3>
           <Markdown text={stage.concept} />
           <HintPanel opened={hints} total={stage.hints_total} onOpen={openHint} />
@@ -186,6 +217,8 @@ export function StagePage({ stageId }: { stageId: string }) {
             key={result?.submission_id ?? "none"}
             result={result}
             functionName={(id) => functionNames.get(id)}
+            showGameApi={stage.type === "grid"}
+            pending={!revealed}
           />
         </div>
       </div>
@@ -208,6 +241,12 @@ export function StagePage({ stageId }: { stageId: string }) {
     </main>
   );
 }
+
+const GOAL_LABEL: Record<GameGoal, string> = {
+  reach_exit: "출구에 도착",
+  collect_all: "동전을 모두 줍기",
+  defeat_all: "몬스터를 모두 물리치기",
+};
 
 function ChecksInfo({ checks }: { checks: PublicCheck[] }) {
   return (
@@ -239,6 +278,11 @@ function ChecksInfo({ checks }: { checks: PublicCheck[] }) {
           {check.kind === "variable" && (
             <p>
               변수 <code>{check.name}</code>의 값을 확인한다{check.bonus && " (보너스)"}
+            </p>
+          )}
+          {check.kind === "game" && check.goal && (
+            <p className={check.bonus ? "goal bonus" : "goal"}>
+              {check.bonus ? "보너스" : "목표"}: {GOAL_LABEL[check.goal]}
             </p>
           )}
           {check.kind === "code" && (

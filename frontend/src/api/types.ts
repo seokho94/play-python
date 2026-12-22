@@ -44,9 +44,19 @@ export interface PublicCase {
   expected: unknown;
 }
 
+export type GameGoal = "reach_exit" | "collect_all" | "defeat_all";
+
+export interface Grid {
+  map: string;
+  dir: Direction;
+  max_actions: number;
+}
+
+export type Direction = "N" | "E" | "S" | "W";
+
 export interface PublicCheck {
   id: string;
-  kind: "output" | "function" | "variable" | "code";
+  kind: "output" | "function" | "variable" | "code" | "game";
   bonus: boolean;
   expected?: string;
   name?: string;
@@ -55,6 +65,7 @@ export interface PublicCheck {
   require?: string[];
   forbid?: string[];
   max_lines?: number | null;
+  goal?: GameGoal;
 }
 
 export interface StageDetail {
@@ -72,6 +83,7 @@ export interface StageDetail {
   checks: PublicCheck[];
   hints_total: number;
   hints_opened: string[];
+  grid: Grid | null;
   progress: { cleared: boolean; best_stars: number; hints_opened: number };
   next_stage_id: string | null;
 }
@@ -109,6 +121,27 @@ export interface ErrorGuide {
   hint: string;
 }
 
+/** 서버 재적용 이벤트(M3 정의서 3.2절) */
+export interface GameEvent {
+  action: "move" | "turn_left" | "turn_right" | "attack" | "pick";
+  pos: [number, number];
+  dir: Direction;
+  actions: number;
+  bump?: boolean;
+  miss?: boolean;
+  tile?: { at: [number, number]; to: string };
+}
+
+export interface GameSummary {
+  pos: [number, number];
+  dir: Direction;
+  actions: number;
+  max_actions: number;
+  stop_reason: "bump" | "max_actions" | "invalid" | null;
+  coins: [number, number];
+  monsters: [number, number];
+}
+
 export type ExecStatus = "ok" | "error" | "timeout" | "memory" | "internal";
 
 export interface SubmissionResult {
@@ -121,6 +154,8 @@ export interface SubmissionResult {
   checks: CheckResult[];
   error: ExecError | null;
   error_guide: ErrorGuide | null;
+  events: GameEvent[] | null;
+  game: GameSummary | null;
   duration_ms: number;
   progress: { cleared: boolean; best_stars: number };
   next_stage_id: string | null;

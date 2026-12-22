@@ -93,3 +93,23 @@ button.primary, .button.primary { background: var(--accent); border-color: var(-
 .star-conditions .pass { color: var(--ok); }
 .star-conditions .fail { color: var(--muted); }
 .markdown pre { background: var(--bg-soft); padding: 8px; border-radius: 6px; }
+
+/* M3 캐릭터 조작형 */
+.game-panel { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.game-stage { position: relative; display: inline-block; }
+.game-canvas { display: block; }
+.game-canvas.shake { animation: shake 0.3s ease-in-out 2; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.game-message { margin: 6px 0 0; font-weight: 600; }
+.game-message.fail { color: var(--fail); }
+.game-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.game-controls button { padding: 4px 10px; }
+.speed { display: inline-flex; gap: 2px; }
+.speed button.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.frame-counter { font-family: ui-monospace, Consolas, monospace; color: var(--muted); }
+.goal { margin: 4px 0; font-weight: 600; }
+.goal.bonus { color: #8250df; font-weight: 400; }

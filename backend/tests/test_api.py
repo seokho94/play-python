@@ -160,3 +160,32 @@ def test_제출_기록에_스테이지_버전(client, db_session):
     row = db_session.scalars(select(Submission)).one()
     assert len(row.stage_version) == 16
     assert row.result["passed"] is True
+
+
+def test_캐릭터_조작형_상세와_제출(client):  # M3 AC-08
+    _clear(client, "ch01-s01", SOLUTION_A)
+    _clear(client, "ch01-s02", SOLUTION_B)
+    _clear(client, "ch02-s01", SOLUTION_A)
+    detail = client.get("/api/stages/ch02-s02").json()
+    assert detail["type"] == "grid"
+    assert detail["grid"] == {"map": "#####\n#S.E#\n#####\n", "dir": "E", "max_actions": 10}
+    assert detail["checks"] == [
+        {"id": "exit", "kind": "game", "bonus": False, "goal": "reach_exit"}
+    ]
+
+    data = _clear(client, "ch02-s02", {"code": "move()\nmove()\n"})
+    assert [e["pos"] for e in data["events"]] == [[2, 1], [3, 1]]
+    assert data["game"]["pos"] == [3, 1] and data["game"]["stop_reason"] is None
+
+    failed = client.post(
+        "/api/stages/ch02-s02/submissions", json={"code": "turn_left()\nmove()"}
+    ).json()
+    assert failed["passed"] is False
+    assert failed["game"]["stop_reason"] == "bump"
+    assert failed["error_guide"] is None
+
+
+def test_문제_풀이형_제출에는_게임_결과가_없다(client):
+    data = _clear(client, "ch01-s01", SOLUTION_A)
+    assert data["events"] is None and data["game"] is None
+    assert client.get("/api/stages/ch01-s01").json()["grid"] is None

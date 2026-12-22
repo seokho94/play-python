@@ -27,7 +27,7 @@ from play.api.schemas import (
 )
 from play.config import CODE_LIMIT_BYTES
 from play.content.errors import find_guide
-from play.content.schema import CodeCheck, FunctionCheck, OutputCheck, VariableCheck
+from play.content.schema import CodeCheck, FunctionCheck, GameCheck, OutputCheck, VariableCheck
 from play.content.schema import Stage as StageModel
 from play.db import utcnow
 from play.judge.service import judge_stage
@@ -85,6 +85,8 @@ def public_checks(stage: StageModel) -> list[dict[str, Any]]:
             item["hidden_count"] = sum(1 for c in check.cases if c.hidden)
         elif isinstance(check, VariableCheck):
             item["name"] = check.name
+        elif isinstance(check, GameCheck):
+            item["goal"] = check.goal
         elif isinstance(check, CodeCheck):
             item["require"] = check.require
             item["forbid"] = check.forbid
@@ -188,7 +190,7 @@ def get_stage(stage_id: str, session: SessionDep, user: UserDep) -> StageDetail:
         checks=public_checks(stage),
         hints_total=len(stage.hints),
         hints_opened=stage.hints[:hints_opened],
-        grid=None,
+        grid=stage.grid.model_dump() if stage.grid else None,
         progress=StageProgress(
             cleared=course.cleared(stage_id),
             best_stars=course.best_stars(stage_id),

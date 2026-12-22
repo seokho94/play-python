@@ -5,13 +5,21 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from play.config import CODE_LIMIT_BYTES, Settings
-from play.content.schema import CodeCheck, FunctionCheck, OutputCheck, Stage, VariableCheck
+from play.content.schema import (
+    CodeCheck,
+    FunctionCheck,
+    GameCheck,
+    OutputCheck,
+    Stage,
+    VariableCheck,
+)
 from play.executor.base import ExecCall, ExecError, ExecJob, ExecLimits, ExecResult, Executor
-from play.judge import code_checks
+from play.judge import code_checks, game_checks
 from play.judge.compare import compare_output
 from play.judge.parse import parse_code
 from play.judge.stars import compute_stars
 from play.judge.values import values_equal
+from play.sandbox.game import replay
 from play.sandbox.jsonvalue import Unrepresentable, to_json_value
 
 
@@ -45,7 +53,8 @@ class JudgeResult(BaseModel):
     checks: list[CheckResult] = Field(default_factory=list)
     error: ExecError | None = None
     error_guide: dict[str, Any] | None = None  # M2(errors.yaml)
-    events: list[dict[str, Any]] | None = None  # M3(캐릭터 조작형)
+    events: list[dict[str, Any]] | None = None  # 캐릭터 조작형: 서버 재적용 이벤트
+    game: dict[str, Any] | None = None  # 캐릭터 조작형: 최종 상태 요약
     duration_ms: int = 0
 
 
@@ -83,6 +92,7 @@ def build_job(stage: Stage, code: str, settings: Settings) -> ExecJob:
         ),
         calls=calls,
         capture_vars=capture_vars,
+        grid=stage.grid.model_dump() if stage.grid else None,
     )
 
 
@@ -212,6 +222,8 @@ def judge_stage(
         return _finish(checks, "error", hints_opened, error=parsed.error)
 
     result = executor.run(build_job(stage, code, settings))
+    # 실행기가 보고한 상태가 아니라 행동 목록을 서버에서 다시 적용한 결과로 판정한다(FR-GAM-03)
+    world = replay(stage.grid.model_dump(), result.actions) if stage.grid else None
 
     checks: list[CheckResult] = []
     for check in stage.checks:
@@ -230,6 +242,13 @@ def judge_stage(
             checks.append(_judge_function(check, result))
         elif isinstance(check, VariableCheck):
             checks.append(_judge_variable(check, result))
+        elif isinstance(check, GameCheck) and world is not None:
+            ok, message = game_checks.evaluate(check, world)
+            checks.append(
+                CheckResult(
+                    id=check.id, kind=check.kind, passed=ok, bonus=check.bonus, message=message
+                )
+            )
 
     return _finish(
         checks,
@@ -240,4 +259,6 @@ def judge_stage(
         stderr=result.stderr,
         error=result.error,
         duration_ms=result.duration_ms,
+        events=world.events if world else None,
+        game=world.summary() if world else None,
     )

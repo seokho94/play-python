@@ -63,3 +63,42 @@ print([k for k in globals() if not k.startswith('__')])
     result = judge_stage(make_stage(STAGE_CHECKS), code, executor, settings)
     assert "정답 출력" not in result.stdout
     assert "777" not in result.stdout
+
+
+GRID_CHECKS = [{"id": "exit", "kind": "game", "goal": "reach_exit"}]
+GRID = {"map": "#####\n#S#E#\n#####\n", "dir": "E", "max_actions": 5}
+
+
+def _forged(actions: list[str], stop_reason=None) -> str:
+    return f"""
+import json, os
+fake = {{
+    "status": "ok", "stdout": "", "stdout_truncated": False, "error": None,
+    "calls": [], "vars": {{}}, "actions": {actions!r}, "stop_reason": {stop_reason!r},
+}}
+with open("result.json", "w", encoding="utf-8") as f:
+    json.dump(fake, f)
+os._exit(0)
+"""
+
+
+def test_벽을_통과하는_행동_목록은_통과하지_못한다(settings, executor):  # M3 AC-04
+    stage = make_stage(GRID_CHECKS, type="grid", grid=GRID)
+    result = judge_stage(stage, _forged(["move", "move"]), executor, settings)
+    assert result.passed is False
+    assert result.game["stop_reason"] == "bump"
+
+
+def test_상한을_넘는_행동_목록은_잘린다(settings, executor):
+    grid = {"map": "#######\n#S...E#\n#######\n", "dir": "E", "max_actions": 2}
+    stage = make_stage(GRID_CHECKS, type="grid", grid=grid)
+    result = judge_stage(stage, _forged(["move"] * 4), executor, settings)
+    assert result.passed is False
+    assert result.game["stop_reason"] == "max_actions"
+
+
+def test_멈춤_이유를_지워도_서버가_다시_계산한다(settings, executor):
+    stage = make_stage(GRID_CHECKS, type="grid", grid=GRID)
+    result = judge_stage(stage, _forged(["move"], stop_reason=None), executor, settings)
+    assert result.game["stop_reason"] == "bump"
+    assert result.passed is False

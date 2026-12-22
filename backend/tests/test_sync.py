@@ -15,10 +15,10 @@ def _stages(session) -> dict[str, Stage]:
 
 def test_처음_동기화(db_session):
     stages = _stages(db_session)
-    assert sorted(stages) == ["ch01-s01", "ch01-s02", "ch02-s01"]
+    assert sorted(stages) == ["ch01-s01", "ch01-s02", "ch02-s01", "ch02-s02"]
     assert all(s.active for s in stages.values())
-    assert [s.position for s in sorted(stages.values(), key=lambda s: s.id)] == [0, 1, 0]
-    assert len({s.version for s in stages.values()}) == 3
+    assert [s.position for s in sorted(stages.values(), key=lambda s: s.id)] == [0, 1, 0, 1]
+    assert len({s.version for s in stages.values()}) == 4
 
 
 def test_다시_동기화하면_그대로(db_session, m2_settings):

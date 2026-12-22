@@ -35,7 +35,14 @@ def _write_content(root: Path, stages: dict[str, str]) -> Path:
 def test_예시_스테이지_검사_통과(content_dir, executor, settings):  # AC-21
     report = check_content(content_dir, executor, settings)
     assert report.ok, [(s.stage_id, s.problems) for s in report.stages] + report.load_errors
-    assert [s.stage_id for s in report.stages] == ["ch01-s01", "ch01-s02", "ch01-s03"]
+    assert [s.stage_id for s in report.stages] == [
+        "ch01-s01",
+        "ch01-s02",
+        "ch01-s03",
+        "ch02-s01",
+        "ch02-s02",
+        "ch02-s03",
+    ]
 
 
 def test_필드가_빠지면_파일과_필드_경로를_알린다(tmp_path):  # AC-20
@@ -51,7 +58,7 @@ def test_필드가_빠지면_파일과_필드_경로를_알린다(tmp_path):  # 
     ("replace", "message"),
     [
         (("kind: output", "kind: outptu"), "kind 값이"),
-        (("type: quiz", "type: grid"), "M3에서 지원"),
+        (("type: quiz", "type: grid"), "grid 유형은 grid 필드가 있어야 한다"),
         (("hints: [힌트]", "hints: []"), "hints: 항목이 부족하다"),
         (("title: 시험", "title: 시험\nunknown: 1"), "unknown: 정의되지 않은 필드"),
     ],
@@ -106,3 +113,66 @@ def test_예시_파일은_저장소에_있다(content_dir, tmp_path):
     copied = tmp_path / "content"
     shutil.copytree(content_dir, copied)
     assert (copied / "chapters" / "ch01" / "s01.yaml").exists()
+
+
+GRID_STAGE = """\
+type: grid
+title: 격자
+goal: 출구로
+concept: 개념
+starter_code: ""
+grid:
+  map: |
+    #####
+    #S.E#
+    #####
+  dir: E
+  max_actions: 10
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+hints: [힌트]
+solution: "move()\\nmove()\\n"
+"""
+
+
+def _grid_errors(tmp_path, text: str) -> list[str]:
+    path = tmp_path / "g.yaml"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ContentError) as info:
+        load_stage_file(path)
+    return info.value.messages
+
+
+def test_grid_스테이지_읽기(tmp_path):
+    path = tmp_path / "g.yaml"
+    path.write_text(GRID_STAGE, encoding="utf-8")
+    assert load_stage_file(path).stage.grid.max_actions == 10
+
+
+@pytest.mark.parametrize(
+    ("replace", "message"),
+    [
+        (("    #S.E#\n", "    #S.E##\n"), "grid.map: 맵의 모든 줄 길이가 같아야 한다"),
+        (("    #S.E#\n", "    #SSE#\n"), "시작 위치(S)는 정확히 1개여야 한다(현재 2개)"),
+        (("    #S.E#\n", "    #S?E#\n"), "맵에 쓸 수 없는 글자가 있다: '?'"),
+        (("  dir: E", "  dir: X"), "grid.dir: 허용되지 않는 값"),
+        (("  max_actions: 10", "  max_actions: 501"), "grid.max_actions: 값이 너무 크다"),
+        (("    goal: reach_exit", "    goal: collect_all"), "collect_all 목표에는 맵에 동전(C)"),
+        (
+            ("    goal: reach_exit", "    goal: reach_exit\n    bonus: true"),
+            "보너스가 아닌 game Check",
+        ),
+        (("type: grid", "type: quiz"), "quiz 유형에는 grid 필드를 쓰지 않는다"),
+    ],
+)
+def test_grid_스키마_오류(tmp_path, replace, message):  # M3 AC-06
+    messages = _grid_errors(tmp_path, GRID_STAGE.replace(*replace))
+    assert any(message in m for m in messages), messages
+
+
+def test_quiz에_game_Check는_안_된다(tmp_path):
+    text = GOOD_STAGE.replace("hints:", "  - id: g\n    kind: game\n    goal: reach_exit\nhints:")
+    messages = _grid_errors(tmp_path, text)
+    assert any("game Check는 grid 유형에서만 쓴다" in m for m in messages), messages

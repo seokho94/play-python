@@ -103,12 +103,33 @@ solution: |
 
 STAGE_C = STAGE_A.replace("title: 출력", "title: 둘째 챕터")
 
+STAGE_GRID = """\
+type: grid
+title: 격자
+goal: 출구로
+concept: 개념
+starter_code: ""
+grid:
+  map: |
+    #####
+    #S.E#
+    #####
+  dir: E
+  max_actions: 10
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+hints: [힌트]
+solution: "move()\\nmove()\\n"
+"""
+
 
 def write_test_content(root: Path) -> Path:
-    """챕터 2개(ch01: 스테이지 2개, ch02: 1개)와 errors.yaml."""
+    """챕터 2개(ch01: 스테이지 2개, ch02: 문제 풀이형 1개 + 캐릭터 조작형 1개)와 errors.yaml."""
     for chapter, stages in {
         "ch01": {"s01": STAGE_A, "s02": STAGE_B},
-        "ch02": {"s01": STAGE_C},
+        "ch02": {"s01": STAGE_C, "s02": STAGE_GRID},
     }.items():
         folder = root / "chapters" / chapter
         folder.mkdir(parents=True)

@@ -1,0 +1,46 @@
+type: grid
+title: 벽을 따라서
+goal: |
+  `while`로 벽까지 걸어간 뒤 방향을 바꿔 출구(E)로 가라. 보너스: 가는 길의 동전(C)을 줍는다.
+concept: |
+  `while 조건:`은 조건이 참인 동안 반복한다. `front_is_clear()`는 앞 칸이 비었는지 알려준다.
+  ```python
+  while front_is_clear():
+      move()
+  ```
+starter_code: |
+  # while과 front_is_clear()로 벽까지 간다
+grid:
+  map: |
+    #######
+    #S..C.#
+    #.###.#
+    #...M.E
+    #######
+  dir: E
+  max_actions: 50
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: coins
+    kind: game
+    goal: collect_all
+    bonus: true
+  - id: loop
+    kind: code
+    require: [while]
+hints:
+  - 오른쪽 벽까지 간 다음 아래로, 다시 오른쪽으로 간다.
+  - "걷는 반복문 안에서 `if on_coin(): pick()`으로 동전을 줍는다."
+  - "`turn_right()`로 아래를 보고, 벽까지 걸은 뒤 `turn_left()`와 `move()`를 한 번 한다."
+solution: |
+  while front_is_clear():
+      move()
+      if on_coin():
+          pick()
+  turn_right()
+  while front_is_clear():
+      move()
+  turn_left()
+  move()

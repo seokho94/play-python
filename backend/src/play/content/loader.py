@@ -24,13 +24,14 @@ _ERROR_TEXT = {
     "string_too_short": "비어 있으면 안 된다",
     "string_pattern_mismatch": "이름 형식이 맞지 않다",
     "greater_than_equal": "값이 너무 작다",
+    "less_than_equal": "값이 너무 크다",
     "literal_error": "허용되지 않는 값",
-    "union_tag_invalid": "kind 값이 output, function, variable, code 중 하나가 아니다",
+    "union_tag_invalid": "kind 값이 output, function, variable, code, game 중 하나가 아니다",
     "union_tag_not_found": "kind 필드가 없다",
 }
 
 
-_CHECK_KINDS = {"output", "function", "variable", "code"}
+_CHECK_KINDS = {"output", "function", "variable", "code", "game"}
 
 
 class ContentError(Exception):

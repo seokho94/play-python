@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # -I 모드는 스크립트 폴더를 검색 경로에 넣지 않는다
 sys.path.insert(0, HERE)
 
+import game  # noqa: E402
 from jsonvalue import Unrepresentable, to_json_value  # noqa: E402
 
 PLAYER_FILE = "<player>"
@@ -128,6 +129,10 @@ def main():
     random.seed(job.get("seed", 0))
 
     namespace = {"__name__": "__main__", "__builtins__": builtins}
+    world = None
+    if job.get("grid"):
+        world = game.World(job["grid"])
+        namespace.update(world.api())
     status = "ok"
     error = None
     calls = []
@@ -138,6 +143,8 @@ def main():
             exec(code, namespace)
         except SystemExit:
             pass  # exit()는 정상 종료로 본다
+        except game.Stop:
+            pass  # 부딪힘·행동 수 초과는 게임 결과다. 판정은 서버 재적용으로 한다
         # 함수 테스트 중 출력은 버린다. 보여주면 숨은 테스트 입력이 드러난다
         sys.stdout = CappedWriter(0, None)
         calls = run_calls(job, namespace)
@@ -156,8 +163,8 @@ def main():
         "error": error,
         "calls": calls,
         "vars": variables,
-        "actions": [],
-        "stop_reason": None,
+        "actions": world.attempted if world else [],
+        "stop_reason": world.stop_reason if world else None,
     }
     with open(os.path.join(HERE, "result.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False)

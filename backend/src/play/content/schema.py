@@ -82,10 +82,48 @@ class CodeCheck(_CheckBase):
         return self
 
 
+class GameCheck(_CheckBase):
+    kind: Literal["game"]
+    goal: Literal["reach_exit", "collect_all", "defeat_all"]
+
+
 Check = Annotated[
-    OutputCheck | FunctionCheck | VariableCheck | CodeCheck,
+    OutputCheck | FunctionCheck | VariableCheck | CodeCheck | GameCheck,
     Field(discriminator="kind"),
 ]
+
+MAP_CHARS = set("#.SECM")
+GOAL_TILE = {
+    "reach_exit": ("E", "출구(E)"),
+    "collect_all": ("C", "동전(C)"),
+    "defeat_all": ("M", "몬스터(M)"),
+}
+
+
+class Grid(_Strict):
+    """캐릭터 조작형 맵(02 문서 6절, M3 정의서 4.1절)."""
+
+    map: str
+    dir: Literal["N", "E", "S", "W"]
+    max_actions: int = Field(ge=1, le=500)
+
+    @field_validator("map")
+    @classmethod
+    def _valid_map(cls, value: str) -> str:
+        rows = value.rstrip("\n").split("\n")
+        widths = {len(row) for row in rows}
+        if len(widths) != 1:
+            raise ValueError("맵의 모든 줄 길이가 같아야 한다")
+        width = widths.pop()
+        if not (2 <= width <= 20 and 2 <= len(rows) <= 20):
+            raise ValueError("맵 크기는 2×2 이상 20×20 이하여야 한다")
+        bad = sorted({ch for row in rows for ch in row} - MAP_CHARS)
+        if bad:
+            raise ValueError(f"맵에 쓸 수 없는 글자가 있다: {' '.join(repr(c) for c in bad)}")
+        starts = sum(row.count("S") for row in rows)
+        if starts != 1:
+            raise ValueError(f"시작 위치(S)는 정확히 1개여야 한다(현재 {starts}개)")
+        return value
 
 
 class Stage(_Strict):
@@ -99,12 +137,25 @@ class Stage(_Strict):
     checks: list[Check] = Field(min_length=1)
     hints: list[str] = Field(min_length=1, max_length=3)
     solution: str
-    grid: dict[str, Any] | None = None
+    grid: Grid | None = None
 
     @model_validator(mode="after")
     def _rules(self) -> Stage:
+        game_checks = [c for c in self.checks if isinstance(c, GameCheck)]
         if self.type == "grid":
-            raise ValueError("grid 유형은 M3에서 지원한다")
+            if self.grid is None:
+                raise ValueError("grid 유형은 grid 필드가 있어야 한다")
+            if not any(not c.bonus for c in game_checks):
+                raise ValueError("grid 유형은 보너스가 아닌 game Check가 1개 이상 있어야 한다")
+            for check in game_checks:
+                tile, label = GOAL_TILE[check.goal]
+                if tile not in self.grid.map:
+                    raise ValueError(f"{check.goal} 목표에는 맵에 {label}가 1개 이상 있어야 한다")
+        else:
+            if self.grid is not None:
+                raise ValueError("quiz 유형에는 grid 필드를 쓰지 않는다")
+            if game_checks:
+                raise ValueError("game Check는 grid 유형에서만 쓴다")
         ids = [check.id for check in self.checks]
         duplicated = sorted({i for i in ids if ids.count(i) > 1})
         if duplicated:

@@ -19,7 +19,7 @@ from play.executor.base import ExecError, ExecJob, ExecResult, RunnerOutput
 log = logging.getLogger(__name__)
 
 SANDBOX_DIR = Path(__file__).resolve().parent.parent / "sandbox"
-SANDBOX_FILES = ("runner.py", "jsonvalue.py")
+SANDBOX_FILES = ("runner.py", "jsonvalue.py", "game.py")
 IS_WINDOWS = sys.platform == "win32"
 CREATE_NO_WINDOW = 0x08000000
 # 가상환경의 python.exe는 기본 인터프리터를 하위 프로세스로 다시 띄운다.

@@ -201,3 +201,77 @@ def test_별점_판정_연결(settings, executor):
     assert judge_stage(stage, code, executor, settings).stars == 2
     assert judge_stage(stage, code, executor, settings, hints_opened=1).stars == 1
     assert judge_stage(stage, "print('3\\n2')", executor, settings).stars == 3
+
+
+GRID_MAP = "#######\n#S.M.E#\n#..C..#\n#######\n"
+
+
+def grid_stage(checks: list[dict], max_actions: int = 30):
+    return make_stage(
+        checks, type="grid", grid={"map": GRID_MAP, "dir": "E", "max_actions": max_actions}
+    )
+
+
+EXIT = {"id": "exit", "kind": "game", "goal": "reach_exit"}
+COINS = {"id": "coins", "kind": "game", "goal": "collect_all", "bonus": True}
+MONSTER = {"id": "monster", "kind": "game", "goal": "defeat_all"}
+# (1,1)→(2,1)→아래 (2,2)→오른쪽 (3,2) 동전→(4,2)→위 (4,1)→오른쪽 (5,1) 출구
+GRID_SOLUTION = (
+    "move()\nturn_right()\nmove()\nturn_left()\nmove()\npick()\nmove()\n"
+    "turn_left()\nmove()\nturn_right()\nmove()\n"
+)
+FIGHT = "move()\nattack()\nmove()\nmove()\nmove()\n"
+
+
+def test_게임_목표_통과(settings, executor):  # M3 AC-05
+    result = judge_stage(grid_stage([EXIT, COINS]), GRID_SOLUTION, executor, settings)
+    assert result.passed and result.stars == 3, [c.message for c in result.checks]
+    assert [c.message for c in result.checks] == ["출구에 도착했다", "동전 1/1개를 모두 주웠다"]
+    assert result.game["coins"] == [1, 1]
+    assert result.events[-1]["pos"] == [5, 1]
+
+
+def test_몬스터_처치(settings, executor):
+    result = judge_stage(grid_stage([EXIT, MONSTER]), FIGHT, executor, settings)
+    assert result.passed, [c.message for c in result.checks]
+    assert result.checks[1].message == "몬스터 1/1마리를 모두 물리쳤다"
+
+
+def test_출구에_가지_못하면_실패(settings, executor):
+    result = judge_stage(grid_stage([EXIT]), "move()", executor, settings)
+    assert result.passed is False
+    assert result.checks[0].message == "출구에 도착하지 못했다(현재 위치 (2, 1))"
+
+
+def test_보너스_실패면_별_2개(settings, executor):
+    result = judge_stage(grid_stage([EXIT, MONSTER, COINS]), FIGHT, executor, settings)
+    assert result.passed and result.stars == 2
+    assert result.checks[2].message == "동전 0/1개를 주웠다"
+
+
+def test_부딪히면_게임_조건_모두_실패(settings, executor):
+    code = "move()\nmove()\n"  # 몬스터 칸으로 이동
+    result = judge_stage(grid_stage([EXIT, MONSTER]), code, executor, settings)
+    assert result.status == "ok" and result.passed is False
+    assert all(c.message == "벽에 부딪혀 멈췄다(현재 위치 (2, 1))" for c in result.checks)
+    assert result.game["stop_reason"] == "bump"
+    assert result.events[-1]["bump"] is True
+
+
+def test_행동_수_초과(settings, executor):
+    result = judge_stage(
+        grid_stage([EXIT], max_actions=5), "while True:\n    turn_left()", executor, settings
+    )
+    assert result.checks[0].message == "행동 수 5을 넘었다"
+    assert result.game["actions"] == 5
+
+
+def test_문제_풀이형은_게임_결과가_없다(settings, executor):
+    result = judge_stage(make_stage([OUT]), "print(3)\nprint(2)", executor, settings)
+    assert result.events is None and result.game is None
+
+
+def test_grid_ExecJob에_목표는_없다(settings):
+    job = build_job(grid_stage([EXIT, COINS]), "pass", settings)
+    assert job.grid == {"map": GRID_MAP, "dir": "E", "max_actions": 30}
+    assert "reach_exit" not in job.model_dump_json()

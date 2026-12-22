@@ -1,0 +1,30 @@
+type: grid
+title: 복도 걷기
+goal: 견습 마법사를 출구(E)까지 걸어가게 하라.
+concept: |
+  `move()`를 부르면 바라보는 방향으로 한 칸 걷는다. 한 줄에 하나씩 쓴다.
+  ```python
+  move()
+  move()
+  ```
+starter_code: |
+  # move()로 출구까지 간다
+grid:
+  map: |
+    #######
+    #S...E#
+    #######
+  dir: E
+  max_actions: 20
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+hints:
+  - 출구까지 몇 칸인지 세어 본다.
+  - "`move()`를 4번 쓴다."
+solution: |
+  move()
+  move()
+  move()
+  move()

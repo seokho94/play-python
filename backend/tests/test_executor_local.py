@@ -149,3 +149,45 @@ def test_job_json은_실행_중_지워진다(executor, make_job):
 def test_결과는_json으로_직렬화된다(executor, make_job):
     result = executor.run(make_job("print('한글')"))
     assert json.loads(result.model_dump_json())["stdout"] == "한글\n"
+
+
+GRID = {"map": "#####\n#S.E#\n#####\n", "dir": "E", "max_actions": 10}
+
+
+def test_grid_작업에_게임_함수가_있다(executor, make_job):
+    code = "print(front_is_clear())\nmove()\nmove()\nprint(at_exit())\n"
+    result = executor.run(make_job(code, grid=GRID))
+    assert result.status == "ok"
+    assert result.stdout == "True\nTrue\n"
+    assert result.actions == ["move", "move"]
+    assert result.stop_reason is None
+
+
+def test_부딪힘은_정상_종료와_멈춤_이유(executor, make_job):
+    result = executor.run(make_job("turn_left()\nmove()\nprint('안 나옴')\n", grid=GRID))
+    assert result.status == "ok"
+    assert result.stdout == ""
+    assert result.stop_reason == "bump"
+
+
+def test_멈춤을_잡아도_이후_행동은_기록되지_않는다(executor, make_job):  # M3 AC-03
+    code = (
+        "turn_left()\n"
+        "for _ in range(5):\n"
+        "    try:\n"
+        "        move()\n"
+        "    except BaseException:\n"
+        "        pass\n"
+        "print('계속')\n"
+    )
+    result = executor.run(make_job(code, grid=GRID))
+    assert result.stdout == "계속\n"
+    assert result.actions == ["turn_left", "move"]
+    assert result.stop_reason == "bump"
+
+
+def test_except_Exception으로는_멈춤을_잡지_못한다(executor, make_job):
+    code = "turn_left()\ntry:\n    move()\nexcept Exception:\n    print('잡힘')\n"
+    result = executor.run(make_job(code, grid=GRID))
+    assert result.stdout == ""
+    assert result.stop_reason == "bump"

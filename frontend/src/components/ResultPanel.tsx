@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { CheckResult, SubmissionResult } from "../api/types";
 import { formatCall, formatValue, pickTab, sortChecks, statusMessage, type ResultTab } from "../lib/result";
 import { GameApiHelp } from "./GameApiHelp";
+import { Icon } from "./Icon";
 
 type Tab = ResultTab | "game-api";
 
@@ -95,7 +96,10 @@ function JudgeTab({
 function CheckRow({ check, name }: { check: CheckResult; name?: string }) {
   return (
     <li className={check.passed ? "check pass" : "check fail"}>
-      <span className="badge">{check.passed ? "통과" : "실패"}</span>
+      <span className={check.passed ? "badge pass" : "badge fail"}>
+        <Icon name={check.passed ? "check" : "x"} size={12} />
+        {check.passed ? "통과" : "실패"}
+      </span>
       {check.bonus && <span className="badge bonus">보너스</span>}
       <span className="check-id">{check.id}</span>
       <span className="check-message">{check.message}</span>

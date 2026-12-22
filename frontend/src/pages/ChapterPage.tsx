@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { api, errorMessage } from "../api/client";
 import type { ChapterDetail, StageSummary } from "../api/types";
+import { Icon } from "../components/Icon";
 import { ErrorBox, Loading } from "../components/LoadState";
 import { Markdown } from "../components/Markdown";
 import { Stars } from "../components/Stars";
@@ -39,7 +40,9 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
     return (
       <main className="page">
         <ErrorBox message={error} />
-        <Link to="/">← 챕터 목록</Link>
+        <Link to="/" className="back-link">
+          <Icon name="back" size={14} /> 챕터 목록
+        </Link>
       </main>
     );
   if (!data) return <Loading />;
@@ -48,12 +51,16 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
   return (
     <main className="page">
       <div className="page-head">
-        <Link to="/">← 챕터 목록</Link>
+        <Link to="/" className="back-link">
+          <Icon name="back" size={14} /> 챕터 목록
+        </Link>
         <h1>
           {data.position}장 {data.title}
         </h1>
       </div>
-      <Markdown text={data.intro} />
+      <div className="chapter-intro">
+        <Markdown text={data.intro} />
+      </div>
       <ol className="stage-path">
         {data.stages.map((s, i) => (
           <li key={s.id}>
@@ -66,25 +73,33 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
               <span className="stage-no">{i + 1}</span>
               <span className="stage-name">{s.title}</span>
               <span className="stage-state">
-                {s.state === "cleared" ? <Stars count={s.best_stars} /> : STATE_LABEL[s.state]}
+                {s.state === "cleared" ? (
+                  <Stars count={s.best_stars} size={14} />
+                ) : (
+                  <>
+                    {s.state === "locked" && <Icon name="lock" size={12} />}
+                    {STATE_LABEL[s.state]}
+                  </>
+                )}
               </span>
             </button>
           </li>
         ))}
       </ol>
       {stage && (
-        <section className="stage-summary">
+        <section className="card stage-summary">
           <h2>
-            {data.stages.indexOf(stage) + 1}. {stage.title} · {TYPE_LABEL[stage.type] ?? stage.type}
+            {data.stages.indexOf(stage) + 1}. {stage.title}
+            <span className="type">{TYPE_LABEL[stage.type] ?? stage.type}</span>
           </h2>
           <Markdown text={stage.goal} />
           {stage.state === "locked" ? (
             <button type="button" className="primary" disabled>
-              잠김
+              <Icon name="lock" /> 잠김
             </button>
           ) : (
             <Link className="button primary" to={`/stages/${stage.id}`}>
-              시작 →
+              시작 <Icon name="arrow" />
             </Link>
           )}
         </section>

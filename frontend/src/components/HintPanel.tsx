@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ConfirmModal } from "./ConfirmModal";
+import { Icon } from "./Icon";
 
 export const FIRST_HINT_MESSAGE =
   "힌트를 열면 이번 스테이지에서 받을 수 있는 별이 1개로 줄어든다. 이미 받은 최고 별점은 그대로다.";
@@ -40,7 +41,8 @@ export function HintPanel({ opened, total, onOpen }: Props) {
         ))}
       </ol>
       {opened.length < total && (
-        <button type="button" onClick={onClick} disabled={busy}>
+        <button type="button" className="small" onClick={onClick} disabled={busy}>
+          <Icon name="hint" size={14} />
           다음 힌트 열기 ({opened.length + 1}/{total})
         </button>
       )}

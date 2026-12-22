@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, errorMessage } from "../api/client";
 import type { ChaptersResponse } from "../api/types";
+import { Icon } from "../components/Icon";
 import { ErrorBox, Loading } from "../components/LoadState";
+import { Stars } from "../components/Stars";
 
 /** S01 챕터 목록 */
 export function ChapterListPage() {
@@ -36,34 +38,54 @@ export function ChapterListPage() {
 
   return (
     <main className="page">
+      <div className="page-title">
+        <h1>마법 학교 시간표</h1>
+        <p>주문(코드)을 써서 스테이지를 풀고 별을 모은다.</p>
+      </div>
       {data.continue_stage_id && (
-        <button
-          type="button"
-          className="primary continue"
-          onClick={() => navigate(`/stages/${data.continue_stage_id}`)}
-        >
-          이어서 하기: {data.continue_stage_title} →
-        </button>
+        <section className="card continue-card">
+          <div>
+            <div className="label">다음 스테이지</div>
+            <div className="title">{data.continue_stage_title}</div>
+          </div>
+          <button type="button" className="primary" onClick={() => navigate(`/stages/${data.continue_stage_id}`)}>
+            이어서 하기: {data.continue_stage_title} →
+          </button>
+        </section>
       )}
       <div className="chapter-grid">
         {data.chapters.map((chapter, i) => {
+          const percent = chapter.stage_count ? (chapter.cleared_count / chapter.stage_count) * 100 : 0;
           const body = (
             <>
               <div className="chapter-no">
-                {i + 1}장 {chapter.locked && <span className="badge locked">잠김</span>}
+                <span>{i + 1}장</span>
+                {chapter.locked && (
+                  <span className="badge locked">
+                    <Icon name="lock" size={12} /> 잠김
+                  </span>
+                )}
               </div>
               <div className="chapter-title">{chapter.title}</div>
+              <div className="progress" aria-hidden="true">
+                <span style={{ width: `${percent}%` }} />
+              </div>
               <div className="chapter-meta">
-                {chapter.cleared_count}/{chapter.stage_count} · ★{chapter.stars}/{chapter.max_stars}
+                <span>
+                  {chapter.cleared_count}/{chapter.stage_count} 완료
+                </span>
+                <span>
+                  <Stars count={1} max={1} size={13} /> {chapter.stars}/{chapter.max_stars}
+                </span>
               </div>
             </>
           );
           return chapter.locked ? (
-            <div key={chapter.id} className="chapter-card locked" aria-disabled="true">
+            <div key={chapter.id} className="card chapter-card locked" aria-disabled="true">
               {body}
             </div>
           ) : (
-            <Link key={chapter.id} className="chapter-card" to={`/chapters/${chapter.id}`}>
+            <Link key={chapter.id} className="card chapter-card" to={`/chapters/${chapter.id}`}>
               {body}
             </Link>
           );

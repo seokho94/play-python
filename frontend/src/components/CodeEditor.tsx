@@ -1,8 +1,9 @@
 import { indentWithTab } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
-import { indentUnit } from "@codemirror/language";
+import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, keymap } from "@codemirror/view";
+import { tags as t } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { useEffect, useRef } from "react";
 
@@ -14,6 +15,35 @@ interface Props {
   errorLine: number | null;
   errorKey: number;
 }
+
+// 어두운 편집기 테마(M7 정의서 4절). 색은 tokens.css 변수만 쓴다
+const editorTheme = EditorView.theme(
+  {
+    "&": { backgroundColor: "var(--surface)", color: "var(--text)", fontSize: "var(--size-code)" },
+    ".cm-content": { caretColor: "var(--gold)", fontFamily: "var(--font-code)", padding: "8px 0" },
+    ".cm-scroller": { fontFamily: "var(--font-code)", lineHeight: "1.6" },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--gold)", borderLeftWidth: "2px" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
+      backgroundColor: "var(--border) !important",
+    },
+    ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--muted)", borderRight: "1px solid var(--border)" },
+    ".cm-activeLine": { backgroundColor: "var(--surface-2)" },
+    ".cm-activeLineGutter": { backgroundColor: "var(--surface-2)", color: "var(--text)" },
+    ".cm-matchingBracket": { backgroundColor: "var(--border)", outline: "1px solid var(--border-strong)" },
+    "&.cm-focused": { outline: "none" },
+    ".cm-tooltip": { backgroundColor: "var(--surface-2)", border: "1px solid var(--border-strong)" },
+  },
+  { dark: true },
+);
+
+const highlight = HighlightStyle.define([
+  { tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.definitionKeyword, t.bool, t.null], color: "var(--code-keyword)" },
+  { tag: [t.string, t.special(t.string)], color: "var(--code-string)" },
+  { tag: [t.number], color: "var(--code-number)" },
+  { tag: [t.comment, t.lineComment], color: "var(--code-comment)", fontStyle: "italic" },
+  { tag: [t.function(t.definition(t.variableName)), t.function(t.variableName)], color: "var(--code-def)" },
+  { tag: [t.self], color: "var(--bonus)" },
+]);
 
 const setErrorLine = StateEffect.define<number | null>();
 const errorLineMark = Decoration.line({ class: "cm-error-line" });
@@ -69,6 +99,8 @@ export function CodeEditor({ value, onChange, onRun, errorLine, errorKey }: Prop
             ]),
           ),
           basicSetup,
+          editorTheme,
+          syntaxHighlighting(highlight),
           keymap.of([indentWithTab]),
           python(),
           indentUnit.of("    "),

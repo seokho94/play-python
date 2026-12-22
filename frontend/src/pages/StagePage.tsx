@@ -6,12 +6,14 @@ import { CodeEditor } from "../components/CodeEditor";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { GamePanel } from "../components/GamePanel";
 import { HintPanel } from "../components/HintPanel";
+import { Icon } from "../components/Icon";
 import { ErrorBox, Loading } from "../components/LoadState";
 import { Markdown } from "../components/Markdown";
 import { ResultPanel } from "../components/ResultPanel";
 import { Stars } from "../components/Stars";
 import { SuccessModal } from "../components/SuccessModal";
 import { useSummary } from "../components/SummaryContext";
+import { Toast } from "../components/Toast";
 import { createDebouncer } from "../lib/debounce";
 import { formatCall, formatValue, hasError } from "../lib/result";
 
@@ -153,7 +155,9 @@ export function StagePage({ stageId }: { stageId: string }) {
     return (
       <main className="page">
         <ErrorBox message={loadError} />
-        <Link to="/">← 챕터 목록</Link>
+        <Link to="/" className="back-link">
+          <Icon name="back" size={14} /> 챕터 목록
+        </Link>
       </main>
     );
   if (!stage) return <Loading />;
@@ -169,21 +173,25 @@ export function StagePage({ stageId }: { stageId: string }) {
   return (
     <main className="stage-page">
       <div className="stage-head">
-        <Link to={`/chapters/${stage.chapter_id}`}>← {stage.chapter_position}장</Link>
+        <Link to={`/chapters/${stage.chapter_id}`} className="back-link">
+          <Icon name="back" size={14} /> {stage.chapter_position}장 {stage.chapter_title}
+        </Link>
         <h1>
           {stage.chapter_position}-{stage.stage_position} {stage.title}
         </h1>
         <span className="best">
           최고 <Stars count={bestStars} />
         </span>
-        {saveFailed && <span className="warn">저장하지 못했다</span>}
       </div>
       <div className="stage-body">
         <aside className="stage-info">
-          <h3>목표</h3>
-          <Markdown text={stage.goal} />
-          <ChecksInfo checks={stage.checks} />
+          <section className="card info-card">
+            <h3>목표</h3>
+            <Markdown text={stage.goal} />
+            <ChecksInfo checks={stage.checks} />
+          </section>
           {stage.grid && (
+            <section className="card info-card game-card">
             <GamePanel
               key={showRun && result ? result.submission_id : "initial"}
               grid={stage.grid}
@@ -191,20 +199,27 @@ export function StagePage({ stageId }: { stageId: string }) {
               game={showRun && result ? result.game : null}
               onFinished={onReplayFinished}
             />
+            </section>
           )}
-          <h3>개념</h3>
-          <Markdown text={stage.concept} />
-          <HintPanel opened={hints} total={stage.hints_total} onOpen={openHint} />
+          <section className="card info-card">
+            <h3>개념</h3>
+            <Markdown text={stage.concept} />
+          </section>
+          <section className="card info-card">
+            <HintPanel opened={hints} total={stage.hints_total} onOpen={openHint} />
+          </section>
         </aside>
         <div className="stage-work">
           <div className="toolbar">
             <button type="button" className="primary" onClick={() => void run()} disabled={running}>
-              {running ? "실행 중" : "▶ 실행 (Ctrl+Enter)"}
+              <Icon name="play" />
+              {running ? "실행 중" : "실행"}
+              <span className="kbd">Ctrl+Enter</span>
             </button>
             <button type="button" onClick={() => setConfirmReset(true)}>
-              ↺ 처음 코드로
+              <Icon name="reset" /> 처음 코드로
             </button>
-            {runError && <span className="warn">{runError}</span>}
+            {runError && <span className="run-error">{runError}</span>}
           </div>
           <CodeEditor
             value={code}
@@ -230,6 +245,7 @@ export function StagePage({ stageId }: { stageId: string }) {
           onCancel={() => setConfirmReset(false)}
         />
       )}
+      {saveFailed && <Toast message="작성 중인 코드를 저장하지 못했다" />}
       {showSuccess && result && (
         <SuccessModal
           result={result}
@@ -282,6 +298,7 @@ function ChecksInfo({ checks }: { checks: PublicCheck[] }) {
           )}
           {check.kind === "game" && check.goal && (
             <p className={check.bonus ? "goal bonus" : "goal"}>
+              <Icon name={check.bonus ? "hint" : "check"} size={14} />
               {check.bonus ? "보너스" : "목표"}: {GOAL_LABEL[check.goal]}
             </p>
           )}

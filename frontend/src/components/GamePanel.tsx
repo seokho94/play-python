@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameEvent, GameSummary, Grid } from "../api/types";
 import { buildFrames, eventMessage } from "../game/frames";
 import { GameCanvas } from "./GameCanvas";
+import { Icon } from "./Icon";
 
 export const FRAME_MS = 300;
 const SPEEDS = [1, 2, 4] as const;
@@ -48,7 +49,12 @@ export function GamePanel({ grid, events, game, onFinished }: Props) {
   return (
     <section className="game-panel">
       <div className="game-stage">
-        <GameCanvas frame={frame} shake={Boolean(frame.event?.bump)} />
+        <GameCanvas
+          frame={frame}
+          prev={playing && index > 0 ? frames[index - 1] : null}
+          durationMs={FRAME_MS / speed}
+          shake={Boolean(frame.event?.bump)}
+        />
         {message && (
           <p className={frame.event?.bump || game?.stop_reason ? "game-message fail" : "game-message"} role="status">
             {message}
@@ -56,14 +62,15 @@ export function GamePanel({ grid, events, game, onFinished }: Props) {
         )}
       </div>
       <div className="game-controls">
-        <button type="button" onClick={() => { setIndex(0); setPlaying(true); }} disabled={disabled}>
-          ⏮ 처음부터
+        <button type="button" className="small" onClick={() => { setIndex(0); setPlaying(true); }} disabled={disabled}>
+          <Icon name="restart" size={14} /> 처음부터
         </button>
-        <button type="button" onClick={() => setPlaying(!running)} disabled={disabled || index >= last}>
-          {running ? "⏸ 일시정지" : "▶ 재생"}
+        <button type="button" className="small" onClick={() => setPlaying(!running)} disabled={disabled || index >= last}>
+          <Icon name={running ? "pause" : "play"} size={14} />
+          {running ? "일시정지" : "재생"}
         </button>
-        <button type="button" onClick={() => { setIndex(last); setPlaying(false); }} disabled={disabled}>
-          ⏭ 끝으로
+        <button type="button" className="small" onClick={() => { setIndex(last); setPlaying(false); }} disabled={disabled}>
+          <Icon name="end" size={14} /> 끝으로
         </button>
         <span className="speed" role="group" aria-label="재생 속도">
           {SPEEDS.map((s) => (
@@ -71,7 +78,7 @@ export function GamePanel({ grid, events, game, onFinished }: Props) {
               key={s}
               type="button"
               aria-pressed={speed === s}
-              className={speed === s ? "active" : undefined}
+              className={speed === s ? "small active" : "small"}
               onClick={() => setSpeed(s)}
             >
               {s}x
@@ -82,7 +89,7 @@ export function GamePanel({ grid, events, game, onFinished }: Props) {
           {index}/{last}
         </span>
       </div>
-      <p className="muted">
+      <p className="muted game-actions">
         행동 {frame.actions} / {grid.max_actions}
       </p>
     </section>

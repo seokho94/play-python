@@ -13,5 +13,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["src/test/setup.ts"],
+    // 기본값은 CSS를 빈 문자열로 바꾼다. 토큰 대비·색 값 검사가 CSS 원문을 읽어야 한다
+    css: true,
   },
 });

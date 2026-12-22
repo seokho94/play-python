@@ -1,0 +1,54 @@
+/* 디자인 토큰(M7 정의서 3절). 화면 코드는 색 값을 직접 쓰지 않고 이 변수만 쓴다. */
+:root {
+  /* 면 */
+  --bg: #141a2e;
+  --surface: #1e2640;
+  --surface-2: #27304f;
+  --border: #36406a; /* 구분선(장식) */
+  --border-strong: #7682b5; /* 컨트롤 외곽선: 면 대비 3:1 이상 */
+  --backdrop: #0a0e1acc;
+
+  /* 글자·상태 */
+  --text: #e8eaf2;
+  --muted: #a3abc7;
+  --gold: #f2c14e;
+  --link: #8ab4ff;
+  --success: #4cc38a;
+  --danger: #ff6b6b;
+  --bonus: #b79cff;
+  --on-gold: #141a2e;
+  --success-soft: #1f3d36;
+  --danger-soft: #4a2233;
+  --gold-soft: #3d3622;
+
+  /* 편집기 문법 색 */
+  --code-keyword: #f2c14e;
+  --code-string: #9fe0ab;
+  --code-number: #8ab4ff;
+  --code-comment: #a3abc7;
+  --code-def: #ffd59a;
+  --code-error-line: #4a2233;
+
+  /* 글꼴 */
+  --font-body: "Pretendard Variable", Pretendard, system-ui, "Malgun Gothic", sans-serif;
+  --font-code: "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace;
+  --size-body: 15px;
+  --size-code: 14px;
+  --size-h1: 22px;
+  --size-h2: 18px;
+  --size-h3: 15px;
+  --size-small: 13px;
+
+  /* 간격·모서리·그림자 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --shadow-card: 0 1px 2px #00000040, 0 4px 12px #00000030;
+  --shadow-modal: 0 12px 40px #00000080;
+}

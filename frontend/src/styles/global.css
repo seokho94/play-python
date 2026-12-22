@@ -255,8 +255,10 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 .code-editor .cm-editor { height: 100%; }
 
 /* ---- 결과 영역 ---- */
-.result-panel { height: 40%; overflow-y: auto; padding: var(--space-3); background: var(--bg); }
-.result-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+/* 탭 줄은 고정하고 아래 내용만 스크롤한다(M9 추가) */
+.result-panel { height: 40%; display: flex; flex-direction: column; overflow: hidden; padding: var(--space-3); background: var(--bg); }
+.result-head { flex-shrink: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.tab-body { flex: 1; min-height: 0; overflow-y: auto; }
 .tabs { display: flex; gap: var(--space-1); }
 .result-kind { font-size: var(--size-small); font-weight: 700; padding: 2px 10px; margin-bottom: var(--space-2); border-radius: 999px; border: 1px solid currentColor; }
 .result-kind.run { color: var(--link); }

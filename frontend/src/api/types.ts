@@ -42,6 +42,9 @@ export interface PublicCase {
   args: unknown[];
   kwargs: Record<string, unknown>;
   expected: unknown;
+  /** 서버가 만든 Python 표기(M11). JSON으로는 6.0과 6이 구분되지 않는다 */
+  args_repr?: string;
+  expected_repr?: string;
 }
 
 export type GameGoal = "reach_exit" | "collect_all" | "defeat_all";
@@ -102,6 +105,9 @@ export interface CaseResult {
   actual: unknown;
   passed: boolean;
   error: string | null;
+  args_repr?: string;
+  expected_repr?: string;
+  actual_repr?: string | null;
 }
 
 export interface CheckResult {

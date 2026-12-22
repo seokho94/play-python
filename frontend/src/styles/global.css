@@ -308,6 +308,15 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 }
 .error-guide h4 { color: var(--danger); margin-bottom: var(--space-2); }
 .error-guide .output { margin-top: var(--space-2); }
+/* 함수 스테이지 빈 출력 안내(M11) */
+.call-hint {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--gold);
+  background: var(--surface);
+  border-radius: var(--radius-s);
+}
+.call-hint .output { margin-top: var(--space-2); }
 .hint { color: var(--muted); }
 
 /* ---- 힌트 ---- */

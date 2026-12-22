@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { RunResult, SubmissionResult } from "../api/types";
 import { check, result, runResult } from "../test/fixtures";
-import { EMPTY_MESSAGE, RUN_JUDGE_MESSAGE, ResultPanel } from "./ResultPanel";
+import { CALL_HINT_MESSAGE, EMPTY_MESSAGE, RUN_JUDGE_MESSAGE, ResultPanel } from "./ResultPanel";
 
 const submitted = (r: SubmissionResult) => ({ kind: "submit" as const, attempt: 1, result: r });
 const ran = (r: RunResult) => ({ kind: "run" as const, attempt: 1, result: r });
@@ -103,6 +103,50 @@ describe("ResultPanel 실행 결과(M8)", () => {
       />,
     );
     expect(screen.getByRole("tab", { name: "에러" }).getAttribute("aria-selected")).toBe("true");
+  });
+});
+
+describe("ResultPanel 함수 실행 안내(M11)", () => {
+  const hint = "print(average(80, 90))";
+  const nameError = { type: "NameError", message: "m", line: 1 };
+
+  it("실행 출력이 비면 안내와 호출 예시를 보여준다", () => {
+    render(<ResultPanel outcome={ran(runResult({ stdout: "" }))} callHint={hint} />);
+    expect(screen.getByText(CALL_HINT_MESSAGE)).toBeTruthy();
+    expect(screen.getByText(hint)).toBeTruthy();
+  });
+
+  it.each([
+    ["출력이 있으면", ran(runResult({ stdout: "1\n" })), hint],
+    ["에러가 있으면", ran(runResult({ status: "error", error: nameError })), hint],
+    ["제출이면", submitted(result({ stdout: "" })), hint],
+    ["함수 테스트가 없으면", ran(runResult({ stdout: "" })), null],
+  ])("%s 안내가 없다", (_, outcome, callHint) => {
+    render(<ResultPanel outcome={outcome} callHint={callHint} />);
+    fireEvent.click(screen.getByRole("tab", { name: "출력" }));
+    expect(screen.queryByText(CALL_HINT_MESSAGE)).toBeNull();
+  });
+});
+
+describe("ResultPanel 값 표시(M11)", () => {
+  it("서버의 Python 표기로 호출·기대값·실제값을 보여준다", () => {
+    const divCase = {
+      index: 0,
+      args: [6, 3],
+      kwargs: {},
+      expected: 2,
+      actual: 3,
+      passed: false,
+      error: null,
+      args_repr: "6, 3",
+      expected_repr: "2.0",
+      actual_repr: "3",
+    };
+    const failed = result({ passed: false, checks: [check({ id: "div", passed: false, cases: [divCase] })] });
+    render(<ResultPanel outcome={submitted(failed)} functionName={() => "safe_divide"} />);
+    expect(screen.getByText("safe_divide(6, 3)")).toBeTruthy();
+    expect(screen.getByText("2.0")).toBeTruthy();
+    expect(screen.getByText("3")).toBeTruthy();
   });
 });
 

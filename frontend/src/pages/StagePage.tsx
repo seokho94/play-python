@@ -16,7 +16,7 @@ import { SuccessModal } from "../components/SuccessModal";
 import { useSummary } from "../components/SummaryContext";
 import { Toast } from "../components/Toast";
 import { createDebouncer } from "../lib/debounce";
-import { formatCall, formatValue, hasError, submitBlock, type Outcome } from "../lib/result";
+import { callExample, caseCall, hasError, showValue, submitBlock, type Outcome } from "../lib/result";
 
 const DRAFT_DELAY_MS = 1000;
 const SAVE_ERROR_MS = 3000;
@@ -159,6 +159,7 @@ export function StagePage({ stageId }: { stageId: string }) {
     for (const c of stage?.checks ?? []) if (c.name) names.set(c.id, c.name);
     return names;
   }, [stage]);
+  const callHint = useMemo(() => callExample(stage?.checks ?? []), [stage]);
 
   if (loadError)
     return (
@@ -258,6 +259,7 @@ export function StagePage({ stageId }: { stageId: string }) {
             functionName={(id) => functionNames.get(id)}
             showGameApi={stage.type === "grid"}
             pending={!revealed}
+            callHint={callHint}
           />
         </div>
       </div>
@@ -307,8 +309,8 @@ function ChecksInfo({ checks }: { checks: PublicCheck[] }) {
               <ul>
                 {check.cases?.map((c, i) => (
                   <li key={i}>
-                    <code>{formatCall(check.name ?? "f", c.args, c.kwargs)}</code> →{" "}
-                    <code>{formatValue(c.expected)}</code>
+                    <code>{caseCall(check.name ?? "f", c)}</code> →{" "}
+                    <code>{showValue(c.expected_repr, c.expected)}</code>
                   </li>
                 ))}
               </ul>

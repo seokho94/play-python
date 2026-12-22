@@ -110,6 +110,30 @@ def test_함수가_없으면_실패(settings, executor):
     assert "FunctionNotFound" in case.error
 
 
+def test_케이스에_파이썬_표기를_함께_보낸다(settings, executor):  # M11 AC-03, AC-04
+    check = {
+        "id": "f",
+        "kind": "function",
+        "name": "div",
+        "cases": [
+            {"args": [6, 3], "expected": 2.0},
+            {"args": ["a"], "kwargs": {"sep": None}, "expected": [True, "b"]},
+        ],
+    }
+    code = "def div(a, b=1, sep=0):\n    return a // b if sep == 0 else [True, 'b']"
+    result = judge_stage(make_stage([check]), code, executor, settings)
+    first, second = result.checks[0].cases
+    assert (first.args_repr, first.expected_repr, first.actual_repr) == ("6, 3", "2.0", "2")
+    assert first.passed is True  # 실수 기대값은 정수도 허용한다(values.py)
+    assert (second.args_repr, second.expected_repr) == ("'a', sep=None", "[True, 'b']")
+    assert second.actual_repr == "[True, 'b']"
+
+
+def test_호출이_실패하면_actual_repr은_없다(settings, executor):
+    result = judge_stage(make_stage([FUNC]), "x = 1", executor, settings)
+    assert result.checks[0].cases[0].actual_repr is None
+
+
 def test_변수_상태_타입_구분(settings, executor):  # AC-12
     checks = [
         {"id": "a", "kind": "variable", "name": "a", "expected": True},

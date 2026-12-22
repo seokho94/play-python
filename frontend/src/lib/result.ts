@@ -1,4 +1,11 @@
-import type { CheckResult, ExecError, ExecStatus, RunResult, SubmissionResult } from "../api/types";
+import type {
+  CheckResult,
+  ExecError,
+  ExecStatus,
+  PublicCheck,
+  RunResult,
+  SubmissionResult,
+} from "../api/types";
 
 export type ResultTab = "output" | "judge" | "error";
 
@@ -63,6 +70,31 @@ export function formatCall(name: string, args: unknown[], kwargs: Record<string,
     ...Object.entries(kwargs).map(([k, v]) => `${k}=${formatValue(v)}`),
   ];
   return `${name}(${parts.join(", ")})`;
+}
+
+interface CaseLike {
+  args: unknown[];
+  kwargs: Record<string, unknown>;
+  args_repr?: string;
+}
+
+/** 케이스 호출 모양. 서버의 Python 표기가 있으면 그것을 쓴다(M11) */
+export function caseCall(name: string, c: CaseLike): string {
+  return c.args_repr !== undefined ? `${name}(${c.args_repr})` : formatCall(name, c.args, c.kwargs);
+}
+
+/** 값 표시. 서버의 Python 표기가 있으면 그것을 쓴다(M11) */
+export function showValue(repr: string | null | undefined, value: unknown): string {
+  return repr ?? formatValue(value);
+}
+
+/** 함수 스테이지 빈 출력 안내에 쓸 예시: 첫 함수 테스트의 첫 공개 케이스(M11) */
+export function callExample(checks: PublicCheck[]): string | null {
+  for (const check of checks) {
+    const first = check.kind === "function" ? check.cases?.[0] : undefined;
+    if (first && check.name) return `print(${caseCall(check.name, first)})`;
+  }
+  return null;
 }
 
 const STATUS_MESSAGE: Record<string, string> = {

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { CheckResult, RunResult, SubmissionResult } from "../api/types";
 import {
-  formatCall,
-  formatValue,
+  caseCall,
+  hasError,
   pickTab,
+  showValue,
   sortChecks,
   statusMessage,
   type Outcome,
@@ -23,6 +24,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 export const EMPTY_MESSAGE = "실행으로 결과를 확인하고, 제출로 판정을 받는다.";
 export const RUN_JUDGE_MESSAGE = "실행은 판정하지 않는다. 제출하면 조건을 판정한다.";
+export const CALL_HINT_MESSAGE = "함수는 만들기만 해서는 실행되지 않는다. 아래 줄을 코드 끝에 넣고 실행해 본다.";
 
 interface Props {
   /** 마지막 동작(실행·제출)의 결과. 동작마다 key를 바꿔 다시 만든다. 처음 탭은 결과로 고른다 */
@@ -32,9 +34,17 @@ interface Props {
   showGameApi?: boolean;
   /** 캐릭터 조작형 재생 중: 결과를 아직 보여주지 않는다 */
   pending?: boolean;
+  /** 함수 스테이지: 실행 출력이 비면 보여줄 호출 예시(M11) */
+  callHint?: string | null;
 }
 
-export function ResultPanel({ outcome, functionName, showGameApi = false, pending = false }: Props) {
+export function ResultPanel({
+  outcome,
+  functionName,
+  showGameApi = false,
+  pending = false,
+  callHint = null,
+}: Props) {
   const [tab, setTab] = useState<Tab>(
     outcome ? pickTab(outcome.result, outcome.kind) : showGameApi ? "game-api" : "output",
   );
@@ -75,7 +85,9 @@ export function ResultPanel({ outcome, functionName, showGameApi = false, pendin
       <div className="tab-body" role="tabpanel">
         {tab === "game-api" && <GameApiHelp />}
         {tab !== "game-api" && !ready && <p className="muted">{placeholder}</p>}
-        {tab === "output" && ready && <OutputTab result={result} />}
+        {tab === "output" && ready && (
+          <OutputTab result={result} callHint={outcome?.kind === "run" ? callHint : null} />
+        )}
         {tab === "judge" && ready && outcome?.kind === "submit" && (
           <JudgeTab result={outcome.result} functionName={functionName} />
         )}
@@ -86,10 +98,17 @@ export function ResultPanel({ outcome, functionName, showGameApi = false, pendin
   );
 }
 
-function OutputTab({ result }: { result: RunResult | SubmissionResult }) {
+function OutputTab({ result, callHint }: { result: RunResult | SubmissionResult; callHint: string | null }) {
+  const showHint = callHint !== null && !result.stdout && !hasError(result);
   return (
     <div>
       <pre className="output">{result.stdout || "(출력 없음)"}</pre>
+      {showHint && (
+        <div className="call-hint">
+          <p>{CALL_HINT_MESSAGE}</p>
+          <pre className="output">{callHint}</pre>
+        </div>
+      )}
       {result.stdout_truncated && <p className="warn">출력이 너무 길어 잘렸다</p>}
       {result.stderr && (
         <>
@@ -141,13 +160,13 @@ function CheckRow({ check, name }: { check: CheckResult; name?: string }) {
             {check.cases.map((c) => (
               <tr key={c.index}>
                 <td>
-                  <code>{formatCall(name ?? "f", c.args, c.kwargs)}</code>
+                  <code>{caseCall(name ?? "f", c)}</code>
                 </td>
                 <td>
-                  <code>{formatValue(c.expected)}</code>
+                  <code>{showValue(c.expected_repr, c.expected)}</code>
                 </td>
                 <td>
-                  <code>{c.error ?? formatValue(c.actual)}</code>
+                  <code>{c.error ?? showValue(c.actual_repr, c.actual)}</code>
                 </td>
                 <td>{c.passed ? "통과" : "실패"}</td>
               </tr>

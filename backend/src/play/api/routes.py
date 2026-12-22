@@ -30,7 +30,7 @@ from play.content.errors import find_guide
 from play.content.schema import CodeCheck, FunctionCheck, GameCheck, OutputCheck, VariableCheck
 from play.content.schema import Stage as StageModel
 from play.db import utcnow
-from play.judge.service import RunResult, judge_stage, run_code
+from play.judge.service import RunResult, args_repr, judge_stage, run_code, show_value
 from play.models import Progress, Stage, Submission, User
 from play.progress import Course, apply_result, load_course
 
@@ -79,7 +79,13 @@ def public_checks(stage: StageModel) -> list[dict[str, Any]]:
         elif isinstance(check, FunctionCheck):
             item["name"] = check.name
             item["cases"] = [
-                {"args": c.args, "kwargs": c.kwargs, "expected": c.expected}
+                {
+                    "args": c.args,
+                    "kwargs": c.kwargs,
+                    "expected": c.expected,
+                    "args_repr": args_repr(c.args, c.kwargs),
+                    "expected_repr": show_value(c.expected),
+                }
                 for c in check.cases
                 if not c.hidden
             ]

@@ -3,8 +3,11 @@ import { check, result, runResult } from "../test/fixtures";
 import {
   SUBMIT_CODE_CHANGED,
   SUBMIT_NEED_RUN,
+  callExample,
+  caseCall,
   formatCall,
   formatValue,
+  showValue,
   pickTab,
   sortChecks,
   starConditions,
@@ -72,6 +75,32 @@ describe("formatValue", () => {
   });
   it("함수 호출 모양", () => {
     expect(formatCall("f", [1, "a"], { k: true })).toBe("f(1, 'a', k=True)");
+  });
+});
+
+describe("서버 Python 표기(M11)", () => {
+  it("args_repr이 있으면 그것으로 호출 모양을 만든다", () => {
+    expect(caseCall("f", { args: [6], kwargs: {}, args_repr: "6.0" })).toBe("f(6.0)");
+    expect(caseCall("f", { args: [6], kwargs: {} })).toBe("f(6)");
+  });
+
+  it("repr이 있으면 그대로, 없으면 값을 바꾼다", () => {
+    expect(showValue("2.0", 2)).toBe("2.0");
+    expect(showValue(undefined, 2)).toBe("2");
+    expect(showValue(null, null)).toBe("None");
+  });
+
+  it("호출 예시는 첫 함수 테스트의 첫 공개 케이스", () => {
+    const output = { id: "o", kind: "output" as const, bonus: false, expected: "1" };
+    const func = {
+      id: "f",
+      kind: "function" as const,
+      bonus: false,
+      name: "average",
+      cases: [{ args: [80, 90], kwargs: {}, expected: 85, args_repr: "80, 90", expected_repr: "85.0" }],
+    };
+    expect(callExample([output, func])).toBe("print(average(80, 90))");
+    expect(callExample([output])).toBeNull();
   });
 });
 

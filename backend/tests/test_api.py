@@ -61,7 +61,9 @@ def test_숨김_필드는_보내지_않는다(client):  # AC-08
         assert secret not in body, secret
     data = response.json()
     func_check = next(c for c in data["checks"] if c["kind"] == "function")
-    assert func_check["cases"] == [{"args": [2], "kwargs": {}, "expected": 4}]
+    assert func_check["cases"] == [
+        {"args": [2], "kwargs": {}, "expected": 4, "args_repr": "2", "expected_repr": "4"}
+    ]
     assert func_check["hidden_count"] == 1
     assert data["hints_total"] == 1 and data["hints_opened"] == []
 

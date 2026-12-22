@@ -31,6 +31,10 @@ class CaseResult(BaseModel):
     actual: Any = None
     passed: bool
     error: str | None = None
+    # JSON을 거치면 6.0과 6이 구분되지 않아 화면용 Python 표기를 함께 보낸다(M11)
+    args_repr: str = ""
+    expected_repr: str = ""
+    actual_repr: str | None = None
 
 
 class CheckResult(BaseModel):
@@ -103,6 +107,15 @@ def _show(value: Any) -> str:
         return repr(value)
 
 
+show_value = _show
+
+
+def args_repr(args: list[Any], kwargs: dict[str, Any]) -> str:
+    """호출 인자의 Python 표기: `5, exp=0`."""
+    parts = [_show(a) for a in args] + [f"{k}={_show(v)}" for k, v in kwargs.items()]
+    return ", ".join(parts)
+
+
 def _judge_function(check: FunctionCheck, result: ExecResult) -> CheckResult:
     by_id = {call.id: call for call in result.calls}
     visible: list[CaseResult] = []
@@ -131,6 +144,9 @@ def _judge_function(check: FunctionCheck, result: ExecResult) -> CheckResult:
                 actual=call.value if call and call.ok else None,
                 passed=ok,
                 error=error,
+                args_repr=args_repr(case.args, case.kwargs),
+                expected_repr=_show(case.expected),
+                actual_repr=_show(call.value) if call and call.ok else None,
             )
         )
     total = len(check.cases)

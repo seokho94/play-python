@@ -23,6 +23,21 @@ class User(Base):
     provider: Mapped[str | None] = mapped_column(String(32), default=None)
     provider_uid: Mapped[str | None] = mapped_column(String(128), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    # M5: Google 계정 메일, M5 이전 로컬 게스트를 첫 브라우저가 이어받을 수 있는지
+    email: Mapped[str | None] = mapped_column(String(255), default=None)
+    claimable: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class AuthSession(Base):
+    """로그인·게스트 세션(M5). 쿠키 토큰의 SHA-256만 저장한다."""
+
+    __tablename__ = "sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
 
 
 class Chapter(Base):

@@ -97,3 +97,35 @@ class SubmissionResponse(JudgeResult):
     next_stage_id: str | None
     submission_id: int
     hints_opened: int
+
+
+# ---- M5 계정 ----
+
+
+class MeUser(BaseModel):
+    id: int
+    kind: Literal["guest", "member"]
+    display_name: str
+    email: str | None
+
+
+class LoginOptions(BaseModel):
+    google: bool
+
+
+class MeResponse(BaseModel):
+    user: MeUser
+    login: LoginOptions
+
+
+class SubmissionRecord(BaseModel):
+    id: int
+    created_at: datetime
+    passed: bool
+    stars: int
+    status: str
+    code: str
+
+
+class SubmissionsResponse(BaseModel):
+    submissions: list[SubmissionRecord]

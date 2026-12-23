@@ -8,6 +8,7 @@ import logging
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from play.api.deps import SessionDep, StateDep, UserDep
@@ -22,7 +23,9 @@ from play.api.schemas import (
     StageProgress,
     StageSummary,
     SubmissionProgress,
+    SubmissionRecord,
     SubmissionResponse,
+    SubmissionsResponse,
     UserInfo,
 )
 from play.config import CODE_LIMIT_BYTES
@@ -233,6 +236,35 @@ def open_next_hint(stage_id: str, session: SessionDep, user: UserDep) -> HintsRe
     progress.hints_opened = min(len(hints), progress.hints_opened + 1)
     session.commit()
     return HintsResponse(hints_opened=hints[: progress.hints_opened], hints_total=len(hints))
+
+
+SUBMISSION_HISTORY_LIMIT = 20
+
+
+@router.get("/stages/{stage_id}/submissions", response_model=SubmissionsResponse)
+def list_submissions(stage_id: str, session: SessionDep, user: UserDep) -> SubmissionsResponse:
+    """내 제출 기록, 최신순 20개(FR-ACC-03)."""
+    course = _course(session, user)
+    _stage_or_error(course, stage_id)
+    rows = session.scalars(
+        select(Submission)
+        .where(Submission.user_id == user.id, Submission.stage_id == stage_id)
+        .order_by(Submission.created_at.desc(), Submission.id.desc())
+        .limit(SUBMISSION_HISTORY_LIMIT)
+    ).all()
+    return SubmissionsResponse(
+        submissions=[
+            SubmissionRecord(
+                id=r.id,
+                created_at=r.created_at,
+                passed=r.passed,
+                stars=r.stars,
+                status=r.status,
+                code=r.code,
+            )
+            for r in rows
+        ]
+    )
 
 
 @router.post("/stages/{stage_id}/submissions", response_model=SubmissionResponse)

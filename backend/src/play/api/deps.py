@@ -4,16 +4,22 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, Request
-from sqlalchemy import Engine, select
+from fastapi import Depends, Request, Response
+from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from play.auth import (
+    SESSION_COOKIE,
+    GoogleOAuth,
+    cookie_options,
+    guest_for_new_browser,
+    session_user,
+    start_session,
+)
 from play.config import Settings
 from play.content.errors import ErrorGuide
 from play.executor.base import Executor
 from play.models import User
-
-GUEST_NAME = "게스트"
 
 
 @dataclass
@@ -23,6 +29,7 @@ class AppState:
     session_factory: sessionmaker[Session]
     executor: Executor
     error_guides: dict[str, ErrorGuide]
+    google: GoogleOAuth | None = None
 
 
 def get_state(request: Request) -> AppState:
@@ -37,13 +44,20 @@ def get_session(state: Annotated[AppState, Depends(get_state)]) -> Iterator[Sess
         session.close()
 
 
-def current_user(session: Annotated[Session, Depends(get_session)]) -> User:
-    """M2~M4: 로컬 게스트 1명(FR-PRG-05). M5에서 인증 사용자로 바꾼다."""
-    user = session.scalars(select(User).where(User.kind == "guest").order_by(User.id)).first()
-    if user is None:
-        user = User(kind="guest", display_name=GUEST_NAME)
-        session.add(user)
-        session.commit()
+def current_user(
+    request: Request,
+    response: Response,
+    state: Annotated[AppState, Depends(get_state)],
+    session: Annotated[Session, Depends(get_session)],
+) -> User:
+    """세션 쿠키의 사용자(M5). 쿠키가 없거나 맞는 세션이 없으면 이 브라우저의 게스트를 만든다."""
+    user = session_user(session, request.cookies.get(SESSION_COOKIE))
+    if user is not None:
+        return user
+    user = guest_for_new_browser(session)
+    token = start_session(session, user)
+    session.commit()
+    response.set_cookie(SESSION_COOKIE, token, **cookie_options(state.settings))
     return user
 
 

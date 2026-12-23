@@ -2,8 +2,10 @@ import type {
   ChapterDetail,
   ChaptersResponse,
   HintsResponse,
+  Me,
   RunResult,
   StageDetail,
+  SubmissionRecord,
   SubmissionResult,
 } from "./types";
 
@@ -40,6 +42,8 @@ async function request<T>(
   if (!response.ok) {
     throw new ApiError(response.status, await readDetail(response));
   }
+  // 204(로그아웃)는 본문이 없다
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
@@ -69,4 +73,14 @@ export const api = {
   submit: (stageId: string, code: string) =>
     request<SubmissionResult>("POST", `/stages/${stageId}/submissions`, { code }),
   nextHint: (stageId: string) => request<HintsResponse>("POST", `/stages/${stageId}/hints/next`),
+  // M5 계정
+  me: () => request<Me>("GET", "/me"),
+  logout: () => request<void>("POST", "/auth/logout"),
+  submissions: (stageId: string) =>
+    request<{ submissions: SubmissionRecord[] }>("GET", `/stages/${stageId}/submissions`),
 };
+
+/** Google 로그인 시작 주소. SPA 밖으로 나가는 이동이라 <a href>로 쓴다(M5) */
+export function googleLoginUrl(next: string): string {
+  return `/api/auth/google/login?next=${encodeURIComponent(next)}`;
+}

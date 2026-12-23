@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, api, errorMessage } from "./client";
+import { ApiError, api, errorMessage, googleLoginUrl } from "./client";
 
 function mockFetch(impl: () => Promise<Response>) {
   vi.stubGlobal("fetch", vi.fn(impl));
@@ -7,6 +7,15 @@ function mockFetch(impl: () => Promise<Response>) {
 
 describe("api client", () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  it("204 응답은 본문 없이 끝난다(M5 로그아웃)", async () => {
+    mockFetch(async () => new Response(null, { status: 204 }));
+    await expect(api.logout()).resolves.toBeUndefined();
+  });
+
+  it("Google 로그인 주소는 돌아올 경로를 인코딩한다(M5)", () => {
+    expect(googleLoginUrl("/stages/ch01-s01?x=1")).toBe("/api/auth/google/login?next=%2Fstages%2Fch01-s01%3Fx%3D1");
+  });
 
   it("성공 응답을 JSON으로 돌려준다", async () => {
     mockFetch(async () => new Response(JSON.stringify({ status: "ok" }), { status: 200 }));

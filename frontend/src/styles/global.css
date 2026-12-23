@@ -319,6 +319,13 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 .call-hint .output { margin-top: var(--space-2); }
 .hint { color: var(--muted); }
 
+/* ---- 제출 기록(M5) ---- */
+.history h3 { color: var(--gold); margin-bottom: var(--space-2); font-size: var(--size-small); letter-spacing: 0.5px; }
+.history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.history-row { display: flex; align-items: center; gap: var(--space-2); font-size: var(--size-small); }
+.history-row .btn { margin-left: auto; }
+.history-code { margin: var(--space-1) 0 var(--space-2); font-size: var(--size-small); max-height: 240px; overflow: auto; }
+
 /* ---- 힌트 ---- */
 .hints ol { padding-left: var(--space-5); margin: 0 0 var(--space-2); }
 .hints li { margin-bottom: var(--space-1); }

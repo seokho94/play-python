@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { Link, type LinkProps } from "react-router";
 import { Icon, type IconName } from "./Icon";
 
@@ -58,5 +58,18 @@ export function ButtonLink({ variant, size, icon, iconEnd, kbd, className, child
         {children}
       </Content>
     </Link>
+  );
+}
+
+type ButtonAnchorProps = Look & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "className" | "children">;
+
+/** 버튼 모양의 SPA 밖 이동(M5: Google 로그인). 화면 안 이동은 ButtonLink를 쓴다 */
+export function ButtonAnchor({ variant, size, icon, iconEnd, kbd, className, children, ...rest }: ButtonAnchorProps) {
+  return (
+    <a className={classes({ variant, size, className })} {...rest}>
+      <Content icon={icon} iconEnd={iconEnd} kbd={kbd} size={size}>
+        {children}
+      </Content>
+    </a>
   );
 }

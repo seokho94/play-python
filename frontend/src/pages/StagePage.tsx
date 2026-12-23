@@ -13,6 +13,7 @@ import { Markdown } from "../components/Markdown";
 import { ResultPanel } from "../components/ResultPanel";
 import { Stars } from "../components/Stars";
 import { SuccessModal } from "../components/SuccessModal";
+import { SubmissionHistory } from "../components/SubmissionHistory";
 import { useSummary } from "../components/SummaryContext";
 import { Toast } from "../components/Toast";
 import { createDebouncer } from "../lib/debounce";
@@ -41,6 +42,8 @@ export function StagePage({ stageId }: { stageId: string }) {
   const [revealed, setRevealed] = useState(true);
   const [replay, setReplay] = useState<{ attempt: number; outcome: Outcome } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // 제출 횟수: 제출 기록 카드를 다시 읽는다(M5)
+  const [submitted, setSubmitted] = useState(0);
   // 제출은 지금 코드로 실행한 뒤에만 한다(M9)
   const [lastRunCode, setLastRunCode] = useState<string | null>(null);
   const blocked = submitBlock(lastRunCode, code);
@@ -118,6 +121,7 @@ export function StagePage({ stageId }: { stageId: string }) {
           setRevealed(!isGrid);
         } else {
           setRevealed(true);
+          setSubmitted((n) => n + 1);
           setBestStars(nextOutcome.result.progress.best_stars);
           if (nextOutcome.result.passed) {
             refresh();
@@ -218,6 +222,9 @@ export function StagePage({ stageId }: { stageId: string }) {
           </section>
           <section className="card info-card">
             <HintPanel opened={hints} total={stage.hints_total} onOpen={openHint} />
+          </section>
+          <section className="card info-card">
+            <SubmissionHistory stageId={stageId} version={submitted} />
           </section>
         </aside>
         <div className="stage-work">

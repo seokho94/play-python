@@ -186,3 +186,19 @@ export interface HintsResponse {
   hints_opened: string[];
   hints_total: number;
 }
+
+// ---- M5 계정 ----
+
+export interface Me {
+  user: { id: number; kind: "guest" | "member"; display_name: string; email: string | null };
+  login: { google: boolean };
+}
+
+export interface SubmissionRecord {
+  id: number;
+  created_at: string;
+  passed: boolean;
+  stars: number;
+  status: ExecStatus;
+  code: string;
+}

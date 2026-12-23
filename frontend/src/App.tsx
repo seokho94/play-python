@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate, useParams } from "react-router";
 import { Loading } from "./components/LoadState";
 import { SummaryProvider, useSummary } from "./components/SummaryContext";
@@ -8,6 +8,7 @@ import { ChapterListPage } from "./pages/ChapterListPage";
 import { ChapterPage } from "./pages/ChapterPage";
 import { DungeonPage } from "./pages/DungeonPage";
 import { FloorPage } from "./pages/FloorPage";
+import { paths, routePatterns } from "./lib/paths";
 
 // 편집기(CodeMirror)가 커서 스테이지 화면은 따로 불러온다
 const loadStagePage = () => import("./pages/StagePage");
@@ -47,7 +48,7 @@ function NotFoundPage() {
   return (
     <main className="page">
       <p>없는 페이지다.</p>
-      <Link to="/">챕터 목록으로</Link>
+      <Link to={paths.home}>챕터 목록으로</Link>
     </main>
   );
 }
@@ -70,11 +71,10 @@ function LoginErrorToast() {
       const search = params.toString();
       navigate({ pathname: location.pathname, search: search ? `?${search}` : "" }, { replace: true });
     }
-    const timer = setTimeout(() => setShow(false), TOAST_MS);
-    return () => clearTimeout(timer);
   }, [show, location.pathname, location.search, navigate]);
 
-  return show ? <Toast message={LOGIN_ERROR_MESSAGE} /> : null;
+  const hide = useCallback(() => setShow(false), []);
+  return show ? <Toast message={LOGIN_ERROR_MESSAGE} durationMs={TOAST_MS} onClose={hide} /> : null;
 }
 
 /** 첫 사용자 확인(세션 쿠키)이 끝난 뒤 화면을 띄운다(M5) */
@@ -88,11 +88,11 @@ function Pages() {
   if (!ready) return <Loading />;
   return (
     <Routes>
-      <Route path="/" element={<ChapterListPage />} />
-      <Route path="/chapters/:chapterId" element={<ChapterRoute />} />
-      <Route path="/stages/:stageId" element={<StageRoute />} />
-      <Route path="/dungeon" element={<DungeonPage />} />
-      <Route path="/dungeon/:floorId" element={<FloorRoute />} />
+      <Route path={routePatterns.home} element={<ChapterListPage />} />
+      <Route path={routePatterns.chapter} element={<ChapterRoute />} />
+      <Route path={routePatterns.stage} element={<StageRoute />} />
+      <Route path={routePatterns.dungeon} element={<DungeonPage />} />
+      <Route path={routePatterns.floor} element={<FloorRoute />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

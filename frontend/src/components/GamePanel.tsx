@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameEvent, GameSummary, Grid } from "../api/types";
-import { buildFrames, eventMessage } from "../game/frames";
+import { FRAME_MS, buildFrames, eventMessage } from "../game/frames";
 import { GameCanvas } from "./GameCanvas";
 import { Button } from "./Button";
 
-export const FRAME_MS = 300;
+export { FRAME_MS };
 const SPEEDS = [1, 2, 4] as const;
 
 interface Props {

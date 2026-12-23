@@ -1,6 +1,18 @@
 import type { Direction, GameEvent, Grid } from "../api/types";
 
-/** 칸 글자: '#' 벽, '.' 바닥, 'E' 출구, 'C' 동전, 'M' 몬스터. 시작 칸 'S'는 바닥으로 바꾼다. */
+/** 맵 칸 글자(서버 content/schema.py MAP_CHARS, sandbox/game.py와 같다). 시작 칸은 바닥으로 바꾼다 */
+export const TILE = {
+  wall: "#",
+  floor: ".",
+  start: "S",
+  exit: "E",
+  coin: "C",
+  monster: "M",
+} as const;
+
+/** 1배속 재생에서 이벤트 하나의 시간 */
+export const FRAME_MS = 300;
+
 export type Tiles = string[][];
 
 export interface Frame {
@@ -24,9 +36,9 @@ export function parseGrid(grid: Grid): ParsedGrid {
   let start: [number, number] = [0, 0];
   const tiles = rows.map((row, y) =>
     [...row].map((ch, x) => {
-      if (ch === "S") {
+      if (ch === TILE.start) {
         start = [x, y];
-        return ".";
+        return TILE.floor;
       }
       return ch;
     }),
@@ -59,7 +71,7 @@ export function describeFrame(frame: Frame): string {
   const count = (ch: string) => frame.tiles.reduce((n, row) => n + row.filter((t) => t === ch).length, 0);
   return (
     `캐릭터 위치 (${frame.pos[0]}, ${frame.pos[1]}), ${DIR_LABEL[frame.dir]}을 본다. ` +
-    `남은 동전 ${count("C")}개, 남은 몬스터 ${count("M")}마리`
+    `남은 동전 ${count(TILE.coin)}개, 남은 몬스터 ${count(TILE.monster)}마리`
   );
 }
 

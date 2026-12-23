@@ -1,7 +1,8 @@
 import { Link, useLocation } from "react-router";
 import { api, googleLoginUrl } from "../api/client";
+import { paths } from "../lib/paths";
 import { Button, ButtonAnchor } from "./Button";
-import { Stars } from "./Stars";
+import { Icon } from "./Icon";
 import { useSummary } from "./SummaryContext";
 
 export function TopBar() {
@@ -15,12 +16,12 @@ export function TopBar() {
     api
       .logout()
       .catch(() => undefined)
-      .finally(() => window.location.assign("/"));
+      .finally(() => window.location.assign(paths.home));
   };
 
   return (
     <header className="topbar">
-      <Link to="/" className="brand" aria-label="play-python 처음으로">
+      <Link to={paths.home} className="brand" aria-label="play-python 처음으로">
         play<span className="dot">·</span>python
       </Link>
       <span className="topbar-user">
@@ -28,7 +29,7 @@ export function TopBar() {
           <>
             {member ? me.user.display_name : summary.displayName}
             <span className="topbar-stars" aria-label={`별 합계 ${summary.totalStars}`}>
-              <Stars count={1} max={1} size={15} /> {summary.totalStars}
+              <Icon name="star" size={15} /> {summary.totalStars}
             </span>
           </>
         )}

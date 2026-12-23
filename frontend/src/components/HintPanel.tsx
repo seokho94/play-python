@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ConfirmModal } from "./ConfirmModal";
 import { Button } from "./Button";
+import { ConfirmModal } from "./ConfirmModal";
+import { CardTitle } from "./InfoCard";
 
 export const FIRST_HINT_MESSAGE =
   "힌트를 열면 이번 스테이지에서 받을 수 있는 별이 1개 줄어든다. 이미 받은 최고 별점은 그대로다.";
@@ -34,9 +35,9 @@ export function HintPanel({ opened, total, onOpen, confirmMessage = FIRST_HINT_M
 
   return (
     <section className="hints">
-      <h3>
+      <CardTitle>
         힌트 ({opened.length}/{total})
-      </h3>
+      </CardTitle>
       <ol>
         {opened.map((hint, i) => (
           <li key={i}>{hint}</li>

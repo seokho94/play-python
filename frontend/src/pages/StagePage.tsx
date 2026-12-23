@@ -1,42 +1,56 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { api, errorMessage } from "../api/client";
 import type { GameGoal, PublicCheck, StageDetail } from "../api/types";
-import { CodeEditor } from "../components/CodeEditor";
+import { BackLink } from "../components/BackLink";
+import { BossBadge } from "../components/Badge";
 import { Button } from "../components/Button";
+import { CodeEditor } from "../components/CodeEditor";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { GamePanel } from "../components/GamePanel";
 import { HintPanel } from "../components/HintPanel";
 import { Icon } from "../components/Icon";
-import { ErrorBox, Loading } from "../components/LoadState";
+import { InfoCard } from "../components/InfoCard";
+import { Loading, PageError } from "../components/LoadState";
 import { Markdown } from "../components/Markdown";
 import { ResultPanel } from "../components/ResultPanel";
 import { Stars } from "../components/Stars";
-import { SuccessModal } from "../components/SuccessModal";
 import { SubmissionHistory } from "../components/SubmissionHistory";
-import { DUNGEON_HINT_MESSAGE, RECORD_LABEL, efficiencyText, hiddenMapsText, roomRecord } from "../lib/dungeon";
+import { SuccessModal } from "../components/SuccessModal";
 import { useSummary } from "../components/SummaryContext";
 import { Toast } from "../components/Toast";
 import { createDebouncer } from "../lib/debounce";
+import { DUNGEON_HINT_MESSAGE, RECORD_LABEL, efficiencyText, hiddenMapsText, roomRecord } from "../lib/dungeon";
+import { paths } from "../lib/paths";
 import { callExample, caseCall, hasError, showValue, submitBlock, type Outcome } from "../lib/result";
+import { useApi } from "../lib/useApi";
 
 const DRAFT_DELAY_MS = 1000;
 const SAVE_ERROR_MS = 3000;
+export const SAVE_ERROR_MESSAGE = "작성 중인 코드를 저장하지 못했다";
 
-/** S03 스테이지(문제 풀이형), S04 스테이지(캐릭터 조작형) */
+/** S03 스테이지(문제 풀이형), S04 스테이지(캐릭터 조작형). 불러오기만 하고 플레이는 StagePlay가 맡는다 */
 export function StagePage({ stageId }: { stageId: string }) {
+  const { data, error, reload } = useApi(() => api.stage(stageId), [stageId]);
+  if (error) return <PageError message={error} onRetry={reload} back={{ to: paths.home, label: "챕터 목록" }} />;
+  if (!data) return <Loading />;
+  return <StagePlay stage={data} />;
+}
+
+/** 불러온 스테이지 플레이 화면. 상태는 처음 받은 stage로 초기화한다 */
+export function StagePlay({ stage }: { stage: StageDetail }) {
+  const stageId = stage.id;
   const navigate = useNavigate();
   const { refresh } = useSummary();
-  const [stage, setStage] = useState<StageDetail | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [code, setCode] = useState("");
-  const [hints, setHints] = useState<string[]>([]);
-  const [bestStars, setBestStars] = useState(0);
+  const [code, setCode] = useState(stage.draft_code ?? stage.starter_code);
+  const [hints, setHints] = useState<string[]>(stage.hints_opened);
+  const [bestStars, setBestStars] = useState(stage.progress.best_stars);
   // 마지막 동작(실행·제출)의 결과(M8)
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState<Outcome["kind"] | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
-  const [saveFailed, setSaveFailed] = useState(false);
+  // 저장 실패 횟수: 알림을 key로 다시 띄워 표시 시간을 새로 센다. 0이면 알림 없음
+  const [saveFailures, setSaveFailures] = useState(0);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   // 캐릭터 조작형 실행: 재생이 끝나야 출력을 보여준다. 게임 화면은 마지막 실행의 재생만 보여준다
@@ -49,33 +63,13 @@ export function StagePage({ stageId }: { stageId: string }) {
   const [lastRunCode, setLastRunCode] = useState<string | null>(null);
   const blocked = submitBlock(lastRunCode, code);
 
-  useEffect(() => {
-    let cancelled = false;
-    api
-      .stage(stageId)
-      .then((d) => {
-        if (cancelled) return;
-        setStage(d);
-        setCode(d.draft_code ?? d.starter_code);
-        setHints(d.hints_opened);
-        setBestStars(d.progress.best_stars);
-      })
-      .catch((e) => !cancelled && setLoadError(errorMessage(e)));
-    return () => {
-      cancelled = true;
-    };
-  }, [stageId]);
+  const noteSaveFailure = useCallback(() => setSaveFailures((n) => n + 1), []);
+  const hideSaveError = useCallback(() => setSaveFailures(0), []);
 
   // 작성 중 코드: 마지막 입력 1초 뒤 저장(FR-PLY-09)
   const drafts = useMemo(
-    () =>
-      createDebouncer<string>((value) => {
-        api.saveDraft(stageId, value).catch(() => {
-          setSaveFailed(true);
-          setTimeout(() => setSaveFailed(false), SAVE_ERROR_MS);
-        });
-      }, DRAFT_DELAY_MS),
-    [stageId],
+    () => createDebouncer<string>((value) => void api.saveDraft(stageId, value).catch(noteSaveFailure), DRAFT_DELAY_MS),
+    [stageId, noteSaveFailure],
   );
 
   useEffect(() => {
@@ -150,66 +144,61 @@ export function StagePage({ stageId }: { stageId: string }) {
   const onReplayFinished = useCallback(() => setRevealed(true), []);
 
   const reset = () => {
-    if (!stage) return;
     setConfirmReset(false);
     setReplay(null);
     setRevealed(true);
     setCode(stage.starter_code);
     drafts.cancel();
-    api.saveDraft(stageId, stage.starter_code).catch(() => setSaveFailed(true));
+    api.saveDraft(stageId, stage.starter_code).catch(noteSaveFailure);
   };
 
   const functionNames = useMemo(() => {
     const names = new Map<string, string>();
-    for (const c of stage?.checks ?? []) if (c.name) names.set(c.id, c.name);
+    for (const c of stage.checks) if (c.name) names.set(c.id, c.name);
     return names;
   }, [stage]);
-  const callHint = useMemo(() => callExample(stage?.checks ?? []), [stage]);
-
-  if (loadError)
-    return (
-      <main className="page">
-        <ErrorBox message={loadError} />
-        <Link to="/" className="back-link">
-          <Icon name="back" size={14} /> 챕터 목록
-        </Link>
-      </main>
-    );
-  if (!stage) return <Loading />;
+  const callHint = useMemo(() => callExample(stage.checks), [stage]);
 
   const dungeon = stage.area === "dungeon";
   // 제출 뒤에는 결과를 반영한 서버 값을 쓴다(던전 보스가 이번 제출로 열릴 수 있다)
-  const next = outcome?.kind === "submit" ? outcome.result.next_stage_id : stage.next_stage_id;
+  const submittedResult = outcome?.kind === "submit" ? outcome.result : null;
+  const next = submittedResult ? submittedResult.next_stage_id : stage.next_stage_id;
+  const nextNewChapter = submittedResult ? submittedResult.next_new_chapter : stage.next_new_chapter;
   const nextLabel = dungeon
     ? next
       ? "다음 방 →"
       : "던전 지도로"
     : !next
       ? "처음으로"
-      : next.split("-")[0] !== stage.chapter_id
+      : nextNewChapter
         ? "다음 챕터 →"
         : "다음 스테이지 →";
-  const nextPath = next ? `/stages/${next}` : dungeon ? "/dungeon" : "/";
-  const floorPath = `/dungeon/${stage.chapter_id}`;
+  const nextPath = next ? paths.stage(next) : dungeon ? paths.dungeon : paths.home;
+  const floorPath = paths.floor(stage.chapter_id);
   const current = outcome?.result ?? null;
   const errorLine = current && hasError(current) ? (current.error?.line ?? null) : null;
+  const record = roomRecord(false, bestStars);
+  const efficiency = efficiencyText(stage.efficiency, stage.time_limit_sec);
 
   return (
     <main className="stage-page">
       <div className="stage-head">
         {dungeon ? (
-          <Link to={floorPath} className="back-link">
-            <Icon name="back" size={14} /> 던전 {stage.chapter_position}층 {stage.chapter_title}
-          </Link>
+          <BackLink to={floorPath}>
+            던전 {stage.chapter_position}층 {stage.chapter_title}
+          </BackLink>
         ) : (
-          <Link to={`/chapters/${stage.chapter_id}`} className="back-link">
-            <Icon name="back" size={14} /> {stage.chapter_position}장 {stage.chapter_title}
-          </Link>
+          <BackLink to={paths.chapter(stage.chapter_id)}>
+            {stage.chapter_position}장 {stage.chapter_title}
+          </BackLink>
         )}
-        <h1>{dungeon ? stage.title : `${stage.chapter_position}-${stage.stage_position} ${stage.title}`}</h1>
+        <h1>
+          {dungeon ? stage.title : `${stage.chapter_position}-${stage.stage_position} ${stage.title}`}
+          {stage.is_boss && <BossBadge />}
+        </h1>
         {dungeon ? (
           <span className="best">
-            기록 <span className={`record ${roomRecord(false, bestStars)}`}>{RECORD_LABEL[roomRecord(false, bestStars)]}</span>
+            기록 <span className={`record ${record}`}>{RECORD_LABEL[record]}</span>
           </span>
         ) : (
           <span className="best">
@@ -219,47 +208,45 @@ export function StagePage({ stageId }: { stageId: string }) {
       </div>
       <div className="stage-body">
         <aside className="stage-info">
-          <section className="card info-card">
-            <h3>목표</h3>
+          <InfoCard title="목표">
             <Markdown text={stage.goal} />
             <ChecksInfo checks={stage.checks} />
             {stage.hidden_maps > 0 && (
-              <p className="hidden-maps">
+              <p className="stage-notice">
                 <Icon name="lock" size={14} /> {hiddenMapsText(stage.hidden_maps)}
               </p>
             )}
-            {stage.efficiency && (
-              <p className="hidden-maps">
-                <Icon name="lock" size={14} /> {efficiencyText(stage.efficiency, stage.time_limit_sec)}
+            {efficiency && (
+              <p className="stage-notice">
+                <Icon name="lock" size={14} /> {efficiency}
               </p>
             )}
-          </section>
+          </InfoCard>
           {stage.grid && (
-            <section className="card info-card game-card">
-            <GamePanel
-              key={replay ? replay.attempt : "initial"}
-              grid={stage.grid}
-              events={replay ? replay.outcome.result.events : null}
-              game={replay ? replay.outcome.result.game : null}
-              onFinished={onReplayFinished}
-            />
-            </section>
+            <InfoCard>
+              <GamePanel
+                key={replay ? replay.attempt : "initial"}
+                grid={stage.grid}
+                events={replay ? replay.outcome.result.events : null}
+                game={replay ? replay.outcome.result.game : null}
+                onFinished={onReplayFinished}
+              />
+            </InfoCard>
           )}
-          <section className="card info-card">
-            <h3>개념</h3>
+          <InfoCard title="개념">
             <Markdown text={stage.concept} />
-          </section>
-          <section className="card info-card">
+          </InfoCard>
+          <InfoCard>
             <HintPanel
               opened={hints}
               total={stage.hints_total}
               onOpen={openHint}
               confirmMessage={dungeon ? DUNGEON_HINT_MESSAGE : undefined}
             />
-          </section>
-          <section className="card info-card">
+          </InfoCard>
+          <InfoCard>
             <SubmissionHistory stageId={stageId} version={submitted} />
-          </section>
+          </InfoCard>
         </aside>
         <div className="stage-work">
           <div className="toolbar">
@@ -312,7 +299,9 @@ export function StagePage({ stageId }: { stageId: string }) {
           onCancel={() => setConfirmReset(false)}
         />
       )}
-      {saveFailed && <Toast message="작성 중인 코드를 저장하지 못했다" />}
+      {saveFailures > 0 && (
+        <Toast key={saveFailures} message={SAVE_ERROR_MESSAGE} durationMs={SAVE_ERROR_MS} onClose={hideSaveError} />
+      )}
       {showSuccess && outcome?.kind === "submit" && (
         <SuccessModal
           result={outcome.result}

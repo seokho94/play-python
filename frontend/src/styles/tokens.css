@@ -42,17 +42,60 @@
   --size-h2: 18px;
   --size-h3: 15px;
   --size-small: 13px;
+  --size-lg: 16px; /* 큰 버튼 */
+  --size-brand: 17px; /* 상단 바 이름 */
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --leading-tight: 1.3; /* 제목 */
+  --leading-body: 1.6; /* 본문·코드 */
 
   /* 간격·모서리·그림자 */
+  --space-half: 2px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --radius-xs: 4px;
   --radius-s: 6px;
   --radius-m: 10px;
   --radius-l: 14px;
+  --radius-pill: 999px;
   --shadow-card: 0 1px 2px #00000040, 0 4px 12px #00000030;
   --shadow-modal: 0 12px 40px #00000080;
+
+  /* 컨트롤 안쪽 여백(세로 가로) */
+  --pad-btn-sm: 4px 10px;
+  --pad-btn-md: 7px 14px;
+  --pad-btn-lg: 11px 22px;
+  --pad-tab: 6px 12px;
+  --pad-cell: 4px 10px; /* 표 칸 */
+  --pad-chip: 2px 10px; /* 결과 종류 꼬리표 */
+
+  /* 레이아웃 크기 */
+  --topbar-h: 52px;
+  --page-max-w: 1180px;
+  --page-min-w: 360px; /* 가로 스크롤 없이 쓰는 가장 좁은 폭(M12) */
+  --modal-min-w: 380px;
+  --modal-max-w: 480px;
+  --modal-success-w: 320px;
+  --stage-node-h: 92px;
+  --action-min-w: 160px; /* 요약 카드 큰 버튼 */
+  --panel-min-h: 240px; /* 편집기 최소 높이, 제출 기록 코드 최대 높이 */
+  --panel-h-narrow: 320px; /* 좁은 화면의 편집기·결과 영역 높이 */
+  --badge-line: 20px;
+  --progress-h: 6px;
+
+  /* 움직임 */
+  --duration-fast: 0.12s; /* 호버 */
+  --duration-base: 0.15s; /* 창·알림 */
+  --duration-page: 0.18s; /* 화면 페이드인 */
+  --duration-slow: 0.35s; /* 별 나타남, 흔들림 */
+
+  /* 쌓임: CodeMirror 줄 번호 영역(z-index 200)보다 위 */
+  --z-modal: 1000;
+  --z-toast: 1100;
 }

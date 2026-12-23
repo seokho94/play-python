@@ -98,6 +98,8 @@ export interface StageDetail {
   grid: Grid | null;
   progress: { cleared: boolean; best_stars: number; hints_opened: number };
   next_stage_id: string | null;
+  /** 다음 스테이지가 다른 챕터에 있는가(M18) */
+  next_new_chapter: boolean;
   /** M15: 던전 방이면 dungeon. 던전 방이면 chapter_position은 층 번호 */
   area: Area;
   is_boss: boolean;
@@ -170,21 +172,14 @@ export interface GameSummary {
 
 export type ExecStatus = "ok" | "error" | "timeout" | "memory" | "internal";
 
-export interface SubmissionResult {
+/** 제출 결과: 실행 결과에 판정·진행을 더한다 */
+export interface SubmissionResult extends RunResult {
   passed: boolean;
   stars: number;
-  status: ExecStatus;
-  stdout: string;
-  stdout_truncated: boolean;
-  stderr: string;
   checks: CheckResult[];
-  error: ExecError | null;
-  error_guide: ErrorGuide | null;
-  events: GameEvent[] | null;
-  game: GameSummary | null;
-  duration_ms: number;
   progress: { cleared: boolean; best_stars: number };
   next_stage_id: string | null;
+  next_new_chapter: boolean;
   submission_id: number;
   hints_opened: number;
   area: Area;

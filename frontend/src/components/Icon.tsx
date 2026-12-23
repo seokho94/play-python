@@ -10,7 +10,11 @@ export type IconName =
   | "x"
   | "restart"
   | "end"
-  | "arrow";
+  | "arrow"
+  | "star";
+
+/** 별 모양. Stars(여러 개, 빈 별 포함)도 같은 경로를 쓴다 */
+export const STAR_PATH = "M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z";
 
 const PATHS: Record<IconName, string> = {
   play: "M7 5l12 7-12 7z",
@@ -24,15 +28,24 @@ const PATHS: Record<IconName, string> = {
   restart: "M6 5v14M19 5L9 12l10 7z",
   end: "M18 5v14M5 5l10 7-10 7z",
   arrow: "M5 12h14M13 6l6 6-6 6",
+  star: STAR_PATH,
 };
 
-const FILLED = new Set<IconName>(["play", "pause", "restart", "end"]);
+const FILLED = new Set<IconName>(["play", "pause", "restart", "end", "star"]);
 
-export function Icon({ name, size = 16, label }: { name: IconName; size?: number; label?: string }) {
+interface Props {
+  name: IconName;
+  size?: number;
+  label?: string;
+  /** 색 등 추가 클래스(예: "icon-gold") */
+  className?: string;
+}
+
+export function Icon({ name, size = 16, label, className }: Props) {
   const filled = FILLED.has(name);
   return (
     <svg
-      className="icon"
+      className={className ? `icon ${className}` : "icon"}
       width={size}
       height={size}
       viewBox="0 0 24 24"

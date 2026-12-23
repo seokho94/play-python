@@ -29,6 +29,7 @@ export function result(overrides: Partial<SubmissionResult> = {}): SubmissionRes
     duration_ms: 60,
     progress: { cleared: true, best_stars: 3 },
     next_stage_id: "ch01-s02",
+    next_new_chapter: false,
     submission_id: 1,
     hints_opened: 0,
     area: "school",

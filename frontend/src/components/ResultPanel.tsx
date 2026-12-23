@@ -10,9 +10,10 @@ import {
   type Outcome,
   type ResultTab,
 } from "../lib/result";
-import { GameApiHelp } from "./GameApiHelp";
-import { Icon } from "./Icon";
+import { Badge, FAIL_LABEL, PASS_LABEL, PassBadge } from "./Badge";
 import { Button } from "./Button";
+import { Callout } from "./Callout";
+import { GameApiHelp } from "./GameApiHelp";
 
 type Tab = ResultTab | "game-api";
 
@@ -104,10 +105,10 @@ function OutputTab({ result, callHint }: { result: RunResult | SubmissionResult;
     <div>
       <pre className="output">{result.stdout || "(출력 없음)"}</pre>
       {showHint && (
-        <div className="call-hint">
+        <Callout tone="gold" className="call-hint">
           <p>{CALL_HINT_MESSAGE}</p>
           <pre className="output">{callHint}</pre>
-        </div>
+        </Callout>
       )}
       {result.stdout_truncated && <p className="warn">출력이 너무 길어 잘렸다</p>}
       {result.stderr && (
@@ -139,11 +140,8 @@ function JudgeTab({
 function CheckRow({ check, name }: { check: CheckResult; name?: string }) {
   return (
     <li className={check.passed ? "check pass" : "check fail"}>
-      <span className={check.passed ? "badge pass" : "badge fail"}>
-        <Icon name={check.passed ? "check" : "x"} size={12} />
-        {check.passed ? "통과" : "실패"}
-      </span>
-      {check.bonus && <span className="badge bonus">보너스</span>}
+      <PassBadge passed={check.passed} icon />
+      {check.bonus && <Badge tone="bonus">보너스</Badge>}
       <span className="check-id">{check.id}</span>
       <span className="check-message">{check.message}</span>
       {check.cases && check.cases.length > 0 && (
@@ -168,7 +166,7 @@ function CheckRow({ check, name }: { check: CheckResult; name?: string }) {
                 <td>
                   <code>{c.error ?? showValue(c.actual_repr, c.actual)}</code>
                 </td>
-                <td>{c.passed ? "통과" : "실패"}</td>
+                <td>{c.passed ? PASS_LABEL : FAIL_LABEL}</td>
               </tr>
             ))}
           </tbody>
@@ -185,7 +183,7 @@ function ErrorTab({ result }: { result: RunResult | SubmissionResult }) {
     return <p className="muted">에러가 없다.</p>;
   }
   return (
-    <div className="error-guide">
+    <Callout tone="danger" className="error-guide">
       {guide && (
         <>
           <h4>{guide.title}</h4>
@@ -200,6 +198,6 @@ function ErrorTab({ result }: { result: RunResult | SubmissionResult }) {
           {result.error.type}: {result.error.message}
         </pre>
       )}
-    </div>
+    </Callout>
   );
 }

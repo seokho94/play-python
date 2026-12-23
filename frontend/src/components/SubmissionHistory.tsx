@@ -1,46 +1,32 @@
-import { useEffect, useState } from "react";
-import { api, errorMessage } from "../api/client";
-import type { SubmissionRecord } from "../api/types";
+import { useState } from "react";
+import { api } from "../api/client";
+import { useApi } from "../lib/useApi";
+import { PassBadge } from "./Badge";
 import { Button } from "./Button";
+import { CardTitle } from "./InfoCard";
+import { Loading } from "./LoadState";
 import { Stars } from "./Stars";
 
 export const NO_SUBMISSIONS = "아직 제출하지 않았다";
 
 /** 스테이지의 내 제출 기록(M5, FR-ACC-03). version이 바뀌면 다시 읽는다 */
 export function SubmissionHistory({ stageId, version }: { stageId: string; version: number }) {
-  const [records, setRecords] = useState<SubmissionRecord[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data, error } = useApi(() => api.submissions(stageId), [stageId, version]);
+  const records = data?.submissions ?? null;
   const [openId, setOpenId] = useState<number | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    api
-      .submissions(stageId)
-      .then((data) => {
-        if (cancelled) return;
-        setRecords(data.submissions);
-        setError(null);
-      })
-      .catch((e: unknown) => {
-        if (!cancelled) setError(errorMessage(e));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [stageId, version]);
 
   return (
     <div className="history">
-      <h3>제출 기록</h3>
+      <CardTitle>제출 기록</CardTitle>
       {error && <p className="warn">{error}</p>}
-      {!error && records === null && <p className="muted">불러오는 중…</p>}
+      {!error && records === null && <Loading compact />}
       {records?.length === 0 && <p className="muted">{NO_SUBMISSIONS}</p>}
       {records && records.length > 0 && (
         <ul className="history-list">
           {records.map((r) => (
             <li key={r.id}>
               <div className="history-row">
-                <span className={r.passed ? "badge pass" : "badge fail"}>{r.passed ? "통과" : "실패"}</span>
+                <PassBadge passed={r.passed} />
                 {r.passed && <Stars count={r.stars} size={13} />}
                 <time className="muted" dateTime={r.created_at}>
                   {formatTime(r.created_at)}

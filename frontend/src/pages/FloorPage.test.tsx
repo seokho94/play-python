@@ -28,7 +28,7 @@ const DATA: FloorDetail = {
     room(2, { state: "cleared" }),
     room(3),
     room(4),
-    room(5, { title: "보스: 봉인 수식", is_boss: true, state: "locked" }),
+    room(5, { title: "봉인 수식", is_boss: true, state: "locked" }),
   ],
 };
 
@@ -58,6 +58,8 @@ describe("FloorPage", () => {
     await renderPage();
     fireEvent.click(screen.getByRole("button", { name: /보스/ }));
     expect(screen.getByText(/일반 방 4개를 클리어하면 열린다/)).toBeTruthy();
+    // 제목 접두어 대신 보스 배지(M18 A-02): 노드의 "보스"와 요약 카드의 배지
+    expect(screen.getByRole("heading", { name: /봉인 수식/ }).querySelector(".badge.boss")?.textContent).toBe("보스");
     expect((screen.getByRole("button", { name: "잠김" }) as HTMLButtonElement).disabled).toBe(true);
   });
 

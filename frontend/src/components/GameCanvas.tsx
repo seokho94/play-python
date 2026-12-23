@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Direction } from "../api/types";
-import { describeFrame, type Frame } from "../game/frames";
+import { FRAME_MS, TILE, describeFrame, type Frame } from "../game/frames";
 import { PALETTE as P } from "../game/palette";
 
 const MAX_CELL = 48;
@@ -133,11 +133,11 @@ function drawHero(ctx: CanvasRenderingContext2D, cx: number, cy: number, dir: Di
 }
 
 function drawTile(ctx: CanvasRenderingContext2D, tile: string, px: number, py: number, c: number) {
-  if (tile === "#") return drawWall(ctx, px, py, c);
+  if (tile === TILE.wall) return drawWall(ctx, px, py, c);
   drawFloor(ctx, px, py, c);
-  if (tile === "E") drawExit(ctx, px, py, c);
-  else if (tile === "C") drawCoin(ctx, px, py, c);
-  else if (tile === "M") drawMonster(ctx, px, py, c);
+  if (tile === TILE.exit) drawExit(ctx, px, py, c);
+  else if (tile === TILE.coin) drawCoin(ctx, px, py, c);
+  else if (tile === TILE.monster) drawMonster(ctx, px, py, c);
 }
 
 /** t(0~1): 이전 프레임 → 현재 프레임 보간 정도. prev가 없으면 현재 프레임만 그린다 */
@@ -173,7 +173,7 @@ interface Props {
   shake: boolean;
 }
 
-export function GameCanvas({ frame, prev = null, durationMs = 300, shake }: Props) {
+export function GameCanvas({ frame, prev = null, durationMs = FRAME_MS, shake }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const height = frame.tiles.length;
   const width = frame.tiles[0]?.length ?? 0;

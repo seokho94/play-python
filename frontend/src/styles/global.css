@@ -4,15 +4,15 @@
 html { color-scheme: dark; }
 body {
   margin: 0;
-  min-width: 360px;
+  min-width: var(--page-min-w);
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   font-size: var(--size-body);
-  line-height: 1.6;
+  line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3, h4 { line-height: 1.3; margin: 0; }
+h1, h2, h3, h4 { line-height: var(--leading-tight); margin: 0; }
 h1 { font-size: var(--size-h1); }
 h2 { font-size: var(--size-h2); }
 h3 { font-size: var(--size-h3); }
@@ -30,8 +30,8 @@ code, pre, .output, .cm-editor, .mono {
 }
 code {
   background: var(--surface-2);
-  padding: 1px 5px;
-  border-radius: 4px;
+  padding: 1px var(--space-1);
+  border-radius: var(--radius-xs);
 }
 
 :focus-visible {
@@ -40,11 +40,13 @@ code {
 }
 
 .icon { flex-shrink: 0; vertical-align: -3px; }
+.icon-gold { color: var(--gold); }
 .muted { color: var(--muted); }
-.loading { padding: var(--space-5); color: var(--muted); animation: fade-in 0.2s ease-out; }
+.loading { padding: var(--space-5); color: var(--muted); animation: fade-in var(--duration-page) ease-out; }
+.loading.compact { padding: 0; }
 /* 화면 페이드인(M13). 스테이지 화면은 창 높이에 맞추므로 위치를 움직이지 않는다(스크롤 막대 방지) */
-main.page { animation: page-in 0.18s ease-out; }
-main.stage-page { animation: fade-in 0.18s ease-out; }
+main.page { animation: page-in var(--duration-page) ease-out; }
+main.stage-page { animation: fade-in var(--duration-page) ease-out; }
 @keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* ---- 버튼 ---- */
@@ -56,8 +58,8 @@ button { font: inherit; }
   justify-content: center;
   gap: var(--space-2);
   font: inherit;
-  font-weight: 600;
-  padding: 7px 14px;
+  font-weight: var(--weight-semibold);
+  padding: var(--pad-btn-md);
   border-radius: var(--radius-s);
   border: 1px solid var(--border-strong);
   background: transparent;
@@ -65,16 +67,16 @@ button { font: inherit; }
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.12s, border-color 0.12s;
+  transition: background var(--duration-fast), border-color var(--duration-fast);
 }
 .btn:hover:not(:disabled) { background: var(--surface-2); text-decoration: none; }
 .btn:disabled { cursor: default; opacity: 0.45; }
 .btn.primary { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
 .btn.primary:hover:not(:disabled) { background: var(--gold); filter: brightness(1.08); }
 .btn.ghost { border-color: transparent; }
-.btn.sm { padding: 4px 10px; font-size: var(--size-small); }
-.btn.lg { padding: 11px 22px; font-size: 16px; border-radius: var(--radius-m); }
-.btn .kbd { color: var(--muted); font-size: var(--size-small); font-weight: 500; }
+.btn.sm { padding: var(--pad-btn-sm); font-size: var(--size-small); }
+.btn.lg { padding: var(--pad-btn-lg); font-size: var(--size-lg); border-radius: var(--radius-m); }
+.btn .kbd { color: var(--muted); font-size: var(--size-small); font-weight: var(--weight-medium); }
 /* 금색 버튼 위에서는 보조색 대비가 낮아 버튼 글자색을 쓴다 */
 .btn.primary .kbd { color: var(--on-gold); }
 
@@ -82,19 +84,22 @@ button { font: inherit; }
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-half);
   font-size: var(--size-small);
-  font-weight: 600;
-  padding: 0 8px;
-  border-radius: 999px;
+  font-weight: var(--weight-semibold);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
   border: 1px solid currentColor;
-  line-height: 20px;
+  line-height: var(--badge-line);
   white-space: nowrap;
 }
 .badge.pass { color: var(--success); }
 .badge.fail { color: var(--danger); }
 .badge.bonus { color: var(--bonus); }
 .badge.locked { color: var(--muted); }
+.badge.muted { color: var(--muted); font-weight: var(--weight-medium); }
+.badge.boss { color: var(--dungeon); }
+.badge.perfect { color: var(--gold); }
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -102,20 +107,29 @@ button { font: inherit; }
   padding: var(--space-4);
   box-shadow: var(--shadow-card);
 }
-.error-box {
+/* 왼쪽 굵은 선 안내 상자(Callout): 오류 상자, 에러 해설, 함수 실행 안내 */
+.callout {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: var(--radius-s);
+}
+.callout.danger { border-left-color: var(--danger); }
+.callout.gold { border-left-color: var(--gold); }
+.callout .output { margin-top: var(--space-2); }
+.callout.error-box {
   margin: var(--space-5);
   padding: var(--space-4);
   border: 1px solid var(--danger);
   border-left-width: 4px;
   border-radius: var(--radius-m);
-  background: var(--surface);
 }
 
 /* ---- 별 ---- */
-.stars { display: inline-flex; gap: 2px; vertical-align: -2px; }
+.stars { display: inline-flex; gap: var(--space-half); vertical-align: -2px; }
 .star.on { fill: var(--gold); }
 .star.off { fill: none; stroke: var(--muted); stroke-width: 1.5; }
-.stars.animate .star { animation: star-pop 0.35s ease-out both; }
+.stars.animate .star { animation: star-pop var(--duration-slow) ease-out both; }
 @keyframes star-pop {
   0% { transform: scale(0.3); opacity: 0; }
   70% { transform: scale(1.15); opacity: 1; }
@@ -127,19 +141,19 @@ button { font: inherit; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 52px;
+  height: var(--topbar-h);
   padding: 0 var(--space-5);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
-.brand { font-weight: 800; font-size: 17px; color: var(--text); letter-spacing: 0.2px; }
+.brand { font-weight: var(--weight-heavy); font-size: var(--size-brand); color: var(--text); letter-spacing: 0.2px; }
 .brand:hover { text-decoration: none; }
 .brand .dot { color: var(--gold); }
 .topbar-user { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--muted); }
-.topbar-stars { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--gold); font-weight: 700; }
+.topbar-stars { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--gold); font-weight: var(--weight-bold); }
 
 /* ---- S01 챕터 목록 ---- */
-.page { padding: var(--space-6) var(--space-6); max-width: 1180px; margin: 0 auto; }
+.page { padding: var(--space-6) var(--space-6); max-width: var(--page-max-w); margin: 0 auto; }
 .page-title { margin-bottom: var(--space-5); }
 .page-title p { color: var(--muted); margin-top: var(--space-1); }
 .continue-card {
@@ -151,22 +165,22 @@ button { font: inherit; }
   background: var(--gold-soft);
 }
 .continue-card .label { color: var(--muted); font-size: var(--size-small); }
-.continue-card .title { font-size: var(--size-h2); font-weight: 700; }
+.continue-card .title { font-size: var(--size-h2); font-weight: var(--weight-bold); }
 .chapter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
 .chapter-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   color: var(--text);
-  transition: border-color 0.12s, transform 0.12s;
+  transition: border-color var(--duration-fast), transform var(--duration-fast);
 }
 a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transform: translateY(-2px); }
 .chapter-card.locked { opacity: 0.55; box-shadow: none; }
 .chapter-no { display: flex; justify-content: space-between; align-items: center; font-size: var(--size-small); color: var(--muted); }
-.chapter-title { font-size: var(--size-h2); font-weight: 700; }
+.chapter-title { font-size: var(--size-h2); font-weight: var(--weight-bold); }
 .chapter-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: var(--size-small); }
-.progress { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-.progress > span { display: block; height: 100%; background: var(--gold); border-radius: 3px; }
+.progress { height: var(--progress-h); border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--gold); border-radius: var(--radius-pill); }
 
 /* ---- S02 챕터 ---- */
 .page-head { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-4); }
@@ -193,32 +207,31 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 }
 .btn.stage-node {
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-half);
   width: 100%;
-  min-height: 92px;
+  min-height: var(--stage-node-h);
   justify-content: center;
   border-width: 2px;
   border-radius: var(--radius-m);
   background: var(--surface);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 .btn.stage-node.open { border-color: var(--gold); }
 .btn.stage-node.cleared { border-color: var(--success); }
 .btn.stage-node.locked { border-color: var(--border); color: var(--muted); }
 .btn.stage-node.selected { background: var(--surface-2); box-shadow: 0 0 0 3px var(--gold-soft); }
-.stage-no { font-weight: 800; font-size: var(--size-h2); }
+.stage-no { font-weight: var(--weight-heavy); font-size: var(--size-h2); }
 .stage-name { font-size: var(--size-small); text-align: center; }
-.stage-state { font-size: var(--size-small); color: var(--muted); display: inline-flex; align-items: center; gap: 3px; }
+.stage-state { font-size: var(--size-small); color: var(--muted); display: inline-flex; align-items: center; gap: var(--space-half); }
 /* 왼쪽 정보, 오른쪽 큰 버튼(M9) */
 .stage-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
 .summary-info { flex: 1; min-width: 0; }
 .stage-summary h2 { margin-bottom: var(--space-2); display: flex; align-items: center; gap: var(--space-2); }
-.stage-summary .badge.type { color: var(--muted); font-weight: 500; }
 .summary-state { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--size-small); margin: var(--space-2) 0 0; }
-.stage-summary .btn.lg { min-width: 160px; }
+.stage-summary .btn.lg { min-width: var(--action-min-w); }
 
 /* ---- S03·S04 스테이지 ---- */
-.stage-page { display: flex; flex-direction: column; height: calc(100vh - 52px); }
+.stage-page { display: flex; flex-direction: column; height: calc(100vh - var(--topbar-h)); }
 .stage-head {
   display: flex;
   gap: var(--space-4);
@@ -228,6 +241,7 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
   background: var(--surface);
 }
 .stage-head h1 { font-size: var(--size-h2); flex: 1; }
+.stage-head h1 .badge { margin-left: var(--space-2); vertical-align: middle; }
 .stage-head .best { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--size-small); }
 .stage-body { display: flex; flex: 1; min-height: 0; }
 .stage-info {
@@ -240,13 +254,13 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
   border-right: 1px solid var(--border);
 }
 .info-card { padding: var(--space-3) var(--space-4); }
-.info-card h3 { color: var(--gold); margin-bottom: var(--space-2); font-size: var(--size-small); letter-spacing: 0.5px; }
+.card-title { color: var(--gold); margin-bottom: var(--space-2); font-size: var(--size-small); letter-spacing: 0.5px; }
 .info-card h4 { margin: var(--space-2) 0 var(--space-1); }
 .check-info ul { margin: var(--space-1) 0; padding-left: var(--space-5); }
-.goal { margin: var(--space-1) 0; font-weight: 700; display: flex; align-items: center; gap: var(--space-2); }
-.goal.bonus { color: var(--bonus); font-weight: 600; }
-/* 숨은 맵 안내(M16) */
-.hidden-maps { display: flex; align-items: center; gap: var(--space-2); color: var(--dungeon); font-weight: 600; margin: var(--space-2) 0 0; }
+.goal { margin: var(--space-1) 0; font-weight: var(--weight-bold); display: flex; align-items: center; gap: var(--space-2); }
+.goal.bonus { color: var(--bonus); font-weight: var(--weight-semibold); }
+/* 숨은 맵·효율 문제 안내(M16·M17) */
+.stage-notice { display: flex; align-items: center; gap: var(--space-2); color: var(--dungeon); font-weight: var(--weight-semibold); margin: var(--space-2) 0 0; }
 .stage-work { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .toolbar {
   display: flex;
@@ -257,7 +271,7 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 }
 .submit-block { color: var(--muted); font-size: var(--size-small); }
 .run-error { color: var(--danger); margin-left: var(--space-2); }
-.code-editor { flex: 1; min-height: 240px; overflow: auto; border-bottom: 1px solid var(--border); }
+.code-editor { flex: 1; min-height: var(--panel-min-h); overflow: auto; border-bottom: 1px solid var(--border); }
 .code-editor .cm-editor { height: 100%; }
 
 /* ---- 결과 영역 ---- */
@@ -266,7 +280,7 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 .result-head { flex-shrink: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
 .tab-body { flex: 1; min-height: 0; overflow-y: auto; }
 .tabs { display: flex; gap: var(--space-1); }
-.result-kind { font-size: var(--size-small); font-weight: 700; padding: 2px 10px; margin-bottom: var(--space-2); border-radius: 999px; border: 1px solid currentColor; }
+.result-kind { font-size: var(--size-small); font-weight: var(--weight-bold); padding: var(--pad-chip); margin-bottom: var(--space-2); border-radius: var(--radius-pill); border: 1px solid currentColor; }
 .result-kind.run { color: var(--link); }
 .result-kind.submit { color: var(--gold); }
 .btn.tab {
@@ -274,7 +288,7 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
   border-bottom: 2px solid transparent;
   border-radius: 0;
   color: var(--muted);
-  padding: 6px 12px;
+  padding: var(--pad-tab);
 }
 .btn.tab:hover:not(:disabled) { background: transparent; color: var(--text); }
 .btn.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
@@ -303,26 +317,12 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 .check.fail { border-left-color: var(--danger); }
 .check-id { font-family: var(--font-code); color: var(--muted); font-size: var(--size-small); }
 .cases { width: 100%; margin-top: var(--space-2); border-collapse: collapse; font-size: var(--size-small); }
-.cases th, .cases td { border: 1px solid var(--border); padding: 4px 10px; text-align: left; }
-.cases th { color: var(--muted); font-weight: 600; background: var(--surface-2); }
+.cases th, .cases td { border: 1px solid var(--border); padding: var(--pad-cell); text-align: left; }
+.cases th { color: var(--muted); font-weight: var(--weight-semibold); background: var(--surface-2); }
 .cases tbody tr:nth-child(even) { background: var(--surface-2); }
-.error-guide {
-  padding: var(--space-3) var(--space-4);
-  border-left: 4px solid var(--danger);
-  background: var(--surface);
-  border-radius: var(--radius-s);
-}
 .error-guide h4 { color: var(--danger); margin-bottom: var(--space-2); }
-.error-guide .output { margin-top: var(--space-2); }
 /* 함수 스테이지 빈 출력 안내(M11) */
-.call-hint {
-  margin-top: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-left: 4px solid var(--gold);
-  background: var(--surface);
-  border-radius: var(--radius-s);
-}
-.call-hint .output { margin-top: var(--space-2); }
+.call-hint { margin-top: var(--space-3); }
 .hint { color: var(--muted); }
 
 /* ---- 던전(M15) ---- */
@@ -337,29 +337,26 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
   background: var(--dungeon-soft);
 }
 .dungeon-card .label { color: var(--muted); font-size: var(--size-small); }
-.dungeon-card .title { font-size: var(--size-h2); font-weight: 700; color: var(--dungeon); }
+.dungeon-card .title { font-size: var(--size-h2); font-weight: var(--weight-bold); color: var(--dungeon); }
 .dungeon-card p { margin: var(--space-1) 0 0; }
-.dungeon-record { color: var(--dungeon); font-weight: 600; font-size: var(--size-small); margin-bottom: var(--space-4); }
+.dungeon-record { color: var(--dungeon); font-weight: var(--weight-semibold); font-size: var(--size-small); margin-bottom: var(--space-4); }
 .dungeon-card .dungeon-record { margin-bottom: 0; }
 a.floor-card:hover { border-color: var(--dungeon); }
-.badge.boss { color: var(--dungeon); border-color: var(--dungeon); }
-.badge.perfect { color: var(--gold); border-color: var(--gold); }
 .btn.stage-node.boss .stage-no { color: var(--dungeon); }
 /* 던전은 열린 방을 던전색으로, 완벽 클리어를 금색으로 구분한다 */
 .page.dungeon .btn.stage-node.open { border-color: var(--dungeon); }
 .btn.stage-node.cleared.perfect { border-color: var(--gold); }
-.record.perfect { color: var(--gold); font-weight: 700; }
-.record.cleared { color: var(--success); font-weight: 700; }
+.record.perfect { color: var(--gold); font-weight: var(--weight-bold); }
+.record.cleared { color: var(--success); font-weight: var(--weight-bold); }
 .success.dungeon h2 { color: var(--dungeon); }
-.dungeon-grade { margin: 0 0 var(--space-3); color: var(--gold); font-weight: 700; }
-.floor-line { margin: var(--space-3) 0 0; color: var(--dungeon); font-weight: 700; }
+.dungeon-grade { margin: 0 0 var(--space-3); color: var(--gold); font-weight: var(--weight-bold); }
+.floor-line { margin: var(--space-3) 0 0; color: var(--dungeon); font-weight: var(--weight-bold); }
 
 /* ---- 제출 기록(M5) ---- */
-.history h3 { color: var(--gold); margin-bottom: var(--space-2); font-size: var(--size-small); letter-spacing: 0.5px; }
 .history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .history-row { display: flex; align-items: center; gap: var(--space-2); font-size: var(--size-small); }
 .history-row .btn { margin-left: auto; }
-.history-code { margin: var(--space-1) 0 var(--space-2); font-size: var(--size-small); max-height: 240px; overflow: auto; }
+.history-code { margin: var(--space-1) 0 var(--space-2); font-size: var(--size-small); max-height: var(--panel-min-h); overflow: auto; }
 
 /* ---- 힌트 ---- */
 .hints ol { padding-left: var(--space-5); margin: 0 0 var(--space-2); }
@@ -370,21 +367,20 @@ a.floor-card:hover { border-color: var(--dungeon); }
 .markdown pre { background: var(--surface-2); padding: var(--space-3); border-radius: var(--radius-s); overflow-x: auto; }
 .markdown pre code { background: none; padding: 0; }
 .markdown table { border-collapse: collapse; margin: var(--space-2) 0; }
-.markdown th, .markdown td { border: 1px solid var(--border); padding: 3px 10px; }
+.markdown th, .markdown td { border: 1px solid var(--border); padding: var(--pad-cell); }
 .markdown strong { color: var(--gold); }
 
 /* ---- 창 ---- */
-/* CodeMirror 줄 번호 영역(z-index 200)보다 위에 둔다 */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--z-modal);
   background: var(--backdrop);
   backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: fade-in 0.15s ease-out;
+  animation: fade-in var(--duration-base) ease-out;
 }
 .modal {
   background: var(--surface);
@@ -392,13 +388,13 @@ a.floor-card:hover { border-color: var(--dungeon); }
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-modal);
   padding: var(--space-5);
-  min-width: 380px;
-  max-width: min(480px, calc(100vw - 32px));
-  animation: modal-in 0.15s ease-out;
+  min-width: var(--modal-min-w);
+  max-width: min(var(--modal-max-w), calc(100vw - var(--space-6)));
+  animation: modal-in var(--duration-base) ease-out;
 }
 .modal-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
 /* 성공 창: 좁은 폭에 내용을 꽉 채워 빈 여백을 줄인다 */
-.modal.success { min-width: 0; width: 320px; padding: var(--space-5) var(--space-5) var(--space-4); text-align: center; }
+.modal.success { min-width: 0; width: var(--modal-success-w); padding: var(--space-5) var(--space-5) var(--space-4); text-align: center; }
 .success h2 { color: var(--gold); margin-bottom: var(--space-2); }
 .big-stars { margin: 0 0 var(--space-3); line-height: 0; }
 .best-note { margin: calc(-1 * var(--space-2)) 0 var(--space-3); font-size: var(--size-small); }
@@ -411,7 +407,7 @@ a.floor-card:hover { border-color: var(--dungeon); }
   text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: calc(var(--space-1) + var(--space-half));
 }
 .star-conditions li { display: flex; align-items: center; gap: var(--space-2); }
 .star-conditions .pass { color: var(--success); }
@@ -427,30 +423,30 @@ a.floor-card:hover { border-color: var(--dungeon); }
   position: fixed;
   right: var(--space-5);
   bottom: var(--space-5);
-  z-index: 1100;
+  z-index: var(--z-toast);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-m);
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-modal);
-  animation: modal-in 0.15s ease-out;
+  animation: modal-in var(--duration-base) ease-out;
 }
 .toast.danger { border-left: 4px solid var(--danger); }
 
 /* ---- 게임 ---- */
 .game-panel { padding: var(--space-3); }
 .game-stage { position: relative; display: flex; justify-content: center; padding: var(--space-2); background: var(--bg); border-radius: var(--radius-s); }
-.game-canvas { display: block; border-radius: 4px; }
-.game-canvas.shake { animation: shake 0.3s ease-in-out 2; }
+.game-canvas { display: block; border-radius: var(--radius-xs); }
+.game-canvas.shake { animation: shake var(--duration-slow) ease-in-out 2; }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
 }
-.game-message { margin: var(--space-2) 0 0; font-weight: 700; text-align: center; }
+.game-message { margin: var(--space-2) 0 0; font-weight: var(--weight-bold); text-align: center; }
 .game-message.fail { color: var(--danger); }
 .game-controls { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; margin-top: var(--space-3); }
-.speed { display: inline-flex; gap: 2px; margin-left: var(--space-2); }
+.speed { display: inline-flex; gap: var(--space-half); margin-left: var(--space-2); }
 .speed .btn.active { border-color: var(--gold); color: var(--gold); }
 .frame-counter { font-family: var(--font-code); color: var(--muted); margin-left: auto; }
 .game-actions { margin-top: var(--space-2); font-size: var(--size-small); }
@@ -466,8 +462,8 @@ a.floor-card:hover { border-color: var(--dungeon); }
   .stage-page { height: auto; }
   .stage-body { flex-direction: column; }
   .stage-info { width: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--border); }
-  .code-editor { flex: none; height: 320px; min-height: 0; }
-  .result-panel { height: 320px; }
+  .code-editor { flex: none; height: var(--panel-h-narrow); min-height: 0; }
+  .result-panel { height: var(--panel-h-narrow); }
 }
 @media (max-width: 640px) {
   .topbar { padding: 0 var(--space-3); }
@@ -483,8 +479,8 @@ a.floor-card:hover { border-color: var(--dungeon); }
   .stage-info { padding: var(--space-3); }
   .toolbar { flex-wrap: wrap; }
   .btn .kbd { display: none; }
-  .modal { min-width: 0; width: calc(100vw - 32px); }
-  .modal.success { width: min(320px, calc(100vw - 32px)); }
+  .modal { min-width: 0; width: calc(100vw - var(--space-6)); }
+  .modal.success { width: min(var(--modal-success-w), calc(100vw - var(--space-6))); }
   .cases { display: block; overflow-x: auto; }
   .speed { margin-left: 0; }
 }

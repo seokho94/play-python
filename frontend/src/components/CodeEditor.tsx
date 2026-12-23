@@ -22,8 +22,8 @@ interface Props {
 const editorTheme = EditorView.theme(
   {
     "&": { backgroundColor: "var(--surface)", color: "var(--text)", fontSize: "var(--size-code)" },
-    ".cm-content": { caretColor: "var(--gold)", fontFamily: "var(--font-code)", padding: "8px 0" },
-    ".cm-scroller": { fontFamily: "var(--font-code)", lineHeight: "1.6" },
+    ".cm-content": { caretColor: "var(--gold)", fontFamily: "var(--font-code)", padding: "var(--space-2) 0" },
+    ".cm-scroller": { fontFamily: "var(--font-code)", lineHeight: "var(--leading-body)" },
     ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--gold)", borderLeftWidth: "2px" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
       backgroundColor: "var(--code-selection) !important",

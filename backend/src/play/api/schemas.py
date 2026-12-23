@@ -26,9 +26,19 @@ class ChapterSummary(BaseModel):
     max_stars: int
 
 
+class DungeonSummary(BaseModel):
+    """던전 전체 기록(M15). 학교 별 합계와 따로다."""
+
+    rooms_total: int
+    rooms_cleared: int
+    bosses_total: int
+    bosses_defeated: int
+
+
 class ChaptersResponse(BaseModel):
     user: UserInfo
     total_stars: int
+    dungeon: DungeonSummary
     continue_stage_id: str | None
     continue_stage_title: str | None
     chapters: list[ChapterSummary]
@@ -76,6 +86,8 @@ class StageDetail(BaseModel):
     grid: dict[str, Any] | None
     progress: StageProgress
     next_stage_id: str | None
+    area: Literal["school", "dungeon"] = "school"
+    is_boss: bool = False
 
 
 class DraftResponse(BaseModel):
@@ -92,11 +104,66 @@ class SubmissionProgress(BaseModel):
     best_stars: int
 
 
+class FloorResult(BaseModel):
+    """던전 방 제출 뒤 층 기록(M15)."""
+
+    id: str
+    number: int
+    title: str
+    boss_defeated: bool
+    conquered: bool
+    rooms_cleared: int
+    rooms_total: int
+
+
 class SubmissionResponse(JudgeResult):
     progress: SubmissionProgress
     next_stage_id: str | None
     submission_id: int
     hints_opened: int
+    area: Literal["school", "dungeon"] = "school"
+    is_boss: bool = False
+    floor: FloorResult | None = None
+
+
+# ---- M15 던전 ----
+
+
+class FloorSummary(BaseModel):
+    id: str
+    number: int
+    title: str
+    intro: str
+    recommended_chapter: int
+    rooms_total: int
+    rooms_cleared: int
+    rooms_perfect: int
+    boss_defeated: bool
+    conquered: bool
+
+
+class DungeonResponse(BaseModel):
+    summary: DungeonSummary
+    floors: list[FloorSummary]
+
+
+class RoomSummary(BaseModel):
+    id: str
+    title: str
+    type: str
+    goal: str
+    is_boss: bool
+    state: Literal["locked", "open", "cleared"]
+    perfect: bool
+
+
+class FloorDetail(BaseModel):
+    id: str
+    number: int
+    title: str
+    intro: str
+    recommended_chapter: int
+    rooms: list[RoomSummary]
 
 
 # ---- M5 계정 ----

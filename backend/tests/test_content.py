@@ -35,8 +35,9 @@ def _write_content(root: Path, stages: dict[str, str]) -> Path:
 def test_예시_스테이지_검사_통과(content_dir, executor, settings):  # AC-21
     report = check_content(content_dir, executor, settings)
     assert report.ok, [(s.stage_id, s.problems) for s in report.stages] + report.load_errors
-    # M4 콘텐츠: 챕터 6개 x 스테이지 10개
+    # 학교 챕터 12개 x 스테이지 10개, 던전 층 6개 x 방 5개(M15)
     expected = [f"ch{c:02d}-s{s:02d}" for c in range(1, 13) for s in range(1, 11)]
+    expected += [f"dg{f:02d}-r{r:02d}" for f in range(1, 7) for r in range(1, 6)]
     assert [s.stage_id for s in report.stages] == expected
 
 

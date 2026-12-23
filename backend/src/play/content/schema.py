@@ -30,6 +30,15 @@ class Chapter(_Strict):
     intro: str
 
 
+class Floor(_Strict):
+    """던전 층(M15, 02 문서 2.1절). 권장 진도는 표시만 하고 잠그지 않는다."""
+
+    title: str
+    intro: str
+    recommended_chapter: int = Field(ge=1, le=12)
+    boss: str = Field(pattern=r"^r\d{2}$")
+
+
 class _CheckBase(_Strict):
     id: str = Field(min_length=1)
     bonus: bool = False

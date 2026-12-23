@@ -48,6 +48,8 @@ class Chapter(Base):
     data: Mapped[dict[str, Any]] = mapped_column(JSON)
     version: Mapped[str] = mapped_column(String(16))
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # M15: school(학교 챕터), dungeon(던전 층)
+    area: Mapped[str] = mapped_column(String(16), default="school")
 
 
 class Stage(Base):

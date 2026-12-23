@@ -59,4 +59,4 @@ def test_judge_운영_모드_로컬_실행기는_종료_코드_2(content_dir, tm
 def test_content_check(content_dir):  # AC-21
     result = runner.invoke(app, ["content", "check", "--content-dir", str(content_dir)])
     assert result.exit_code == 0, result.output
-    assert "스테이지 120개 중 120개 통과" in result.output
+    assert "스테이지 150개 중 150개 통과" in result.output

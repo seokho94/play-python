@@ -49,6 +49,7 @@ def sync_content(session: Session, content_dir: Path) -> SyncReport:
         version = content_version(data)
         seen_chapters.add(loaded_chapter.id)
         row = existing_chapters.get(loaded_chapter.id)
+        area = loaded_chapter.area
         if row is None:
             session.add(
                 Chapter(
@@ -57,11 +58,18 @@ def sync_content(session: Session, content_dir: Path) -> SyncReport:
                     data=data,
                     version=version,
                     active=True,
+                    area=area,
                 )
             )
             report.added.append(loaded_chapter.id)
-        elif (row.version, row.position, row.active) != (version, chapter_pos, True):
+        elif (row.version, row.position, row.active, row.area) != (
+            version,
+            chapter_pos,
+            True,
+            area,
+        ):
             row.data, row.version, row.position, row.active = data, version, chapter_pos, True
+            row.area = area
             report.updated.append(loaded_chapter.id)
         else:
             report.unchanged += 1

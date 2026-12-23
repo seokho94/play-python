@@ -18,7 +18,13 @@ from play.api.schemas import (
     ChapterSummary,
     CodeRequest,
     DraftResponse,
+    DungeonResponse,
+    DungeonSummary,
+    FloorDetail,
+    FloorResult,
+    FloorSummary,
     HintsResponse,
+    RoomSummary,
     StageDetail,
     StageProgress,
     StageSummary,
@@ -115,7 +121,7 @@ def list_chapters(session: SessionDep, user: UserDep) -> ChaptersResponse:
     course = _course(session, user)
     opened = course.open_map()
     chapters = []
-    for chapter in course.chapters:
+    for chapter in course.school_chapters:
         stages = course.chapter_stages(chapter.id)
         chapters.append(
             ChapterSummary(
@@ -133,6 +139,7 @@ def list_chapters(session: SessionDep, user: UserDep) -> ChaptersResponse:
     return ChaptersResponse(
         user=UserInfo(display_name=user.display_name),
         total_stars=sum(c.stars for c in chapters),
+        dungeon=_dungeon_summary(course),
         continue_stage_id=continue_id,
         continue_stage_title=continue_title,
         chapters=chapters,
@@ -142,7 +149,7 @@ def list_chapters(session: SessionDep, user: UserDep) -> ChaptersResponse:
 @router.get("/chapters/{chapter_id}", response_model=ChapterDetail)
 def get_chapter(chapter_id: str, session: SessionDep, user: UserDep) -> ChapterDetail:
     course = _course(session, user)
-    chapter = next((c for c in course.chapters if c.id == chapter_id), None)
+    chapter = next((c for c in course.school_chapters if c.id == chapter_id), None)
     if chapter is None:
         raise HTTPException(404, "없는 챕터다")
     stages = course.chapter_stages(chapter_id)
@@ -169,7 +176,7 @@ def get_chapter(chapter_id: str, session: SessionDep, user: UserDep) -> ChapterD
         )
     return ChapterDetail(
         id=chapter.id,
-        position=course.chapters.index(chapter) + 1,
+        position=course.school_chapters.index(chapter) + 1,
         title=chapter.data["title"],
         intro=chapter.data["intro"],
         locked=False,
@@ -185,11 +192,12 @@ def get_stage(stage_id: str, session: SessionDep, user: UserDep) -> StageDetail:
     chapter = next(c for c in course.chapters if c.id == row.chapter_id)
     progress = course.progress.get(stage_id)
     hints_opened = progress.hints_opened if progress else 0
+    group = course.floors if chapter.area == "dungeon" else course.school_chapters
     return StageDetail(
         id=row.id,
         chapter_id=row.chapter_id,
         chapter_title=chapter.data["title"],
-        chapter_position=course.chapters.index(chapter) + 1,
+        chapter_position=group.index(chapter) + 1,
         stage_position=course.chapter_stages(row.chapter_id).index(row) + 1,
         type=stage.type,
         title=stage.title,
@@ -207,6 +215,8 @@ def get_stage(stage_id: str, session: SessionDep, user: UserDep) -> StageDetail:
             hints_opened=hints_opened,
         ),
         next_stage_id=course.next_stage_id(stage_id),
+        area="dungeon" if chapter.area == "dungeon" else "school",
+        is_boss=course.is_boss(stage_id),
     )
 
 
@@ -281,7 +291,6 @@ def submit(
     stage = StageModel.model_validate(row.data)
     existing = course.progress.get(stage_id)
     hints_opened = existing.hints_opened if existing else 0
-    next_stage_id = course.next_stage_id(stage_id)
 
     # 판정 중에는 DB 쓰기를 열어 두지 않는다(SQLite 쓰기 잠금)
     result = judge_stage(stage, body.code, state.executor, state.settings, hints_opened)
@@ -306,6 +315,22 @@ def submit(
     )
     session.add(submission)
     session.commit()
+    # 다음 방·층 기록은 이번 결과를 반영해 계산한다(던전 보스가 이번에 열릴 수 있다)
+    after = _course(session, user)
+    next_stage_id = after.next_stage_id(stage_id)
+    chapter = next(c for c in after.chapters if c.id == row.chapter_id)
+    floor = None
+    if chapter.area == "dungeon":
+        record = after.floor_record(chapter)
+        floor = FloorResult(
+            id=chapter.id,
+            number=after.floors.index(chapter) + 1,
+            title=chapter.data["title"],
+            boss_defeated=record.boss_defeated,
+            conquered=record.conquered,
+            rooms_cleared=record.rooms_cleared,
+            rooms_total=record.rooms_total,
+        )
     submission_log.info(
         "submission user=%s stage=%s status=%s passed=%s stars=%s ms=%s",
         user.id,
@@ -321,6 +346,81 @@ def submit(
         next_stage_id=next_stage_id,
         submission_id=submission.id,
         hints_opened=hints_opened,
+        area="dungeon" if chapter.area == "dungeon" else "school",
+        is_boss=after.is_boss(stage_id),
+        floor=floor,
+    )
+
+
+# ---- M15 던전 ----
+
+
+def _dungeon_summary(course: Course) -> DungeonSummary:
+    records = [course.floor_record(f) for f in course.floors]
+    return DungeonSummary(
+        rooms_total=sum(r.rooms_total for r in records),
+        rooms_cleared=sum(r.rooms_cleared for r in records),
+        bosses_total=len(records),
+        bosses_defeated=sum(1 for r in records if r.boss_defeated),
+    )
+
+
+@router.get("/dungeon", response_model=DungeonResponse)
+def get_dungeon(session: SessionDep, user: UserDep) -> DungeonResponse:
+    course = _course(session, user)
+    floors = []
+    for number, floor in enumerate(course.floors, start=1):
+        record = course.floor_record(floor)
+        floors.append(
+            FloorSummary(
+                id=floor.id,
+                number=number,
+                title=floor.data["title"],
+                intro=floor.data["intro"],
+                recommended_chapter=floor.data["recommended_chapter"],
+                rooms_total=record.rooms_total,
+                rooms_cleared=record.rooms_cleared,
+                rooms_perfect=record.rooms_perfect,
+                boss_defeated=record.boss_defeated,
+                conquered=record.conquered,
+            )
+        )
+    return DungeonResponse(summary=_dungeon_summary(course), floors=floors)
+
+
+@router.get("/dungeon/{floor_id}", response_model=FloorDetail)
+def get_floor(floor_id: str, session: SessionDep, user: UserDep) -> FloorDetail:
+    course = _course(session, user)
+    floor = next((f for f in course.floors if f.id == floor_id), None)
+    if floor is None:
+        raise HTTPException(404, "없는 층이다")
+    opened = course.open_map()
+    rooms = []
+    for room in course.chapter_stages(floor.id):
+        if course.cleared(room.id):
+            state = "cleared"
+        elif opened[room.id]:
+            state = "open"
+        else:
+            state = "locked"
+        rooms.append(
+            RoomSummary(
+                id=room.id,
+                title=room.data["title"],
+                type=room.type,
+                goal=room.data["goal"],
+                is_boss=course.is_boss(room.id),
+                state=state,
+                perfect=course.perfect(room.id),
+            )
+        )
+    return FloorDetail(
+        id=floor.id,
+        number=course.floors.index(floor) + 1,
+        title=floor.data["title"],
+        intro=floor.data["intro"],
+        recommended_chapter=floor.data["recommended_chapter"],
+        rooms=rooms,
     )
 
 

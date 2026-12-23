@@ -1,0 +1,28 @@
+type: quiz
+title: 같은 글자 묶음
+goal: '글자를 재배열하면 같아지는 단어끼리 묶어 돌려주는 `group_anagrams(words)`를 완성하라. 묶음 안은 알파벳순, 묶음들은 첫 단어의 알파벳순으로 정렬한다.'
+concept: |
+  창고 상자에는 글자 조각이 들어 있다. `eat`, `tea`, `ate`는 같은 조각으로 만든 단어다.
+  `sorted("tea")`는 `['a', 'e', 't']`다.
+starter_code: |
+  def group_anagrams(words):
+      return [words]
+checks:
+  - id: group
+    kind: function
+    name: group_anagrams
+    cases:
+      - {args: [['eat', 'tea', 'tan', 'ate', 'nat', 'bat']], expected: [['ate', 'eat', 'tea'], ['bat'], ['nat', 'tan']]}
+      - {args: [['a']], expected: [['a']]}
+      - {args: [[]], expected: [], hidden: true}
+      - {args: [['ab', 'ba', 'abc', 'cab', 'bca', 'c']], expected: [['ab', 'ba'], ['abc', 'bca', 'cab'], ['c']], hidden: true}
+      - {args: [['x', 'x']], expected: [['x', 'x']], hidden: true}
+hints:
+  - '"".join(sorted(w))를 열쇠로 딕셔너리에 모은다. 각 묶음을 정렬한 뒤 묶음 목록을 다시 정렬한다.'
+solution: |
+  def group_anagrams(words):
+      groups = {}
+      for w in words:
+          key = "".join(sorted(w))
+          groups.setdefault(key, []).append(w)
+      return sorted(sorted(g) for g in groups.values())

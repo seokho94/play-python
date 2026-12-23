@@ -1,0 +1,31 @@
+type: quiz
+title: 최소 동전
+goal: '500원·100원·50원·10원 동전으로 `amount`원을 만들 때 필요한 **가장 적은 동전 수**를 돌려주는 `min_coins(amount)`를 완성하라. `amount`는 10의 배수다.'
+concept: |
+  서고 관리인은 동전 주머니를 가볍게 들고 다니고 싶어 한다. 큰 동전부터 쓰면 된다.
+starter_code: |
+  def min_coins(amount):
+      return amount // 10
+checks:
+  - id: coins
+    kind: function
+    name: min_coins
+    cases:
+      - {args: [1260], expected: 6}
+      - {args: [50], expected: 1}
+      - {args: [0], expected: 0, hidden: true}
+      - {args: [990], expected: 10, hidden: true}
+      - {args: [10000], expected: 20, hidden: true}
+      - {args: [10], expected: 1, hidden: true}
+hints:
+  - '500원 개수 = amount // 500, 남은 돈 = amount % 500. 같은 방법을 100, 50, 10에 이어 쓴다.'
+solution: |
+  def min_coins(amount):
+      count = amount // 500
+      amount = amount % 500
+      count += amount // 100
+      amount = amount % 100
+      count += amount // 50
+      amount = amount % 50
+      count += amount // 10
+      return count

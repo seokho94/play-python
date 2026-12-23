@@ -1,0 +1,37 @@
+type: quiz
+title: '보스: 공방의 길 수'
+goal: '격자 `grid`(문자열 목록, `.`은 길, `#`은 벽)의 왼쪽 위에서 오른쪽 아래까지 **오른쪽이나 아래로만** 가는 길의 수를 돌려주는 `count_paths(grid)`를 완성하라.'
+concept: |
+  공방 바닥에 깔린 타일 위로만 걸을 수 있다. 시작이나 끝이 벽이면 길은 0개다.
+  어떤 칸에서 끝까지 가는 길의 수 = 오른쪽 칸에서의 길 수 + 아래 칸에서의 길 수. 같은 칸을 여러 번 계산하지 않게 기억해 두면 빠르다.
+starter_code: |
+  def count_paths(grid):
+      return 0
+checks:
+  - id: paths
+    kind: function
+    name: count_paths
+    cases:
+      - {args: [['...', '...', '...']], expected: 6}
+      - {args: [['..', '..']], expected: 2}
+      - {args: [['#.', '..']], expected: 0, hidden: true}
+      - {args: [['.#', '#.']], expected: 0, hidden: true}
+      - {args: [['....']], expected: 1, hidden: true}
+      - {args: [['.....', '.#...', '.....', '...#.', '.....']], expected: 14, hidden: true}
+hints:
+  - 'go(y, x): 격자 밖이거나 벽이면 0, 끝 칸이면 1, 아니면 go(y + 1, x) + go(y, x + 1). 결과를 딕셔너리에 기억한다.'
+solution: |
+  def count_paths(grid):
+      h, w = len(grid), len(grid[0])
+      memo = {}
+
+      def go(y, x):
+          if y >= h or x >= w or grid[y][x] == "#":
+              return 0
+          if (y, x) == (h - 1, w - 1):
+              return 1
+          if (y, x) not in memo:
+              memo[(y, x)] = go(y + 1, x) + go(y, x + 1)
+          return memo[(y, x)]
+
+      return go(0, 0)

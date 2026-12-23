@@ -1,0 +1,24 @@
+type: quiz
+title: 거꾸로 주문
+goal: '단어 순서를 거꾸로 하고 단어 사이를 공백 하나로 맞춘 문자열을 돌려주는 `reverse_words(s)`를 완성하라.'
+concept: |
+  미궁의 주문은 단어 순서를 뒤집어 외워야 한다. 글자 순서는 그대로다.
+  앞뒤 공백과 여러 칸 공백은 없앤다.
+starter_code: |
+  def reverse_words(s):
+      return s[::-1]
+checks:
+  - id: rev
+    kind: function
+    name: reverse_words
+    cases:
+      - {args: ['hello magic world'], expected: 'world magic hello'}
+      - {args: ['one'], expected: 'one'}
+      - {args: ['  spaced   out  words '], expected: 'words out spaced', hidden: true}
+      - {args: [''], expected: '', hidden: true}
+      - {args: ['a b'], expected: 'b a', hidden: true}
+hints:
+  - 'split()은 공백을 모두 구분자로 보고 빈 단어를 만들지 않는다. 리스트를 뒤집어 " ".join()으로 잇는다.'
+solution: |
+  def reverse_words(s):
+      return " ".join(s.split()[::-1])

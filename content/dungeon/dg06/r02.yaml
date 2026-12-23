@@ -1,0 +1,45 @@
+type: quiz
+title: 회랑 최단 거리
+goal: '격자 `grid`(`S` 시작, `E` 출구, `#` 벽, `.` 길)에서 상하좌우로 움직여 출구까지 가는 **가장 적은 걸음 수**를 돌려주는 `shortest(grid)`를 완성하라. 갈 수 없으면 `-1`.'
+concept: |
+  회랑 지도를 받았다. 가까운 칸부터 차례로 넓혀 가며 찾으면(너비 우선 탐색) 처음 닿은 때가 가장 짧은 길이다.
+  `collections.deque`는 앞에서 꺼내기(`popleft()`)가 빠른 줄이다.
+starter_code: |
+  def shortest(grid):
+      return -1
+checks:
+  - id: bfs
+    kind: function
+    name: shortest
+    cases:
+      - {args: [['S.E']], expected: 2}
+      - {args: [['S#E']], expected: -1}
+      - {args: [['S..', '.#.', '..E']], expected: 4, hidden: true}
+      - {args: [['S', 'E']], expected: 1, hidden: true}
+      - {args: [['S.#..', '.##.#', '...#E']], expected: -1, hidden: true}
+      - {args: [['S...', '###.', 'E...']], expected: 8, hidden: true}
+hints:
+  - '(시작 위치, 0)을 deque에 넣고, 꺼낼 때마다 네 방향 중 벽이 아니고 처음 보는 칸을 (칸, 거리 + 1)로 넣는다. 본 칸은 집합에 적는다.'
+solution: |
+  from collections import deque
+
+
+  def shortest(grid):
+      h, w = len(grid), len(grid[0])
+      start = None
+      for y in range(h):
+          for x in range(w):
+              if grid[y][x] == "S":
+                  start = (y, x)
+      queue = deque([(start, 0)])
+      seen = {start}
+      while queue:
+          (y, x), dist = queue.popleft()
+          if grid[y][x] == "E":
+              return dist
+          for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+              ny, nx = y + dy, x + dx
+              if 0 <= ny < h and 0 <= nx < w and grid[ny][nx] != "#" and (ny, nx) not in seen:
+                  seen.add((ny, nx))
+                  queue.append(((ny, nx), dist + 1))
+      return -1

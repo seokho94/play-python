@@ -1,0 +1,35 @@
+type: grid
+title: 갈림길 미로
+goal: '여섯 줄 이내의 코드로 미로를 빠져나가라. 맵에 맞춘 이동 순서를 늘어놓지 말고 규칙을 반복한다.'
+concept: |
+  미로에서 길을 잃지 않는 오래된 방법이 있다. 한 손을 벽에 대고 걸으면 언젠가 출구에 닿는다.
+  돌기도 행동 한 번이다. 행동은 100번까지다.
+starter_code: |
+  # 여섯 줄 이내, while을 쓴다
+grid:
+  map: |
+    ############
+    #S.#...#####
+    ##.#.#.#####
+    #..#.#...E##
+    #.##.#######
+    #....#######
+    ############
+  dir: E
+  max_actions: 100
+checks:
+  - id: exit
+    kind: game
+    goal: reach_exit
+  - id: rules
+    kind: code
+    require: [while]
+    max_lines: 6
+hints:
+  - '오른손 법칙: 먼저 오른쪽으로 돌고, 앞이 막혀 있는 동안 왼쪽으로 돈 뒤 한 칸 간다. 출구까지 반복한다.'
+solution: |
+  while not at_exit():
+      turn_right()
+      while not front_is_clear():
+          turn_left()
+      move()

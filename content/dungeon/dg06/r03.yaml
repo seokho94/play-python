@@ -1,0 +1,31 @@
+type: quiz
+title: 왕실 달력
+goal: '`"YYYY-MM-DD"` 형식 날짜 두 개 사이가 며칠인지(순서와 상관없이 0 이상) 돌려주는 `days_between(a, b)`를 완성하라.'
+concept: |
+  달력 관리인은 두 행사 사이의 날짜 수를 묻는다. 윤년(2월 29일)도 있다.
+  `datetime` 모듈의 `date.fromisoformat("2026-12-23")`은 날짜를 만들고, 날짜끼리 빼면 `.days`가 있는 값이 나온다.
+starter_code: |
+  def days_between(a, b):
+      return 0
+checks:
+  - id: days
+    kind: function
+    name: days_between
+    cases:
+      - {args: ['2026-12-23', '2027-01-01'], expected: 9}
+      - {args: ['2026-01-01', '2026-01-01'], expected: 0}
+      - {args: ['2024-02-28', '2024-03-01'], expected: 2, hidden: true}
+      - {args: ['2023-02-28', '2023-03-01'], expected: 1, hidden: true}
+      - {args: ['2027-01-01', '2026-12-23'], expected: 9, hidden: true}
+      - {args: ['2000-01-01', '2026-12-23'], expected: 9853, hidden: true}
+  - id: rules
+    kind: code
+    require: [import]
+hints:
+  - 'from datetime import date 다음 abs((date.fromisoformat(b) - date.fromisoformat(a)).days)'
+solution: |
+  from datetime import date
+
+
+  def days_between(a, b):
+      return abs((date.fromisoformat(b) - date.fromisoformat(a)).days)

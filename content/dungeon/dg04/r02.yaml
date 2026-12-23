@@ -1,0 +1,28 @@
+type: quiz
+title: 두 창고 합치기
+goal: '두 재고 딕셔너리를 합쳐 물건별 개수를 더한 딕셔너리를 돌려주는 `merge_stock(a, b)`를 완성하라. 합이 0 이하인 물건은 뺀다.'
+concept: |
+  두 창고 장부를 하나로 합친다. 두 번째 장부의 음수는 내보낸 개수다.
+  원래 장부(`a`)는 바꾸지 않는다.
+starter_code: |
+  def merge_stock(a, b):
+      a.update(b)
+      return a
+checks:
+  - id: merge
+    kind: function
+    name: merge_stock
+    cases:
+      - {args: [{'물약': 3, '망토': 1}, {'물약': 2, '지팡이': 1}], expected: {'물약': 5, '망토': 1, '지팡이': 1}}
+      - {args: [{'a': 1}, {'a': -1}], expected: {}}
+      - {args: [{}, {}], expected: {}, hidden: true}
+      - {args: [{'x': 2}, {'y': 0}], expected: {'x': 2}, hidden: true}
+      - {args: [{'a': 5}, {'a': -7, 'b': 2}], expected: {'b': 2}, hidden: true}
+hints:
+  - 'result = dict(a)로 복사한 뒤 b를 돌며 result[k] = result.get(k, 0) + v. 마지막에 v > 0인 것만 남긴다.'
+solution: |
+  def merge_stock(a, b):
+      result = dict(a)
+      for k, v in b.items():
+          result[k] = result.get(k, 0) + v
+      return {k: v for k, v in result.items() if v > 0}

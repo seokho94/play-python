@@ -1,0 +1,30 @@
+type: quiz
+title: 겹겹 주머니
+goal: '리스트 안에 리스트가 몇 겹이든 들어 있는 `data`에서 모든 숫자의 합을 돌려주는 `deep_sum(data)`를 완성하라.'
+concept: |
+  주머니 안에 주머니, 그 안에 또 주머니가 있다. `[1, [2, [3, [4]]], 5]`의 합은 15다.
+  `isinstance(x, list)`는 `x`가 리스트인지 알려 준다. 주머니 안의 주머니도 같은 문제다.
+starter_code: |
+  def deep_sum(data):
+      return sum(data)
+checks:
+  - id: deep
+    kind: function
+    name: deep_sum
+    cases:
+      - {args: [[1, [2, 3]]], expected: 6}
+      - {args: [[]], expected: 0}
+      - {args: [[[[]]]], expected: 0, hidden: true}
+      - {args: [[1, [2, [3, [4]]], 5]], expected: 15, hidden: true}
+      - {args: [[-1, [1]]], expected: 0, hidden: true}
+hints:
+  - '원소를 돌며 리스트면 deep_sum(원소)를 더하고, 아니면 원소를 더한다.'
+solution: |
+  def deep_sum(data):
+      total = 0
+      for x in data:
+          if isinstance(x, list):
+              total += deep_sum(x)
+          else:
+              total += x
+      return total

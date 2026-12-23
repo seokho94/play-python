@@ -1,0 +1,27 @@
+type: quiz
+title: 자주 나온 이름표
+goal: '`text`에서 가장 많이 나온 단어 `k`개를 돌려주는 `top_words(text, k)`를 완성하라. 대소문자는 같게 보고(소문자로), 횟수가 같으면 알파벳순이다.'
+concept: |
+  수집가는 이름표에 가장 많이 적힌 단어를 알고 싶어 한다. 단어는 공백으로 나뉜다.
+  단어 종류가 `k`보다 적으면 있는 만큼 돌려준다.
+starter_code: |
+  def top_words(text, k):
+      return text.split()[:k]
+checks:
+  - id: top
+    kind: function
+    name: top_words
+    cases:
+      - {args: ['a b a c b a', 2], expected: ['a', 'b']}
+      - {args: ['Magic magic WAND', 1], expected: ['magic']}
+      - {args: ['', 3], expected: [], hidden: true}
+      - {args: ['b a', 5], expected: ['a', 'b'], hidden: true}
+      - {args: ['x y z y x x', 3], expected: ['x', 'y', 'z'], hidden: true}
+hints:
+  - '개수를 딕셔너리로 센 뒤 sorted(counts, key=lambda w: (-counts[w], w))[:k]'
+solution: |
+  def top_words(text, k):
+      counts = {}
+      for w in text.lower().split():
+          counts[w] = counts.get(w, 0) + 1
+      return sorted(counts, key=lambda w: (-counts[w], w))[:k]

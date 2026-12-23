@@ -1,0 +1,29 @@
+type: quiz
+title: '보스: 봉인 수식'
+goal: '네 자리 수 `code`(1000~9999)의 **자릿수 합**과 **자릿수를 거꾸로 읽은 수**를 곱해 돌려주는 `unlock(code)`를 완성하라.'
+concept: |
+  서고 가장 깊은 문에는 네 자리 봉인 번호가 있다. 열쇠 값은 (자릿수 합) × (거꾸로 읽은 수)다.
+  예를 들어 1234는 자릿수 합 10, 거꾸로 4321이라 43210이다. 1200을 거꾸로 읽으면 0021, 즉 21이다.
+starter_code: |
+  def unlock(code):
+      return code
+checks:
+  - id: unlock
+    kind: function
+    name: unlock
+    cases:
+      - {args: [1234], expected: 43210}
+      - {args: [1200], expected: 63}
+      - {args: [1000], expected: 1, hidden: true}
+      - {args: [9999], expected: 359964, hidden: true}
+      - {args: [4005], expected: 45036, hidden: true}
+      - {args: [2020], expected: 808, hidden: true}
+hints:
+  - '각 자리는 code // 1000, code // 100 % 10, code // 10 % 10, code % 10이다. 거꾸로 읽은 수는 일의 자리 × 1000 + ...'
+solution: |
+  def unlock(code):
+      a = code // 1000
+      b = code // 100 % 10
+      c = code // 10 % 10
+      d = code % 10
+      return (a + b + c + d) * (d * 1000 + c * 100 + b * 10 + a)

@@ -1,0 +1,25 @@
+type: quiz
+title: 글자로 적힌 숫자
+goal: '숫자가 적힌 문자열 `a`, `b`를 더한 결과를 **문자열로** 돌려주는 `add_strings(a, b)`를 완성하라.'
+concept: |
+  서고의 장부는 숫자를 모두 글자로 적어 두었다. `"12"`와 `"30"`을 그대로 이으면 `"1230"`이 되어 버린다.
+  음수와 0도 적혀 있다.
+starter_code: |
+  def add_strings(a, b):
+      return a + b
+checks:
+  - id: add
+    kind: function
+    name: add_strings
+    cases:
+      - {args: ['12', '30'], expected: '42'}
+      - {args: ['5', '5'], expected: '10'}
+      - {args: ['0', '0'], expected: '0', hidden: true}
+      - {args: ['-5', '5'], expected: '0', hidden: true}
+      - {args: ['999', '1'], expected: '1000', hidden: true}
+      - {args: ['-20', '-22'], expected: '-42', hidden: true}
+hints:
+  - '문자열을 정수로 바꿔 더한 뒤, 결과를 다시 문자열로 바꾼다.'
+solution: |
+  def add_strings(a, b):
+      return str(int(a) + int(b))

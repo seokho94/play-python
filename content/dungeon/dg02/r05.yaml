@@ -1,0 +1,32 @@
+type: quiz
+title: '보스: 주문서 해독'
+goal: '`개수 + 글자`로 적힌 주문서를 풀어 원래 문자열을 돌려주는 `decode_scroll(code)`를 완성하라. 개수는 여러 자리일 수 있다.'
+concept: |
+  미궁의 주인은 줄여 적은 주문서를 남겼다. `"3a2b1c"`는 `"aaabbc"`다. `"12z"`는 z가 12개다.
+  모든 글자 앞에는 개수가 있다. `str.isdigit()`은 숫자 글자인지 알려 준다.
+starter_code: |
+  def decode_scroll(code):
+      return code
+checks:
+  - id: scroll
+    kind: function
+    name: decode_scroll
+    cases:
+      - {args: ['3a2b1c'], expected: 'aaabbc'}
+      - {args: ['1x'], expected: 'x'}
+      - {args: [''], expected: '', hidden: true}
+      - {args: ['12z'], expected: 'zzzzzzzzzzzz', hidden: true}
+      - {args: ['10a1b'], expected: 'aaaaaaaaaab', hidden: true}
+hints:
+  - '숫자 글자는 문자열 num에 이어 붙이다가, 글자를 만나면 글자 * int(num)을 결과에 붙이고 num을 비운다.'
+solution: |
+  def decode_scroll(code):
+      out = ""
+      num = ""
+      for ch in code:
+          if ch.isdigit():
+              num += ch
+          else:
+              out += ch * int(num)
+              num = ""
+      return out

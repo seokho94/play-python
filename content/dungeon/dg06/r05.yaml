@@ -1,0 +1,61 @@
+type: quiz
+title: '보스: 왕의 보물 창고'
+goal: '`Inventory` 클래스를 만들고 명령 목록을 처리해 `{"items": [[이름, 개수], ...], "errors": 실패 수}`를 돌려주는 `inventory(commands)`를 완성하라. `items`는 이름순, 개수가 0이 된 물건은 뺀다.'
+concept: |
+  명령은 `"add 물약 3"`, `"use 물약 1"` 꼴이다. 가진 것보다 많이 쓰거나 모르는 명령(`add`, `use` 말고)은 실패로 세고 넘어간다.
+  물건 관리는 클래스에 맡기고, 실패는 예외로 알린다.
+starter_code: |
+  class Inventory:
+      def __init__(self):
+          self.items = {}
+
+
+  def inventory(commands):
+      return {"items": [], "errors": 0}
+checks:
+  - id: inv
+    kind: function
+    name: inventory
+    cases:
+      - {args: [['add 물약 3', 'use 물약 1', 'add 망토 1']], expected: {'items': [['망토', 1], ['물약', 2]], 'errors': 0}}
+      - {args: [[]], expected: {'items': [], 'errors': 0}}
+      - {args: [['use 물약 1']], expected: {'items': [], 'errors': 1}, hidden: true}
+      - {args: [['add a 2', 'use a 2', 'add b 1', 'fly b 1']], expected: {'items': [['b', 1]], 'errors': 1}, hidden: true}
+      - {args: [['add z 1', 'add a 1', 'add z 2']], expected: {'items': [['a', 1], ['z', 3]], 'errors': 0}, hidden: true}
+  - id: rules
+    kind: code
+    require: [class, try]
+hints:
+  - 'use에서 모자라면 raise ValueError. 0이 되면 del로 지운다. inventory는 명령마다 try로 처리하고, 결과는 sorted([[k, v] for k, v in items.items()])'
+solution: |
+  class Inventory:
+      def __init__(self):
+          self.items = {}
+
+      def add(self, name, count):
+          self.items[name] = self.items.get(name, 0) + count
+
+      def use(self, name, count):
+          if self.items.get(name, 0) < count:
+              raise ValueError("물건이 모자란다")
+          self.items[name] -= count
+          if self.items[name] == 0:
+              del self.items[name]
+
+
+  def inventory(commands):
+      inv = Inventory()
+      errors = 0
+      for command in commands:
+          kind, name, count = command.split()
+          try:
+              if kind == "add":
+                  inv.add(name, int(count))
+              elif kind == "use":
+                  inv.use(name, int(count))
+              else:
+                  raise ValueError("모르는 명령")
+          except ValueError:
+              errors += 1
+      items = sorted([[k, v] for k, v in inv.items.items()])
+      return {"items": items, "errors": errors}

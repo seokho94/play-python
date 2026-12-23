@@ -1,0 +1,26 @@
+type: quiz
+title: 거울 문장
+goal: '공백을 빼고 대소문자를 무시했을 때 앞뒤가 같으면 `True`를 돌려주는 `is_palindrome(text)`를 완성하라.'
+concept: |
+  미궁의 거울은 문장을 거꾸로 비춘다. "Never odd or even"은 공백과 대소문자를 빼면 앞뒤가 같다.
+  빈 문자열과 글자 하나도 앞뒤가 같다.
+starter_code: |
+  def is_palindrome(text):
+      return text == text[::-1]
+checks:
+  - id: pal
+    kind: function
+    name: is_palindrome
+    cases:
+      - {args: ['Never odd or even'], expected: true}
+      - {args: ['magic'], expected: false}
+      - {args: [''], expected: true, hidden: true}
+      - {args: ['A'], expected: true, hidden: true}
+      - {args: ['ab ba'], expected: true, hidden: true}
+      - {args: ['abca'], expected: false, hidden: true}
+hints:
+  - '공백은 "".join(text.split())로 없애고 lower()로 소문자로 맞춘 뒤 [::-1]과 비교한다.'
+solution: |
+  def is_palindrome(text):
+      t = "".join(text.split()).lower()
+      return t == t[::-1]

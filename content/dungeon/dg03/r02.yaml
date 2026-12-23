@@ -1,0 +1,31 @@
+type: quiz
+title: 우박 수
+goal: '짝수면 2로 나누고 홀수면 3을 곱해 1을 더하기를 반복해 1이 될 때까지 걸린 횟수를 돌려주는 `collatz_steps(n)`을 완성하라.'
+concept: |
+  동굴의 우박은 이 규칙으로 떨어진다. 6은 6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1로 8번이다.
+  처음부터 1이면 0번이다.
+starter_code: |
+  def collatz_steps(n):
+      return n
+checks:
+  - id: steps
+    kind: function
+    name: collatz_steps
+    cases:
+      - {args: [6], expected: 8}
+      - {args: [1], expected: 0}
+      - {args: [7], expected: 16, hidden: true}
+      - {args: [27], expected: 111, hidden: true}
+      - {args: [2], expected: 1, hidden: true}
+hints:
+  - 'while n != 1: 안에서 n을 바꾸고 횟수를 1 늘린다. 나누기는 정수 나눗셈(//)을 쓴다.'
+solution: |
+  def collatz_steps(n):
+      steps = 0
+      while n != 1:
+          if n % 2 == 0:
+              n = n // 2
+          else:
+              n = 3 * n + 1
+          steps += 1
+      return steps

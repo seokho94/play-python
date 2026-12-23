@@ -1,0 +1,58 @@
+type: quiz
+title: 왕실 금고
+goal: '`Account` 클래스(입금·출금, 잘못된 요청은 `ValueError`)를 만들고, 명령 목록을 처리해 `[최종 잔액, 실패한 명령 수]`를 돌려주는 `run_bank(ops)`를 완성하라.'
+concept: |
+  명령은 `"deposit 100"`, `"withdraw 30"` 꼴이다. 잔액은 0에서 시작한다.
+  0 이하 금액, 잔액보다 큰 출금은 실패다. 실패해도 금고는 멈추지 않고 다음 명령을 처리한다.
+starter_code: |
+  class Account:
+      def __init__(self):
+          self.balance = 0
+
+
+  def run_bank(ops):
+      return [0, 0]
+checks:
+  - id: bank
+    kind: function
+    name: run_bank
+    cases:
+      - {args: [['deposit 100', 'withdraw 30', 'withdraw 500']], expected: [70, 1]}
+      - {args: [[]], expected: [0, 0]}
+      - {args: [['withdraw 1']], expected: [0, 1], hidden: true}
+      - {args: [['deposit -5', 'deposit 10', 'withdraw 10']], expected: [0, 1], hidden: true}
+      - {args: [['deposit 50', 'withdraw 0', 'withdraw 50']], expected: [0, 1], hidden: true}
+  - id: rules
+    kind: code
+    require: [class, try]
+hints:
+  - 'deposit·withdraw 안에서 잘못된 금액이면 raise ValueError(...). run_bank는 명령마다 try로 부르고 except ValueError에서 실패 수를 센다.'
+solution: |
+  class Account:
+      def __init__(self):
+          self.balance = 0
+
+      def deposit(self, amount):
+          if amount <= 0:
+              raise ValueError("금액은 양수여야 한다")
+          self.balance += amount
+
+      def withdraw(self, amount):
+          if amount <= 0 or amount > self.balance:
+              raise ValueError("출금할 수 없다")
+          self.balance -= amount
+
+
+  def run_bank(ops):
+      account = Account()
+      failed = 0
+      for op in ops:
+          kind, amount = op.split()
+          try:
+              if kind == "deposit":
+                  account.deposit(int(amount))
+              else:
+                  account.withdraw(int(amount))
+          except ValueError:
+              failed += 1
+      return [account.balance, failed]

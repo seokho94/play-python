@@ -1,0 +1,28 @@
+type: quiz
+title: 모래시계 표기
+goal: '초 `sec`를 `"HH:MM:SS"` 형식 문자열로 돌려주는 `to_clock(sec)`를 완성하라. 각 자리는 두 자리로 맞춘다.'
+concept: |
+  모래시계는 초만 센다. 문지기는 시·분·초로 읽어 주기를 원한다.
+  두 자리를 채울 때는 `f"{n:02d}"`처럼 쓰면 앞에 0이 붙는다. 100시간이 넘을 수도 있다(그때는 시가 세 자리).
+starter_code: |
+  def to_clock(sec):
+      return str(sec)
+checks:
+  - id: clock
+    kind: function
+    name: to_clock
+    cases:
+      - {args: [3725], expected: '01:02:05'}
+      - {args: [59], expected: '00:00:59'}
+      - {args: [0], expected: '00:00:00', hidden: true}
+      - {args: [3600], expected: '01:00:00', hidden: true}
+      - {args: [86399], expected: '23:59:59', hidden: true}
+      - {args: [360000], expected: '100:00:00', hidden: true}
+hints:
+  - '시 = sec // 3600, 분 = sec % 3600 // 60, 초 = sec % 60'
+solution: |
+  def to_clock(sec):
+      h = sec // 3600
+      m = sec % 3600 // 60
+      s = sec % 60
+      return f"{h:02d}:{m:02d}:{s:02d}"

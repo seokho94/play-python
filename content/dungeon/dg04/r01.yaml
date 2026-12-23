@@ -1,0 +1,32 @@
+type: quiz
+title: 짝이 맞는 두 상자
+goal: '`nums`에서 합이 `target`인 두 수의 위치 `[i, j]`(i < j)를 돌려주는 `two_sum(nums, target)`을 완성하라. 짝이 여럿이면 **j가 가장 작은** 짝, 그중 i가 가장 작은 짝이다. 없으면 `[]`.'
+concept: |
+  상자 무게 목록에서 저울 눈금에 맞는 두 상자를 찾는다. 같은 상자를 두 번 쓸 수는 없다.
+  앞에서 본 값의 위치를 딕셔너리에 적어 두면 한 번 훑어서 찾을 수 있다.
+starter_code: |
+  def two_sum(nums, target):
+      return []
+checks:
+  - id: pair
+    kind: function
+    name: two_sum
+    cases:
+      - {args: [[2, 7, 11, 15], 9], expected: [0, 1]}
+      - {args: [[3, 2, 4], 6], expected: [1, 2]}
+      - {args: [[1, 2], 7], expected: [], hidden: true}
+      - {args: [[3, 3], 6], expected: [0, 1], hidden: true}
+      - {args: [[], 0], expected: [], hidden: true}
+      - {args: [[5, 1, 5], 10], expected: [0, 2], hidden: true}
+      - {args: [[0, 4, 0], 0], expected: [0, 2], hidden: true}
+hints:
+  - 'j를 앞에서부터 훑으며 target - nums[j]가 딕셔너리에 있으면 [그 위치, j]를 돌려준다. 값은 처음 본 위치만 적는다.'
+solution: |
+  def two_sum(nums, target):
+      seen = {}
+      for j, x in enumerate(nums):
+          if target - x in seen:
+              return [seen[target - x], j]
+          if x not in seen:
+              seen[x] = j
+      return []

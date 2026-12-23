@@ -1,0 +1,36 @@
+type: quiz
+title: 줄인 두루마리
+goal: '같은 글자가 이어진 구간을 `글자 + 개수`로 줄인 문자열을 돌려주는 `compress(text)`를 완성하라.'
+concept: |
+  두루마리 공간이 모자라 `"aaabcc"`를 `"a3b1c2"`로 적는다. 떨어져 있으면 따로 센다: `"aabbaa"`는 `"a2b2a2"`.
+  개수가 두 자리일 수도 있다.
+starter_code: |
+  def compress(text):
+      return text
+checks:
+  - id: comp
+    kind: function
+    name: compress
+    cases:
+      - {args: ['aaabcc'], expected: 'a3b1c2'}
+      - {args: ['abc'], expected: 'a1b1c1'}
+      - {args: [''], expected: '', hidden: true}
+      - {args: ['zzzzzzzzzzzz'], expected: 'z12', hidden: true}
+      - {args: ['aabbaa'], expected: 'a2b2a2', hidden: true}
+hints:
+  - '지금 세는 글자와 개수를 변수로 들고 다니다가, 글자가 바뀌면 결과에 붙이고 새로 센다. 마지막 구간도 붙인다.'
+solution: |
+  def compress(text):
+      if not text:
+          return ""
+      out = ""
+      cur = text[0]
+      n = 0
+      for ch in text:
+          if ch == cur:
+              n += 1
+          else:
+              out += cur + str(n)
+              cur = ch
+              n = 1
+      return out + cur + str(n)

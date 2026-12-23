@@ -97,6 +97,15 @@ def test_챕터를_모두_완료하면_다음_챕터가_열린다(client):
     assert data["total_stars"] == 6
 
 
+def test_다음_스테이지가_다른_챕터인지_알린다(client):  # M18 AC-08
+    assert client.get("/api/stages/ch01-s01").json()["next_new_chapter"] is False
+    first = _clear(client, "ch01-s01", SOLUTION_A)
+    assert first["next_new_chapter"] is False
+    assert client.get("/api/stages/ch01-s02").json()["next_new_chapter"] is True
+    last = _clear(client, "ch01-s02", SOLUTION_B)
+    assert (last["next_stage_id"], last["next_new_chapter"]) == ("ch02-s01", True)
+
+
 def test_힌트를_열면_별이_1개_줄고_최고_별점은_유지(client):  # AC-10, M9 별점 규칙
     _clear(client, "ch01-s01", SOLUTION_A)
     hint = client.post("/api/stages/ch01-s01/hints/next").json()

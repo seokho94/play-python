@@ -47,19 +47,35 @@ class CheckResult(BaseModel):
     cases: list[CaseResult] | None = None
 
 
-class JudgeResult(BaseModel):
-    passed: bool
-    stars: int
+class RunResult(BaseModel):
+    """실행 결과(M8): 판정 없이 관찰값만. 제출 결과(JudgeResult)가 이것을 잇는다."""
+
     status: str
     stdout: str = ""
     stdout_truncated: bool = False
     stderr: str = ""
-    checks: list[CheckResult] = Field(default_factory=list)
     error: ExecError | None = None
     error_guide: dict[str, Any] | None = None  # M2(errors.yaml)
     events: list[dict[str, Any]] | None = None  # 캐릭터 조작형: 서버 재적용 이벤트
     game: dict[str, Any] | None = None  # 캐릭터 조작형: 최종 상태 요약
     duration_ms: int = 0
+
+
+class JudgeResult(RunResult):
+    passed: bool
+    stars: int
+    checks: list[CheckResult] = Field(default_factory=list)
+
+
+CODE_TOO_LARGE_MESSAGE = f"코드가 {CODE_LIMIT_BYTES // 1024}KB({CODE_LIMIT_BYTES:,}바이트)를 넘는다"
+
+
+def code_too_large(code: str) -> bool:
+    return len(code.encode("utf-8")) > CODE_LIMIT_BYTES
+
+
+def _code_too_large_error() -> ExecError:
+    return ExecError(type="CodeTooLarge", message=CODE_TOO_LARGE_MESSAGE)
 
 
 _NOT_RUN_MESSAGE = {
@@ -110,11 +126,25 @@ def build_job(stage: Stage, code: str, settings: Settings) -> ExecJob:
     )
 
 
+def script_job(stage: Stage, code: str, settings: Settings) -> ExecJob:
+    """스크립트로만 실행하는 작업: 함수 호출·변수 수집 없이(실행, 숨은 맵)."""
+    return build_job(stage, code, settings).model_copy(update={"calls": [], "capture_vars": []})
+
+
+def replay_public(stage: Stage, result: ExecResult) -> Any:
+    """공개 맵에 행동을 서버에서 다시 적용한다(FR-GAM-03). 캐릭터 조작형이 아니면 None."""
+    return replay(stage.grid.public(), result.actions) if stage.grid else None
+
+
+def _game_fields(world: Any) -> dict[str, Any]:
+    return {"events": world.events, "game": world.summary()} if world else {}
+
+
 def _hidden_worlds(stage: Stage, code: str, executor: Executor, settings: Settings) -> list[Any]:
     """숨은 맵마다 같은 코드를 실행해 서버에서 다시 적용한다(M16). 실행이 실패한 맵은 None."""
     if stage.grid is None or not stage.grid.hidden_maps:
         return []
-    base = build_job(stage, code, settings).model_copy(update={"calls": [], "capture_vars": []})
+    base = script_job(stage, code, settings)
     worlds = []
     for map_text in stage.grid.hidden_maps:
         grid = stage.grid.single(map_text)
@@ -137,6 +167,12 @@ def args_repr(args: list[Any], kwargs: dict[str, Any]) -> str:
     """호출 인자의 Python 표기: `5, exp=0`."""
     parts = [_show(a) for a in args] + [f"{k}={_show(v)}" for k, v in kwargs.items()]
     return ", ".join(parts)
+
+
+def _check_result(check: Any, ok: bool, message: str, **fields: Any) -> CheckResult:
+    return CheckResult(
+        id=check.id, kind=check.kind, passed=ok, bonus=check.bonus, message=message, **fields
+    )
 
 
 def _judge_function(check: FunctionCheck, result: ExecResult) -> CheckResult:
@@ -176,55 +212,36 @@ def _judge_function(check: FunctionCheck, result: ExecResult) -> CheckResult:
     message = f"테스트 {total}개 중 {passed_count}개 통과"
     if hidden_failed:
         message += f", 숨은 테스트 {hidden_failed}개 실패"
-    return CheckResult(
-        id=check.id,
-        kind=check.kind,
-        passed=passed_count == total,
-        bonus=check.bonus,
-        message=message,
-        cases=visible,
-    )
+    return _check_result(check, passed_count == total, message, cases=visible)
 
 
 def _judge_variable(check: VariableCheck, result: ExecResult) -> CheckResult:
     var = result.vars.get(check.name)
     if var is None or not var.ok:
         reason = var.reason if var and var.reason else f"변수 {check.name}가 없다"
-        return CheckResult(
-            id=check.id, kind=check.kind, passed=False, bonus=check.bonus, message=reason
-        )
+        return _check_result(check, False, reason)
     ok = values_equal(check.expected, var.value)
     message = (
         f"{check.name}의 값이 맞다"
         if ok
         else f"{check.name}의 값이 {_show(var.value)}이다. 목표와 다르다"
     )
-    return CheckResult(id=check.id, kind=check.kind, passed=ok, bonus=check.bonus, message=message)
+    return _check_result(check, ok, message)
 
 
 def _judge_output(check: OutputCheck, result: ExecResult) -> CheckResult:
     ok, message = compare_output(check.expected, result.stdout)
     if not ok and result.stdout_truncated:
         message += "(출력이 너무 길어 잘렸다)"
-    return CheckResult(
-        id=check.id,
-        kind=check.kind,
-        passed=ok,
-        bonus=check.bonus,
-        message=message,
-        expected=check.expected if check.show_expected else None,
+    return _check_result(
+        check, ok, message, expected=check.expected if check.show_expected else None
     )
 
 
 def _not_run(check, status: str, message: str | None = None) -> CheckResult:
     expected = check.expected if isinstance(check, OutputCheck) and check.show_expected else None
-    return CheckResult(
-        id=check.id,
-        kind=check.kind,
-        passed=False,
-        bonus=check.bonus,
-        message=message or _NOT_RUN_MESSAGE.get(status, "판정하지 않았다"),
-        expected=expected,
+    return _check_result(
+        check, False, message or _NOT_RUN_MESSAGE.get(status, "판정하지 않았다"), expected=expected
     )
 
 
@@ -248,12 +265,9 @@ def judge_stage(
     settings: Settings,
     hints_opened: int = 0,
 ) -> JudgeResult:
-    if len(code.encode("utf-8")) > CODE_LIMIT_BYTES:
-        error = ExecError(
-            type="CodeTooLarge", message=f"코드가 {CODE_LIMIT_BYTES // 1024}KB를 넘는다"
-        )
+    if code_too_large(code):
         checks = [_not_run(c, "error", "코드가 너무 커서 판정하지 않았다") for c in stage.checks]
-        return _finish(checks, "error", hints_opened, error=error)
+        return _finish(checks, "error", hints_opened, error=_code_too_large_error())
 
     parsed = parse_code(code)
     if parsed.error is not None or parsed.tree is None:
@@ -262,7 +276,7 @@ def judge_stage(
 
     result = executor.run(build_job(stage, code, settings))
     # 실행기가 보고한 상태가 아니라 행동 목록을 서버에서 다시 적용한 결과로 판정한다(FR-GAM-03)
-    world = replay(stage.grid.public(), result.actions) if stage.grid else None
+    world = replay_public(stage, result)
     has_game = any(isinstance(c, GameCheck) for c in stage.checks)
     hidden = (
         _hidden_worlds(stage, code, executor, settings)
@@ -274,12 +288,7 @@ def judge_stage(
     checks: list[CheckResult] = []
     for check in stage.checks:
         if isinstance(check, CodeCheck):
-            ok, message = code_checks.evaluate(check, parsed.tree, code)
-            checks.append(
-                CheckResult(
-                    id=check.id, kind=check.kind, passed=ok, bonus=check.bonus, message=message
-                )
-            )
+            checks.append(_check_result(check, *code_checks.evaluate(check, parsed.tree, code)))
         elif result.status != "ok":
             checks.append(_not_run(check, result.status))
         elif isinstance(check, OutputCheck):
@@ -297,11 +306,7 @@ def judge_stage(
                 )
                 ok = ok and passed_hidden == len(hidden)
                 message = f"{message} · 숨은 맵 {passed_hidden}/{len(hidden)}"
-            checks.append(
-                CheckResult(
-                    id=check.id, kind=check.kind, passed=ok, bonus=check.bonus, message=message
-                )
-            )
+            checks.append(_check_result(check, ok, message))
 
     return _finish(
         checks,
@@ -312,47 +317,25 @@ def judge_stage(
         stderr=result.stderr,
         error=result.error,
         duration_ms=duration_ms,
-        events=world.events if world else None,
-        game=world.summary() if world else None,
+        **_game_fields(world),
     )
-
-
-class RunResult(BaseModel):
-    """실행 결과(M8): 판정 없이 관찰값만. checks·passed·stars가 없다."""
-
-    status: str
-    stdout: str = ""
-    stdout_truncated: bool = False
-    stderr: str = ""
-    error: ExecError | None = None
-    error_guide: dict[str, Any] | None = None
-    events: list[dict[str, Any]] | None = None
-    game: dict[str, Any] | None = None
-    duration_ms: int = 0
 
 
 def run_code(stage: Stage, code: str, executor: Executor, settings: Settings) -> RunResult:
     """플레이어 코드를 스크립트로만 실행한다. 함수 테스트 입력(숨은 케이스 포함)은 쓰지 않는다."""
-    if len(code.encode("utf-8")) > CODE_LIMIT_BYTES:
-        return RunResult(
-            status="error",
-            error=ExecError(
-                type="CodeTooLarge", message=f"코드가 {CODE_LIMIT_BYTES // 1024}KB를 넘는다"
-            ),
-        )
+    if code_too_large(code):
+        return RunResult(status="error", error=_code_too_large_error())
     parsed = parse_code(code)
     if parsed.error is not None:
         return RunResult(status="error", error=parsed.error)
-    job = build_job(stage, code, settings).model_copy(update={"calls": [], "capture_vars": []})
-    result = executor.run(job)
-    world = replay(stage.grid.public(), result.actions) if stage.grid else None
+    result = executor.run(script_job(stage, code, settings))
+    world = replay_public(stage, result)
     return RunResult(
         status=result.status,
         stdout=result.stdout,
         stdout_truncated=result.stdout_truncated,
         stderr=result.stderr,
         error=result.error,
-        events=world.events if world else None,
-        game=world.summary() if world else None,
         duration_ms=result.duration_ms,
+        **_game_fields(world),
     )

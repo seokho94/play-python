@@ -51,6 +51,10 @@ class Settings:
     public_url: str = DEFAULT_PUBLIC_URL
 
     @property
+    def is_prod(self) -> bool:
+        return self.env == "prod"
+
+    @property
     def google_enabled(self) -> bool:
         return bool(self.google_client_id and self.google_client_secret)
 

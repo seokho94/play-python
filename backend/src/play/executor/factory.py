@@ -6,7 +6,7 @@ from play.executor.base import Executor, ExecutorConfigError
 
 def create_executor(settings: Settings) -> Executor:
     if settings.executor == "local":
-        if settings.env == "prod":
+        if settings.is_prod:
             raise ExecutorConfigError(
                 "운영 모드(PLAY_ENV=prod)에서는 로컬 프로세스 실행기를 쓸 수 없다. "
                 "로컬 실행기는 격리가 아니다."

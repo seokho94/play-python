@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
+from play.areas import Area
 from play.content.schema import Chapter, Floor, FunctionCheck, Stage
 
 # Pydantic 오류 종류 → 한국어
@@ -57,10 +58,13 @@ class LoadedChapter:
     path: Path
     chapter: Chapter | Floor
     stages: list[LoadedStage] = field(default_factory=list)
-    area: str = "school"
+    area: str = Area.SCHOOL
 
 
 DUNGEON_MIN_HIDDEN = 3
+# 콘텐츠 폴더 이름(영역 값과 별개다)
+CHAPTERS_DIR = "chapters"
+DUNGEON_DIR = "dungeon"
 
 
 def format_validation_error(path: Path, exc: ValidationError) -> list[str]:
@@ -84,7 +88,7 @@ def format_validation_error(path: Path, exc: ValidationError) -> list[str]:
 
 def stage_id_for(path: Path) -> str:
     """content/chapters/ch01/s01.yaml → ch01-s01, content/dungeon/dg01/r01.yaml → dg01-r01."""
-    if path.parent.parent.name in ("chapters", "dungeon"):
+    if path.parent.parent.name in (CHAPTERS_DIR, DUNGEON_DIR):
         return f"{path.parent.name}-{path.stem}"
     return path.stem
 
@@ -163,7 +167,7 @@ def _load_folder(
             errors.extend(exc.messages)
     if head is None:
         return None
-    if area == "dungeon":
+    if area == Area.DUNGEON:
         assert isinstance(head, Floor)
         if not (folder / f"{head.boss}.yaml").is_file():
             errors.append(f"{head_path}: boss: 보스 방 파일 {head.boss}.yaml이 없다")
@@ -174,19 +178,19 @@ def _load_folder(
 
 def load_content(content_dir: Path) -> list[LoadedChapter]:
     """학교 챕터 뒤에 던전 층(있으면)을 읽는다. 오류는 모아서 한 번에 던진다."""
-    chapters_dir = content_dir / "chapters"
+    chapters_dir = content_dir / CHAPTERS_DIR
     if not chapters_dir.is_dir():
         raise ContentError([f"{chapters_dir}: 폴더가 없다"])
     chapters: list[LoadedChapter] = []
     errors: list[str] = []
     for chapter_dir in sorted(p for p in chapters_dir.iterdir() if p.is_dir()):
-        loaded = _load_folder(chapter_dir, "chapter.yaml", Chapter, "school", errors)
+        loaded = _load_folder(chapter_dir, "chapter.yaml", Chapter, Area.SCHOOL, errors)
         if loaded is not None:
             chapters.append(loaded)
-    dungeon_dir = content_dir / "dungeon"
+    dungeon_dir = content_dir / DUNGEON_DIR
     if dungeon_dir.is_dir():
         for floor_dir in sorted(p for p in dungeon_dir.iterdir() if p.is_dir()):
-            loaded = _load_folder(floor_dir, "floor.yaml", Floor, "dungeon", errors)
+            loaded = _load_folder(floor_dir, "floor.yaml", Floor, Area.DUNGEON, errors)
             if loaded is not None:
                 chapters.append(loaded)
     if errors:

@@ -6,6 +6,7 @@ from typing import Any
 from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from play.areas import Area
 from play.db import utcnow
 
 
@@ -49,7 +50,7 @@ class Chapter(Base):
     version: Mapped[str] = mapped_column(String(16))
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     # M15: school(학교 챕터), dungeon(던전 층)
-    area: Mapped[str] = mapped_column(String(16), default="school")
+    area: Mapped[str] = mapped_column(String(16), default=Area.SCHOOL)
 
 
 class Stage(Base):

@@ -34,19 +34,22 @@ from play.api.schemas import (
     SubmissionsResponse,
     UserInfo,
 )
-from play.config import CODE_LIMIT_BYTES
+from play.areas import Area
 from play.content.errors import find_guide
 from play.content.schema import CodeCheck, FunctionCheck, GameCheck, OutputCheck, VariableCheck
 from play.content.schema import Stage as StageModel
 from play.db import utcnow
 from play.judge.service import (
+    CODE_TOO_LARGE_MESSAGE,
     RunResult,
     args_repr,
+    code_too_large,
     effective_time_limit,
     judge_stage,
     run_code,
     show_value,
 )
+from play.judge.stars import MAX_STARS
 from play.models import Progress, Stage, Submission, User
 from play.progress import Course, apply_result, load_course
 
@@ -60,7 +63,7 @@ def _course(session: Session, user: User) -> Course:
 
 
 def _stage_or_error(course: Course, stage_id: str) -> Stage:
-    stage = next((s for s in course.stages if s.id == stage_id), None)
+    stage = course.stage(stage_id)
     if stage is None:
         raise HTTPException(404, "없는 스테이지다")
     if not course.is_open(stage_id):
@@ -69,8 +72,8 @@ def _stage_or_error(course: Course, stage_id: str) -> Stage:
 
 
 def _check_code_size(code: str) -> None:
-    if len(code.encode("utf-8")) > CODE_LIMIT_BYTES:
-        raise HTTPException(413, f"코드가 {CODE_LIMIT_BYTES:,}바이트를 넘는다")
+    if code_too_large(code):
+        raise HTTPException(413, CODE_TOO_LARGE_MESSAGE)
 
 
 def _progress_row(session: Session, course: Course, user: User, stage_id: str) -> Progress:
@@ -138,11 +141,12 @@ def list_chapters(session: SessionDep, user: UserDep) -> ChaptersResponse:
                 stage_count=len(stages),
                 cleared_count=sum(1 for s in stages if course.cleared(s.id)),
                 stars=sum(course.best_stars(s.id) for s in stages),
-                max_stars=len(stages) * 3,
+                max_stars=len(stages) * MAX_STARS,
             )
         )
     continue_id = course.continue_stage_id()
-    continue_title = next((s.data["title"] for s in course.stages if s.id == continue_id), None)
+    continue_stage = course.stage(continue_id) if continue_id else None
+    continue_title = continue_stage.data["title"] if continue_stage else None
     return ChaptersResponse(
         user=UserInfo(display_name=user.display_name),
         total_stars=sum(c.stars for c in chapters),
@@ -163,27 +167,20 @@ def get_chapter(chapter_id: str, session: SessionDep, user: UserDep) -> ChapterD
     opened = course.open_map()
     if not stages or not opened[stages[0].id]:
         raise HTTPException(403, "잠긴 챕터다")
-    summaries = []
-    for stage in stages:
-        if course.cleared(stage.id):
-            state = "cleared"
-        elif opened[stage.id]:
-            state = "open"
-        else:
-            state = "locked"
-        summaries.append(
-            StageSummary(
-                id=stage.id,
-                title=stage.data["title"],
-                type=stage.type,
-                goal=stage.data["goal"],
-                state=state,
-                best_stars=course.best_stars(stage.id),
-            )
+    summaries = [
+        StageSummary(
+            id=stage.id,
+            title=stage.data["title"],
+            type=stage.type,
+            goal=stage.data["goal"],
+            state=course.state(stage.id, opened),
+            best_stars=course.best_stars(stage.id),
         )
+        for stage in stages
+    ]
     return ChapterDetail(
         id=chapter.id,
-        position=course.school_chapters.index(chapter) + 1,
+        position=course.position(chapter),
         title=chapter.data["title"],
         intro=chapter.data["intro"],
         locked=False,
@@ -196,15 +193,14 @@ def get_stage(stage_id: str, session: SessionDep, user: UserDep, state: StateDep
     course = _course(session, user)
     row = _stage_or_error(course, stage_id)
     stage = StageModel.model_validate(row.data)
-    chapter = next(c for c in course.chapters if c.id == row.chapter_id)
+    chapter = course.chapter_of(row)
     progress = course.progress.get(stage_id)
     hints_opened = progress.hints_opened if progress else 0
-    group = course.floors if chapter.area == "dungeon" else course.school_chapters
     return StageDetail(
         id=row.id,
         chapter_id=row.chapter_id,
         chapter_title=chapter.data["title"],
-        chapter_position=group.index(chapter) + 1,
+        chapter_position=course.position(chapter),
         stage_position=course.chapter_stages(row.chapter_id).index(row) + 1,
         type=stage.type,
         title=stage.title,
@@ -226,7 +222,8 @@ def get_stage(stage_id: str, session: SessionDep, user: UserDep, state: StateDep
             hints_opened=hints_opened,
         ),
         next_stage_id=course.next_stage_id(stage_id),
-        area="dungeon" if chapter.area == "dungeon" else "school",
+        next_new_chapter=course.next_new_chapter(stage_id),
+        area=Area(chapter.area),
         is_boss=course.is_boss(stage_id),
     )
 
@@ -329,13 +326,13 @@ def submit(
     # 다음 방·층 기록은 이번 결과를 반영해 계산한다(던전 보스가 이번에 열릴 수 있다)
     after = _course(session, user)
     next_stage_id = after.next_stage_id(stage_id)
-    chapter = next(c for c in after.chapters if c.id == row.chapter_id)
+    chapter = after.chapter_of(row)
     floor = None
-    if chapter.area == "dungeon":
+    if chapter.area == Area.DUNGEON:
         record = after.floor_record(chapter)
         floor = FloorResult(
             id=chapter.id,
-            number=after.floors.index(chapter) + 1,
+            number=after.position(chapter),
             title=chapter.data["title"],
             boss_defeated=record.boss_defeated,
             conquered=record.conquered,
@@ -355,9 +352,10 @@ def submit(
         **data,
         progress=SubmissionProgress(cleared=progress.cleared, best_stars=progress.best_stars),
         next_stage_id=next_stage_id,
+        next_new_chapter=after.next_new_chapter(stage_id),
         submission_id=submission.id,
         hints_opened=hints_opened,
-        area="dungeon" if chapter.area == "dungeon" else "school",
+        area=Area(chapter.area),
         is_boss=after.is_boss(stage_id),
         floor=floor,
     )
@@ -406,28 +404,21 @@ def get_floor(floor_id: str, session: SessionDep, user: UserDep) -> FloorDetail:
     if floor is None:
         raise HTTPException(404, "없는 층이다")
     opened = course.open_map()
-    rooms = []
-    for room in course.chapter_stages(floor.id):
-        if course.cleared(room.id):
-            state = "cleared"
-        elif opened[room.id]:
-            state = "open"
-        else:
-            state = "locked"
-        rooms.append(
-            RoomSummary(
-                id=room.id,
-                title=room.data["title"],
-                type=room.type,
-                goal=room.data["goal"],
-                is_boss=course.is_boss(room.id),
-                state=state,
-                perfect=course.perfect(room.id),
-            )
+    rooms = [
+        RoomSummary(
+            id=room.id,
+            title=room.data["title"],
+            type=room.type,
+            goal=room.data["goal"],
+            is_boss=course.is_boss(room.id),
+            state=course.state(room.id, opened),
+            perfect=course.perfect(room.id),
         )
+        for room in course.chapter_stages(floor.id)
+    ]
     return FloorDetail(
         id=floor.id,
-        number=course.floors.index(floor) + 1,
+        number=course.position(floor),
         title=floor.data["title"],
         intro=floor.data["intro"],
         recommended_chapter=floor.data["recommended_chapter"],

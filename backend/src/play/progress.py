@@ -1,12 +1,17 @@
 """진행 규칙(FR-PRG-01~03, M2 정의서 5.5절). 잠김 상태는 저장하지 않고 계산한다."""
 
 from dataclasses import dataclass
+from typing import Literal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from play.areas import Area
 from play.db import utcnow
+from play.judge.stars import MAX_STARS
 from play.models import Chapter, Progress, Stage
+
+StageState = Literal["locked", "open", "cleared"]
 
 
 @dataclass
@@ -37,17 +42,33 @@ class Course:
 
     # ---- 영역 ----
 
-    def area_of(self, chapter_id: str) -> str:
-        chapter = next((c for c in self.chapters if c.id == chapter_id), None)
-        return chapter.area if chapter else "school"
+    def chapter(self, chapter_id: str) -> Chapter | None:
+        return next((c for c in self.chapters if c.id == chapter_id), None)
+
+    def stage(self, stage_id: str) -> Stage | None:
+        return next((s for s in self.stages if s.id == stage_id), None)
+
+    def chapter_of(self, stage: Stage) -> Chapter:
+        chapter = self.chapter(stage.chapter_id)
+        assert chapter is not None  # load_course가 활성 챕터의 스테이지만 싣는다
+        return chapter
+
+    def area_of(self, chapter_id: str) -> Area:
+        chapter = self.chapter(chapter_id)
+        return Area(chapter.area) if chapter else Area.SCHOOL
+
+    def position(self, chapter: Chapter) -> int:
+        """영역 안 순서(1부터): 학교 n장, 던전 n층."""
+        group = self.floors if chapter.area == Area.DUNGEON else self.school_chapters
+        return group.index(chapter) + 1
 
     @property
     def school_chapters(self) -> list[Chapter]:
-        return [c for c in self.chapters if c.area == "school"]
+        return [c for c in self.chapters if c.area == Area.SCHOOL]
 
     @property
     def floors(self) -> list[Chapter]:
-        return [c for c in self.chapters if c.area == "dungeon"]
+        return [c for c in self.chapters if c.area == Area.DUNGEON]
 
     @property
     def school_stages(self) -> list[Stage]:
@@ -72,7 +93,14 @@ class Course:
 
     def perfect(self, stage_id: str) -> bool:
         """던전 방 완벽 클리어: 보너스 조건이 없으므로 별 3 = 힌트 없이 통과."""
-        return self.cleared(stage_id) and self.best_stars(stage_id) == 3
+        return self.cleared(stage_id) and self.best_stars(stage_id) == MAX_STARS
+
+    def state(self, stage_id: str, opened: dict[str, bool] | None = None) -> StageState:
+        """챕터·층 화면의 스테이지 상태. 여러 번 부를 때는 open_map()을 넘긴다."""
+        if self.cleared(stage_id):
+            return "cleared"
+        opened = self.open_map() if opened is None else opened
+        return "open" if opened.get(stage_id, False) else "locked"
 
     def is_open(self, stage_id: str) -> bool:
         return self.open_map().get(stage_id, False)
@@ -113,12 +141,12 @@ class Course:
 
     def next_stage_id(self, stage_id: str) -> str | None:
         stage = next(s for s in self.stages if s.id == stage_id)
-        if self.area_of(stage.chapter_id) == "school":
+        if self.area_of(stage.chapter_id) == Area.SCHOOL:
             ids = [s.id for s in self.school_stages]
             index = ids.index(stage_id)
             return ids[index + 1] if index + 1 < len(ids) else None
         # 던전: 같은 층에서 지금 방 다음부터 돌며 미클리어 일반 방, 없으면 열린 보스 방
-        floor = next(c for c in self.chapters if c.id == stage.chapter_id)
+        floor = self.chapter_of(stage)
         boss = self.boss_id(floor)
         rooms = [r.id for r in self.chapter_stages(floor.id)]
         index = rooms.index(stage_id)
@@ -128,6 +156,14 @@ class Course:
         if boss != stage_id and self.is_open(boss) and not self.cleared(boss):
             return boss
         return None
+
+    def next_new_chapter(self, stage_id: str) -> bool:
+        """다음 스테이지가 다른 챕터에 있는가(M18). 화면이 스테이지 ID 모양을 보지 않게 한다."""
+        next_id = self.next_stage_id(stage_id)
+        if next_id is None:
+            return False
+        current, following = self.stage(stage_id), self.stage(next_id)
+        return bool(current and following and current.chapter_id != following.chapter_id)
 
 
 def compute_open(stage_ids: list[str], cleared: set[str]) -> dict[str, bool]:

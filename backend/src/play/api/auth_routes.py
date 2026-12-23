@@ -51,13 +51,7 @@ def google_login(app: StateDep, next: str | None = None) -> RedirectResponse:
     state = secrets.token_urlsafe(24)
     verifier, challenge = pkce_pair()
     response = RedirectResponse(app.google.auth_url(state, challenge), status_code=302)
-    options = {
-        "max_age": OAUTH_MAX_AGE,
-        "path": OAUTH_PATH,
-        "httponly": True,
-        "samesite": "lax",
-        "secure": app.settings.env == "prod",
-    }
+    options = cookie_options(app.settings, max_age=OAUTH_MAX_AGE, path=OAUTH_PATH)
     response.set_cookie(OAUTH_STATE, state, **options)
     response.set_cookie(OAUTH_VERIFIER, verifier, **options)
     response.set_cookie(OAUTH_NEXT, safe_next(next), **options)
@@ -122,7 +116,5 @@ def logout(request: Request, app: StateDep, session: SessionDep) -> Response:
     end_session(session, request.cookies.get(SESSION_COOKIE))
     session.commit()
     response = Response(status_code=204)
-    options = cookie_options(app.settings)
-    options.pop("max_age")
-    response.delete_cookie(SESSION_COOKIE, **options)
+    response.delete_cookie(SESSION_COOKIE, **cookie_options(app.settings, max_age=None))
     return response

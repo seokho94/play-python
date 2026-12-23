@@ -1,5 +1,8 @@
 """별점(FR-PRG-02, M9 변경): 만족한 조건 수. 통과하지 못하면 0개."""
 
+# 통과, 힌트 없이, 보너스. 화면은 frontend/src/lib/stars.ts에 같은 값을 둔다
+MAX_STARS = 3
+
 
 def compute_stars(passed: bool, hints_opened: int, has_bonus: bool, bonus_passed: bool) -> int:
     if not passed:

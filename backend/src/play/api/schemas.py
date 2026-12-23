@@ -5,7 +5,9 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from play.areas import Area
 from play.judge.service import JudgeResult
+from play.progress import StageState
 
 
 class CodeRequest(BaseModel):
@@ -49,7 +51,7 @@ class StageSummary(BaseModel):
     title: str
     type: str
     goal: str
-    state: Literal["locked", "open", "cleared"]
+    state: StageState
     best_stars: int
 
 
@@ -86,7 +88,9 @@ class StageDetail(BaseModel):
     grid: dict[str, Any] | None
     progress: StageProgress
     next_stage_id: str | None
-    area: Literal["school", "dungeon"] = "school"
+    # 다음 스테이지가 다른 챕터에 있는가(M18)
+    next_new_chapter: bool = False
+    area: Area = Area.SCHOOL
     is_boss: bool = False
     # 숨은 맵 장 수(M16). 맵 자체는 보내지 않는다
     hidden_maps: int = 0
@@ -125,9 +129,10 @@ class FloorResult(BaseModel):
 class SubmissionResponse(JudgeResult):
     progress: SubmissionProgress
     next_stage_id: str | None
+    next_new_chapter: bool = False
     submission_id: int
     hints_opened: int
-    area: Literal["school", "dungeon"] = "school"
+    area: Area = Area.SCHOOL
     is_boss: bool = False
     floor: FloorResult | None = None
 
@@ -159,7 +164,7 @@ class RoomSummary(BaseModel):
     type: str
     goal: str
     is_boss: bool
-    state: Literal["locked", "open", "cleared"]
+    state: StageState
     perfect: bool
 
 

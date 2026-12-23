@@ -67,14 +67,22 @@ def end_session(session: Session, token: str | None) -> None:
         session.execute(delete(AuthSession).where(AuthSession.token_hash == hash_token(token)))
 
 
-def cookie_options(settings: Settings) -> dict[str, Any]:
-    return {
+SESSION_MAX_AGE = SESSION_DAYS * 24 * 3600
+
+
+def cookie_options(
+    settings: Settings, *, max_age: int | None = SESSION_MAX_AGE, path: str = "/"
+) -> dict[str, Any]:
+    """세션·OAuth 쿠키 공통 옵션. max_age=None이면 넣지 않는다(쿠키 지우기)."""
+    options: dict[str, Any] = {
         "httponly": True,
         "samesite": "lax",
-        "secure": settings.env == "prod",
-        "path": "/",
-        "max_age": SESSION_DAYS * 24 * 3600,
+        "secure": settings.is_prod,
+        "path": path,
     }
+    if max_age is not None:
+        options["max_age"] = max_age
+    return options
 
 
 def guest_for_new_browser(session: Session) -> User:

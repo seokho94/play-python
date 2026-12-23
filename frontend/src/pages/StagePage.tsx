@@ -14,7 +14,7 @@ import { ResultPanel } from "../components/ResultPanel";
 import { Stars } from "../components/Stars";
 import { SuccessModal } from "../components/SuccessModal";
 import { SubmissionHistory } from "../components/SubmissionHistory";
-import { DUNGEON_HINT_MESSAGE, RECORD_LABEL, roomRecord } from "../lib/dungeon";
+import { DUNGEON_HINT_MESSAGE, RECORD_LABEL, hiddenMapsText, roomRecord } from "../lib/dungeon";
 import { useSummary } from "../components/SummaryContext";
 import { Toast } from "../components/Toast";
 import { createDebouncer } from "../lib/debounce";
@@ -223,6 +223,11 @@ export function StagePage({ stageId }: { stageId: string }) {
             <h3>목표</h3>
             <Markdown text={stage.goal} />
             <ChecksInfo checks={stage.checks} />
+            {stage.hidden_maps > 0 && (
+              <p className="hidden-maps">
+                <Icon name="lock" size={14} /> {hiddenMapsText(stage.hidden_maps)}
+              </p>
+            )}
           </section>
           {stage.grid && (
             <section className="card info-card game-card">

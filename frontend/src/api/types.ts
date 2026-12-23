@@ -101,6 +101,8 @@ export interface StageDetail {
   /** M15: 던전 방이면 dungeon. 던전 방이면 chapter_position은 층 번호 */
   area: Area;
   is_boss: boolean;
+  /** 숨은 맵 장 수(M16). 맵 자체는 오지 않는다 */
+  hidden_maps: number;
 }
 
 export type Area = "school" | "dungeon";

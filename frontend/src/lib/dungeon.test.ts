@@ -1,7 +1,7 @@
 // 던전 기록·문구(M15)
 import { describe, expect, it } from "vitest";
 import { result } from "../test/fixtures";
-import { dungeonConditions, dungeonTitle, floorLine, roomRecord } from "./dungeon";
+import { dungeonConditions, dungeonTitle, floorLine, hiddenMapsText, roomRecord } from "./dungeon";
 
 const FLOOR = { id: "dg02", number: 2, title: "문자의 미궁", boss_defeated: false, conquered: false, rooms_cleared: 3, rooms_total: 5 };
 
@@ -32,5 +32,9 @@ describe("던전 기록", () => {
     expect(floorLine(FLOOR)).toBe("2층 방 3/5");
     expect(floorLine({ ...FLOOR, boss_defeated: true })).toBe("2층 보스 처치");
     expect(floorLine({ ...FLOOR, boss_defeated: true, conquered: true })).toBe("2층 정복");
+  });
+
+  it("숨은 맵 안내는 장 수만 알린다(M16)", () => {
+    expect(hiddenMapsText(2)).toBe("숨은 맵 2장에서도 같은 코드로 통과해야 한다");
   });
 });

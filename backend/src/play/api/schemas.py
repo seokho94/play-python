@@ -88,6 +88,8 @@ class StageDetail(BaseModel):
     next_stage_id: str | None
     area: Literal["school", "dungeon"] = "school"
     is_boss: bool = False
+    # 숨은 맵 장 수(M16). 맵 자체는 보내지 않는다
+    hidden_maps: int = 0
 
 
 class DraftResponse(BaseModel):

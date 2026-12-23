@@ -208,7 +208,8 @@ def get_stage(stage_id: str, session: SessionDep, user: UserDep) -> StageDetail:
         checks=public_checks(stage),
         hints_total=len(stage.hints),
         hints_opened=stage.hints[:hints_opened],
-        grid=stage.grid.model_dump() if stage.grid else None,
+        grid=stage.grid.public() if stage.grid else None,
+        hidden_maps=len(stage.grid.hidden_maps) if stage.grid else 0,
         progress=StageProgress(
             cleared=course.cleared(stage_id),
             best_stars=course.best_stars(stage_id),

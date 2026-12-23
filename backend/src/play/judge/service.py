@@ -96,8 +96,21 @@ def build_job(stage: Stage, code: str, settings: Settings) -> ExecJob:
         ),
         calls=calls,
         capture_vars=capture_vars,
-        grid=stage.grid.model_dump() if stage.grid else None,
+        grid=stage.grid.public() if stage.grid else None,
     )
+
+
+def _hidden_worlds(stage: Stage, code: str, executor: Executor, settings: Settings) -> list[Any]:
+    """숨은 맵마다 같은 코드를 실행해 서버에서 다시 적용한다(M16). 실행이 실패한 맵은 None."""
+    if stage.grid is None or not stage.grid.hidden_maps:
+        return []
+    base = build_job(stage, code, settings).model_copy(update={"calls": [], "capture_vars": []})
+    worlds = []
+    for map_text in stage.grid.hidden_maps:
+        grid = stage.grid.single(map_text)
+        result = executor.run(base.model_copy(update={"grid": grid}))
+        worlds.append((replay(grid, result.actions) if result.status == "ok" else None, result))
+    return worlds
 
 
 def _show(value: Any) -> str:
@@ -239,7 +252,14 @@ def judge_stage(
 
     result = executor.run(build_job(stage, code, settings))
     # 실행기가 보고한 상태가 아니라 행동 목록을 서버에서 다시 적용한 결과로 판정한다(FR-GAM-03)
-    world = replay(stage.grid.model_dump(), result.actions) if stage.grid else None
+    world = replay(stage.grid.public(), result.actions) if stage.grid else None
+    has_game = any(isinstance(c, GameCheck) for c in stage.checks)
+    hidden = (
+        _hidden_worlds(stage, code, executor, settings)
+        if has_game and result.status == "ok"
+        else []
+    )
+    duration_ms = result.duration_ms + sum(r.duration_ms for _, r in hidden)
 
     checks: list[CheckResult] = []
     for check in stage.checks:
@@ -260,6 +280,13 @@ def judge_stage(
             checks.append(_judge_variable(check, result))
         elif isinstance(check, GameCheck) and world is not None:
             ok, message = game_checks.evaluate(check, world)
+            if hidden:
+                # 숨은 맵은 통과 수만 알린다(어느 맵에서 왜 실패했는지는 숨긴다)
+                passed_hidden = sum(
+                    1 for w, _ in hidden if w is not None and game_checks.evaluate(check, w)[0]
+                )
+                ok = ok and passed_hidden == len(hidden)
+                message = f"{message} · 숨은 맵 {passed_hidden}/{len(hidden)}"
             checks.append(
                 CheckResult(
                     id=check.id, kind=check.kind, passed=ok, bonus=check.bonus, message=message
@@ -274,7 +301,7 @@ def judge_stage(
         stdout_truncated=result.stdout_truncated,
         stderr=result.stderr,
         error=result.error,
-        duration_ms=result.duration_ms,
+        duration_ms=duration_ms,
         events=world.events if world else None,
         game=world.summary() if world else None,
     )
@@ -308,7 +335,7 @@ def run_code(stage: Stage, code: str, executor: Executor, settings: Settings) ->
         return RunResult(status="error", error=parsed.error)
     job = build_job(stage, code, settings).model_copy(update={"calls": [], "capture_vars": []})
     result = executor.run(job)
-    world = replay(stage.grid.model_dump(), result.actions) if stage.grid else None
+    world = replay(stage.grid.public(), result.actions) if stage.grid else None
     return RunResult(
         status=result.status,
         stdout=result.stdout,

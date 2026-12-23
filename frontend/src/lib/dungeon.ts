@@ -31,3 +31,8 @@ export function floorLine(floor: FloorResult): string {
   if (floor.boss_defeated) return `${floor.number}층 보스 처치`;
   return `${floor.number}층 방 ${floor.rooms_cleared}/${floor.rooms_total}`;
 }
+
+/** 숨은 맵 안내(M16): 맵은 보여주지 않고 장 수만 알린다 */
+export function hiddenMapsText(count: number): string {
+  return `숨은 맵 ${count}장에서도 같은 코드로 통과해야 한다`;
+}

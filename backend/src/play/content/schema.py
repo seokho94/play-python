@@ -109,30 +109,57 @@ GOAL_TILE = {
 }
 
 
+def check_map(value: str) -> str:
+    """맵 문자열 규칙: 같은 줄 길이, 2×2~20×20, 허용 글자, 시작 위치 1개."""
+    rows = value.rstrip("\n").split("\n")
+    widths = {len(row) for row in rows}
+    if len(widths) != 1:
+        raise ValueError("맵의 모든 줄 길이가 같아야 한다")
+    width = widths.pop()
+    if not (2 <= width <= 20 and 2 <= len(rows) <= 20):
+        raise ValueError("맵 크기는 2×2 이상 20×20 이하여야 한다")
+    bad = sorted({ch for row in rows for ch in row} - MAP_CHARS)
+    if bad:
+        raise ValueError(f"맵에 쓸 수 없는 글자가 있다: {' '.join(repr(c) for c in bad)}")
+    starts = sum(row.count("S") for row in rows)
+    if starts != 1:
+        raise ValueError(f"시작 위치(S)는 정확히 1개여야 한다(현재 {starts}개)")
+    return value
+
+
+MAX_HIDDEN_MAPS = 3
+
+
 class Grid(_Strict):
-    """캐릭터 조작형 맵(02 문서 6절, M3 정의서 4.1절)."""
+    """캐릭터 조작형 맵(02 문서 6절, M3 정의서 4.1절). 숨은 맵은 M16."""
 
     map: str
     dir: Literal["N", "E", "S", "W"]
     max_actions: int = Field(ge=1, le=500)
+    # 같은 코드로 통과해야 하는 숨은 맵(M16). 화면·실행기 작업에 보내지 않는다
+    hidden_maps: list[str] = Field(default_factory=list, max_length=MAX_HIDDEN_MAPS)
 
     @field_validator("map")
     @classmethod
     def _valid_map(cls, value: str) -> str:
-        rows = value.rstrip("\n").split("\n")
-        widths = {len(row) for row in rows}
-        if len(widths) != 1:
-            raise ValueError("맵의 모든 줄 길이가 같아야 한다")
-        width = widths.pop()
-        if not (2 <= width <= 20 and 2 <= len(rows) <= 20):
-            raise ValueError("맵 크기는 2×2 이상 20×20 이하여야 한다")
-        bad = sorted({ch for row in rows for ch in row} - MAP_CHARS)
-        if bad:
-            raise ValueError(f"맵에 쓸 수 없는 글자가 있다: {' '.join(repr(c) for c in bad)}")
-        starts = sum(row.count("S") for row in rows)
-        if starts != 1:
-            raise ValueError(f"시작 위치(S)는 정확히 1개여야 한다(현재 {starts}개)")
+        return check_map(value)
+
+    @field_validator("hidden_maps")
+    @classmethod
+    def _valid_hidden(cls, value: list[str]) -> list[str]:
+        for i, text in enumerate(value):
+            try:
+                check_map(text)
+            except ValueError as exc:
+                raise ValueError(f"숨은 맵 {i + 1}: {exc}") from exc
         return value
+
+    def public(self) -> dict[str, Any]:
+        """실행기 작업·화면에 보내는 공개 맵. 숨은 맵은 넣지 않는다."""
+        return self.single(self.map)
+
+    def single(self, map_text: str) -> dict[str, Any]:
+        return {"map": map_text, "dir": self.dir, "max_actions": self.max_actions}
 
 
 class Stage(_Strict):
@@ -160,6 +187,12 @@ class Stage(_Strict):
                 tile, label = GOAL_TILE[check.goal]
                 if tile not in self.grid.map:
                     raise ValueError(f"{check.goal} 목표에는 맵에 {label}가 1개 이상 있어야 한다")
+                for i, hidden in enumerate(self.grid.hidden_maps):
+                    if tile not in hidden:
+                        raise ValueError(
+                            f"{check.goal} 목표에는 숨은 맵 {i + 1}에도 "
+                            f"{label}가 1개 이상 있어야 한다"
+                        )
         else:
             if self.grid is not None:
                 raise ValueError("quiz 유형에는 grid 필드를 쓰지 않는다")

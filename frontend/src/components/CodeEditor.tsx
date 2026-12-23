@@ -26,10 +26,11 @@ const editorTheme = EditorView.theme(
     ".cm-scroller": { fontFamily: "var(--font-code)", lineHeight: "1.6" },
     ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--gold)", borderLeftWidth: "2px" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
-      backgroundColor: "var(--border) !important",
+      backgroundColor: "var(--code-selection) !important",
     },
     ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--muted)", borderRight: "1px solid var(--border)" },
-    ".cm-activeLine": { backgroundColor: "var(--surface-2)" },
+    // 선택은 글자 뒤 층이라 불투명한 커서 줄이 덮는다. 반투명으로 둔다(M14)
+    ".cm-activeLine": { backgroundColor: "var(--code-active-line)" },
     ".cm-activeLineGutter": { backgroundColor: "var(--surface-2)", color: "var(--text)" },
     ".cm-matchingBracket": { backgroundColor: "var(--border)", outline: "1px solid var(--border-strong)" },
     "&.cm-focused": { outline: "none" },

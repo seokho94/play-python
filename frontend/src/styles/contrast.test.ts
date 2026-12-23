@@ -48,6 +48,38 @@ describe("디자인 토큰 대비", () => {
   });
 });
 
+describe("편집기 선택 표시(M14)", () => {
+  const activeAlpha = () => {
+    const match = tokensCss.match(/--code-active-line:\s*#ffffff([0-9a-fA-F]{2})\b/);
+    return match ? parseInt(match[1], 16) / 255 : NaN;
+  };
+  // 흰색을 alpha만큼 겹친 색
+  const lighten = (hex: string, alpha: number) =>
+    "#" +
+    [1, 3, 5]
+      .map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - alpha) + 255 * alpha))
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("");
+
+  it("선택 / 편집기 배경 ≥ 1.8", () => {
+    expect(contrast(tokens["code-selection"], tokens["surface"])).toBeGreaterThanOrEqual(1.8);
+  });
+
+  it("커서 줄에서도: 선택 + 커서 줄 / 배경 + 커서 줄 ≥ 1.8", () => {
+    const a = activeAlpha();
+    expect(contrast(lighten(tokens["code-selection"], a), lighten(tokens["surface"], a))).toBeGreaterThanOrEqual(1.8);
+  });
+
+  it.each(["text", "code-keyword", "code-string", "code-def"])("글자 %s / 선택 ≥ 4.5", (fg) => {
+    expect(contrast(tokens[fg], tokens["code-selection"])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("커서 줄은 흰색 반투명이라 선택을 덮지 않는다", () => {
+    expect(activeAlpha()).toBeGreaterThan(0);
+    expect(activeAlpha()).toBeLessThanOrEqual(0x20 / 255);
+  });
+});
+
 describe("게임 색 대비", () => {
   it.each(["wall", "exit", "coin", "monster", "hero"] as const)("%s / 바닥 ≥ 3", (name) => {
     expect(contrast(PALETTE[name], PALETTE.floor)).toBeGreaterThanOrEqual(3);

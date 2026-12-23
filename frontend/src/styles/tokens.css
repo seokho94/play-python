@@ -28,6 +28,8 @@
   --code-comment: #a3abc7;
   --code-def: #ffd59a;
   --code-error-line: #4a2233;
+  --code-selection: #304f84; /* 선택 배경: 편집기 배경 대비 1.8:1 이상(M14) */
+  --code-active-line: #ffffff0d; /* 커서 줄: 흰색 5%. 불투명하면 아래 선택을 덮는다(M14) */
 
   /* 글꼴 */
   --font-body: "Pretendard Variable", Pretendard, system-ui, "Malgun Gothic", sans-serif;

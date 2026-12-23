@@ -90,6 +90,10 @@ class StageDetail(BaseModel):
     is_boss: bool = False
     # 숨은 맵 장 수(M16). 맵 자체는 보내지 않는다
     hidden_maps: int = 0
+    # 효율 문제(M17): 적용되는 시간 제한(초), 큰 숨은 입력 수
+    time_limit_sec: float = 2.0
+    large_cases: int = 0
+    efficiency: bool = False
 
 
 class DraftResponse(BaseModel):

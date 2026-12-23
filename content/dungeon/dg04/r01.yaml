@@ -3,6 +3,7 @@ title: 짝이 맞는 두 상자
 goal: '`nums`에서 합이 `target`인 두 수의 위치 `[i, j]`(i < j)를 돌려주는 `two_sum(nums, target)`을 완성하라. 짝이 여럿이면 **j가 가장 작은** 짝, 그중 i가 가장 작은 짝이다. 없으면 `[]`.'
 concept: |
   상자 무게 목록에서 저울 눈금에 맞는 두 상자를 찾는다. 같은 상자를 두 번 쓸 수는 없다.
+  숨은 입력에는 길이 100,000인 목록이 있다(시간 제한 2초). 모든 짝을 맞춰 보는 이중 반복은 시간 안에 끝나지 않는다.
   앞에서 본 값의 위치를 딕셔너리에 적어 두면 한 번 훑어서 찾을 수 있다.
 starter_code: |
   def two_sum(nums, target):
@@ -19,8 +20,32 @@ checks:
       - {args: [[], 0], expected: [], hidden: true}
       - {args: [[5, 1, 5], 10], expected: [0, 2], hidden: true}
       - {args: [[0, 4, 0], 0], expected: [0, 2], hidden: true}
+      - generate: |
+          def make(rng):
+              n = 100000
+              nums = [rng.randrange(0, 10**9, 2) for _ in range(n)]
+              nums[-1] += 1
+              return [nums, nums[-2] + nums[-1]]
+        seed: 1
+        expected: [99998, 99999]
+        hidden: true
+      - generate: |
+          def make(rng):
+              n = 100000
+              nums = [rng.randrange(0, 10**9, 2) for _ in range(n)]
+              return [nums, 7]
+        seed: 2
+        expected: []
+        hidden: true
 hints:
   - 'j를 앞에서부터 훑으며 target - nums[j]가 딕셔너리에 있으면 [그 위치, j]를 돌려준다. 값은 처음 본 위치만 적는다.'
+slow_solution: |
+  def two_sum(nums, target):
+      for j in range(len(nums)):
+          for i in range(j):
+              if nums[i] + nums[j] == target:
+                  return [i, j]
+      return []
 solution: |
   def two_sum(nums, target):
       seen = {}

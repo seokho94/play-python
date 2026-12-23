@@ -39,7 +39,14 @@ from play.content.errors import find_guide
 from play.content.schema import CodeCheck, FunctionCheck, GameCheck, OutputCheck, VariableCheck
 from play.content.schema import Stage as StageModel
 from play.db import utcnow
-from play.judge.service import RunResult, args_repr, judge_stage, run_code, show_value
+from play.judge.service import (
+    RunResult,
+    args_repr,
+    effective_time_limit,
+    judge_stage,
+    run_code,
+    show_value,
+)
 from play.models import Progress, Stage, Submission, User
 from play.progress import Course, apply_result, load_course
 
@@ -185,7 +192,7 @@ def get_chapter(chapter_id: str, session: SessionDep, user: UserDep) -> ChapterD
 
 
 @router.get("/stages/{stage_id}", response_model=StageDetail)
-def get_stage(stage_id: str, session: SessionDep, user: UserDep) -> StageDetail:
+def get_stage(stage_id: str, session: SessionDep, user: UserDep, state: StateDep) -> StageDetail:
     course = _course(session, user)
     row = _stage_or_error(course, stage_id)
     stage = StageModel.model_validate(row.data)
@@ -210,6 +217,9 @@ def get_stage(stage_id: str, session: SessionDep, user: UserDep) -> StageDetail:
         hints_opened=stage.hints[:hints_opened],
         grid=stage.grid.public() if stage.grid else None,
         hidden_maps=len(stage.grid.hidden_maps) if stage.grid else 0,
+        time_limit_sec=effective_time_limit(stage, state.settings),
+        large_cases=stage.large_cases,
+        efficiency=stage.is_efficiency,
         progress=StageProgress(
             cleared=course.cleared(stage_id),
             best_stars=course.best_stars(stage_id),

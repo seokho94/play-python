@@ -23,6 +23,9 @@ class ExecCall(_Strict):
     name: str
     args: list[Any] = Field(default_factory=list)
     kwargs: dict[str, Any] = Field(default_factory=dict)
+    # M17: 러너가 이 생성기로 인자를 만든다(기대값은 여전히 담지 않는다)
+    generate: str | None = None
+    gen_seed: int = 0
 
 
 class ExecJob(_Strict):

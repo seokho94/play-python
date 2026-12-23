@@ -88,8 +88,22 @@ def run_calls(job, namespace):
             }
             results.append(item)
             continue
-        args = copy.deepcopy(call.get("args", []))
-        kwargs = copy.deepcopy(call.get("kwargs", {}))
+        if call.get("generate"):
+            # 큰 입력(M17): 작업 파일을 작게 두려고 여기서 만든다. 생성 시간도 시간 제한에 든다
+            try:
+                gen_ns = {}
+                exec(call["generate"], gen_ns)
+                args = list(gen_ns["make"](random.Random(call.get("gen_seed", 0))))
+                kwargs = {}
+            except MemoryError:
+                raise
+            except BaseException as exc:
+                item["error"] = {"type": "GeneratorError", "message": repr(exc), "line": None}
+                results.append(item)
+                continue
+        else:
+            args = copy.deepcopy(call.get("args", []))
+            kwargs = copy.deepcopy(call.get("kwargs", {}))
         try:
             value = func(*args, **kwargs)
             item["value"] = to_json_value(value)

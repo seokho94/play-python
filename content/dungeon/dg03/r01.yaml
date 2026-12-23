@@ -3,7 +3,8 @@ title: 소수의 문
 goal: '2 이상 `n` 이하에서 소수가 몇 개인지 돌려주는 `count_primes(n)`을 완성하라.'
 concept: |
   문은 소수의 개수를 대야 열린다. 소수는 1과 자기 자신으로만 나누어떨어지는 2 이상의 수다.
-  `n`은 1000까지 들어온다. 실행 시간은 2초다.
+  숨은 입력에는 `n = 2000000`이 있다. 실행 시간은 2초다. 수마다 나눠 보는 방법은 시간 안에 끝나지 않는다.
+  배수를 한꺼번에 지워 나가는 방법(에라토스테네스의 체)을 쓴다. `bytearray`로 표를 만들면 빠르다.
 starter_code: |
   def count_primes(n):
       return 0
@@ -18,9 +19,22 @@ checks:
       - {args: [1], expected: 0, hidden: true}
       - {args: [100], expected: 25, hidden: true}
       - {args: [1000], expected: 168, hidden: true}
+      - {args: [2000000], expected: 148933, hidden: true}
 hints:
-  - 'k가 소수인지 보려면 2부터 d * d <= k인 d까지만 나눠 보면 된다. 나누어떨어지면 바로 멈춘다(break).'
+  - 'sieve = bytearray([1]) * (n + 1)로 표를 만들고, i * i <= n인 i가 소수면 sieve[i * i :: i]를 0으로 채운다(bytes(len(range(i * i, n + 1, i)))). 남은 1의 개수가 답이다.'
 solution: |
+  def count_primes(n):
+      if n < 2:
+          return 0
+      sieve = bytearray([1]) * (n + 1)
+      sieve[0] = sieve[1] = 0
+      i = 2
+      while i * i <= n:
+          if sieve[i]:
+              sieve[i * i :: i] = bytes(len(range(i * i, n + 1, i)))
+          i += 1
+      return sum(sieve)
+slow_solution: |
   def count_primes(n):
       count = 0
       for k in range(2, n + 1):

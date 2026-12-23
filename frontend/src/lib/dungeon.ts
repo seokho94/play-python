@@ -36,3 +36,9 @@ export function floorLine(floor: FloorResult): string {
 export function hiddenMapsText(count: number): string {
   return `숨은 맵 ${count}장에서도 같은 코드로 통과해야 한다`;
 }
+
+/** 효율 문제 안내(M17). 효율 문제가 아니면 null */
+export function efficiencyText(efficiency: boolean, timeLimitSec: number): string | null {
+  if (!efficiency) return null;
+  return `큰 숨은 입력이 있다 · 시간 제한 ${timeLimitSec}초. 느린 방법은 시간 안에 끝나지 않는다`;
+}

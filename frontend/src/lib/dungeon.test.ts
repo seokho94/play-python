@@ -1,7 +1,7 @@
 // 던전 기록·문구(M15)
 import { describe, expect, it } from "vitest";
 import { result } from "../test/fixtures";
-import { dungeonConditions, dungeonTitle, floorLine, hiddenMapsText, roomRecord } from "./dungeon";
+import { dungeonConditions, dungeonTitle, floorLine, efficiencyText, hiddenMapsText, roomRecord } from "./dungeon";
 
 const FLOOR = { id: "dg02", number: 2, title: "문자의 미궁", boss_defeated: false, conquered: false, rooms_cleared: 3, rooms_total: 5 };
 
@@ -36,5 +36,10 @@ describe("던전 기록", () => {
 
   it("숨은 맵 안내는 장 수만 알린다(M16)", () => {
     expect(hiddenMapsText(2)).toBe("숨은 맵 2장에서도 같은 코드로 통과해야 한다");
+  });
+
+  it("효율 문제 안내는 효율 문제일 때만(M17)", () => {
+    expect(efficiencyText(true, 2)).toBe("큰 숨은 입력이 있다 · 시간 제한 2초. 느린 방법은 시간 안에 끝나지 않는다");
+    expect(efficiencyText(false, 2)).toBeNull();
   });
 });

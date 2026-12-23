@@ -56,6 +56,20 @@ class Case(_Strict):
     expected: Any
     hidden: bool = False
     abs_tol: float | None = Field(default=None, ge=0)
+    # 큰 입력 생성기(M17): make(rng)가 인자 목록을 돌려준다. 플레이어 프로세스 안에서 돈다
+    generate: str | None = None
+    seed: int = 0
+
+    @model_validator(mode="after")
+    def _generated(self) -> Case:
+        if self.generate is not None:
+            if self.args or self.kwargs:
+                raise ValueError("generate 케이스에는 args·kwargs를 쓰지 않는다")
+            if not self.hidden:
+                raise ValueError("generate 케이스는 hidden: true여야 한다")
+            if "def make" not in self.generate:
+                raise ValueError("generate에는 make(rng) 함수가 있어야 한다")
+        return self
 
 
 class FunctionCheck(_CheckBase):
@@ -174,6 +188,23 @@ class Stage(_Strict):
     hints: list[str] = Field(min_length=1, max_length=3)
     solution: str
     grid: Grid | None = None
+    # 효율 문제(M17): 스테이지 시간 제한(없으면 서버 설정), 통과하면 안 되는 느린 풀이
+    time_limit_sec: float | None = Field(default=None, gt=0, le=5)
+    slow_solution: str | None = None
+
+    @property
+    def large_cases(self) -> int:
+        return sum(
+            1
+            for check in self.checks
+            if isinstance(check, FunctionCheck)
+            for case in check.cases
+            if case.generate is not None
+        )
+
+    @property
+    def is_efficiency(self) -> bool:
+        return bool(self.large_cases or self.time_limit_sec or self.slow_solution)
 
     @model_validator(mode="after")
     def _rules(self) -> Stage:

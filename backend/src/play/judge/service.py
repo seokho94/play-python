@@ -70,6 +70,11 @@ _NOT_RUN_MESSAGE = {
 }
 
 
+def effective_time_limit(stage: Stage, settings: Settings) -> float:
+    """스테이지 시간 제한(M17). 없으면 서버 설정."""
+    return stage.time_limit_sec or settings.time_limit_sec
+
+
 def build_job(stage: Stage, code: str, settings: Settings) -> ExecJob:
     """기대값(expected)은 넣지 않는다(FR-JDG-06)."""
     calls: list[ExecCall] = []
@@ -79,7 +84,12 @@ def build_job(stage: Stage, code: str, settings: Settings) -> ExecJob:
             for i, case in enumerate(check.cases):
                 calls.append(
                     ExecCall(
-                        id=f"{check.id}#{i}", name=check.name, args=case.args, kwargs=case.kwargs
+                        id=f"{check.id}#{i}",
+                        name=check.name,
+                        args=case.args,
+                        kwargs=case.kwargs,
+                        generate=case.generate,
+                        gen_seed=case.seed,
                     )
                 )
         elif isinstance(check, VariableCheck) and check.name not in capture_vars:
@@ -89,7 +99,7 @@ def build_job(stage: Stage, code: str, settings: Settings) -> ExecJob:
         stdin=stage.stdin,
         seed=stage.seed,
         limits=ExecLimits(
-            time_sec=settings.time_limit_sec,
+            time_sec=effective_time_limit(stage, settings),
             memory_mb=settings.memory_limit_mb,
             stdout_bytes=settings.stdout_limit_bytes,
             stderr_bytes=settings.stderr_limit_bytes,

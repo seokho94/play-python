@@ -124,6 +124,8 @@ def dungeon_room_errors(loaded: LoadedStage) -> list[str]:
     """던전 방 작성 규칙(FR-DGN-09): 힌트 1개, 보너스 없음, 함수 테스트 숨은 케이스 3개 이상."""
     stage, path = loaded.stage, loaded.path
     errors = []
+    if (stage.large_cases or stage.time_limit_sec) and stage.slow_solution is None:
+        errors.append(f"{path}: slow_solution: 던전 효율 문제 방은 느린 풀이가 있어야 한다")
     if stage.grid is not None and not stage.grid.hidden_maps:
         errors.append(f"{path}: grid.hidden_maps: 던전 캐릭터 방은 숨은 맵이 1장 이상 있어야 한다")
     if len(stage.hints) != 1:

@@ -103,6 +103,10 @@ export interface StageDetail {
   is_boss: boolean;
   /** 숨은 맵 장 수(M16). 맵 자체는 오지 않는다 */
   hidden_maps: number;
+  /** 효율 문제(M17): 적용되는 시간 제한(초), 큰 숨은 입력 수 */
+  time_limit_sec: number;
+  large_cases: number;
+  efficiency: boolean;
 }
 
 export type Area = "school" | "dungeon";

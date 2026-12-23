@@ -98,7 +98,7 @@ export function callExample(checks: PublicCheck[]): string | null {
 }
 
 const STATUS_MESSAGE: Record<string, string> = {
-  timeout: "시간 안에 끝나지 않았다. 반복문이 끝나는지 확인하라",
+  timeout: "시간 안에 끝나지 않았다. 반복문이 끝나는지, 더 빠른 방법이 있는지 확인하라",
   memory: "메모리를 너무 많이 썼다",
   internal: "실행기 오류가 났다. 다시 실행하라",
 };

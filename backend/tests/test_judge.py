@@ -195,11 +195,16 @@ def test_기대값은_ExecJob에_들어가지_않는다(settings, content_dir): 
     assert "EXPECTED_" not in dumped
     # 실제 콘텐츠: ExecJob에 기대값 필드가 구조적으로 없어야 한다.
     # 짧은 숫자 기대 출력은 제한값 숫자와 겹치므로 문자열 포함 검사 대신 키를 본다
-    for path in sorted(content_dir.glob("chapters/*/s*.yaml")):
+    paths = list(content_dir.glob("chapters/*/s*.yaml")) + list(
+        content_dir.glob("dungeon/*/r*.yaml")
+    )
+    for path in sorted(paths):
         loaded = Stage.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
         job = json.loads(build_job(loaded, "pass", settings).model_dump_json())
         assert "expected" not in json.dumps(job), path
-        assert all(set(call) == {"id", "name", "args", "kwargs"} for call in job["calls"])
+        # M17: 생성기 코드·시드는 실어도 되지만 기대값 키는 없다
+        allowed = {"id", "name", "args", "kwargs", "generate", "gen_seed"}
+        assert all(set(call) <= allowed for call in job["calls"])
 
 
 @pytest.mark.parametrize(

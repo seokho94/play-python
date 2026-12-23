@@ -1,5 +1,5 @@
 type: quiz
-title: '보스: 왕의 보물 창고'
+title: 왕의 보물 창고
 goal: '`Inventory` 클래스를 만들고 명령 목록을 처리해 `{"items": [[이름, 개수], ...], "errors": 실패 수}`를 돌려주는 `inventory(commands)`를 완성하라. `items`는 이름순, 개수가 0이 된 물건은 뺀다.'
 concept: |
   명령은 `"add 물약 3"`, `"use 물약 1"` 꼴이다. 가진 것보다 많이 쓰거나 모르는 명령(`add`, `use` 말고)은 실패로 세고 넘어간다.

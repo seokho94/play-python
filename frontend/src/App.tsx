@@ -8,7 +8,18 @@ import { ChapterListPage } from "./pages/ChapterListPage";
 import { ChapterPage } from "./pages/ChapterPage";
 
 // 편집기(CodeMirror)가 커서 스테이지 화면은 따로 불러온다
-const StagePage = lazy(() => import("./pages/StagePage").then((m) => ({ default: m.StagePage })));
+const loadStagePage = () => import("./pages/StagePage");
+const StagePage = lazy(() => loadStagePage().then((m) => ({ default: m.StagePage })));
+
+/** 브라우저가 한가할 때 부른다. requestIdleCallback이 없으면(Safari) 다음 틱에 */
+function whenIdle(callback: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(callback);
+    return () => window.cancelIdleCallback(id);
+  }
+  const timer = setTimeout(callback, 1);
+  return () => clearTimeout(timer);
+}
 
 // 주소가 바뀌면 key로 페이지 상태를 새로 만든다
 function ChapterRoute() {
@@ -62,6 +73,11 @@ function LoginErrorToast() {
 /** 첫 사용자 확인(세션 쿠키)이 끝난 뒤 화면을 띄운다(M5) */
 function Pages() {
   const { ready } = useSummary();
+  // 스테이지 화면 코드(편집기 포함)를 미리 받아 스테이지로 들어갈 때 기다림을 한 번으로 줄인다(M13)
+  useEffect(() => {
+    if (!ready) return;
+    return whenIdle(() => void loadStagePage());
+  }, [ready]);
   if (!ready) return <Loading />;
   return (
     <Routes>

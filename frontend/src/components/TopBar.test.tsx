@@ -12,6 +12,7 @@ function chapters(name: string): ChaptersResponse {
   return {
     user: { display_name: name },
     total_stars: 12,
+    dungeon: { rooms_total: 0, rooms_cleared: 0, bosses_total: 0, bosses_defeated: 0 },
     continue_stage_id: null,
     continue_stage_title: null,
     chapters: [],

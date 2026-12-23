@@ -20,6 +20,8 @@
   --success-soft: #1f3d36;
   --danger-soft: #4a2233;
   --gold-soft: #3d3622;
+  --dungeon: #ff8fab; /* 던전 강조(M15): 면 대비 6:1 이상 */
+  --dungeon-soft: #3a2138; /* 던전 카드 배경 */
 
   /* 편집기 문법 색 */
   --code-keyword: #f2c14e;

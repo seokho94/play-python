@@ -6,6 +6,8 @@ import { Toast } from "./components/Toast";
 import { TopBar } from "./components/TopBar";
 import { ChapterListPage } from "./pages/ChapterListPage";
 import { ChapterPage } from "./pages/ChapterPage";
+import { DungeonPage } from "./pages/DungeonPage";
+import { FloorPage } from "./pages/FloorPage";
 
 // 편집기(CodeMirror)가 커서 스테이지 화면은 따로 불러온다
 const loadStagePage = () => import("./pages/StagePage");
@@ -25,6 +27,11 @@ function whenIdle(callback: () => void): () => void {
 function ChapterRoute() {
   const { chapterId = "" } = useParams();
   return <ChapterPage key={chapterId} chapterId={chapterId} />;
+}
+
+function FloorRoute() {
+  const { floorId = "" } = useParams();
+  return <FloorPage key={floorId} floorId={floorId} />;
 }
 
 function StageRoute() {
@@ -84,6 +91,8 @@ function Pages() {
       <Route path="/" element={<ChapterListPage />} />
       <Route path="/chapters/:chapterId" element={<ChapterRoute />} />
       <Route path="/stages/:stageId" element={<StageRoute />} />
+      <Route path="/dungeon" element={<DungeonPage />} />
+      <Route path="/dungeon/:floorId" element={<FloorRoute />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

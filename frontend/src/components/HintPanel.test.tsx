@@ -13,6 +13,12 @@ describe("HintPanel", () => {
     expect(screen.queryByText(FIRST_HINT_MESSAGE)).toBeNull();
   });
 
+  it("확인 문구를 바꿀 수 있다(M15 던전)", () => {
+    render(<HintPanel opened={[]} total={1} onOpen={vi.fn(async () => {})} confirmMessage="던전 안내" />);
+    fireEvent.click(screen.getByRole("button", { name: /다음 힌트 열기/ }));
+    expect(screen.getByText("던전 안내")).toBeTruthy();
+  });
+
   it("확인하면 연다", async () => {
     const onOpen = vi.fn(async () => {});
     render(<HintPanel opened={[]} total={2} onOpen={onOpen} />);

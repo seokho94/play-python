@@ -5,7 +5,7 @@ import type { ChaptersResponse } from "../api/types";
 import { Icon } from "../components/Icon";
 import { ErrorBox, Loading } from "../components/LoadState";
 import { Stars } from "../components/Stars";
-import { Button } from "../components/Button";
+import { Button, ButtonLink } from "../components/Button";
 
 /** S01 챕터 목록 */
 export function ChapterListPage() {
@@ -92,6 +92,22 @@ export function ChapterListPage() {
           );
         })}
       </div>
+      {data.dungeon && data.dungeon.rooms_total > 0 && (
+        <section className="card dungeon-card">
+          <div>
+            <div className="label">학교 밖</div>
+            <div className="title">던전</div>
+            <p className="muted">배운 것을 섞어 쓰는 어려운 방. 어느 층이든 바로 들어간다.</p>
+            <p className="dungeon-record">
+              방 {data.dungeon.rooms_cleared}/{data.dungeon.rooms_total} · 보스 {data.dungeon.bosses_defeated}/
+              {data.dungeon.bosses_total}
+            </p>
+          </div>
+          <ButtonLink size="lg" iconEnd="arrow" to="/dungeon">
+            던전으로
+          </ButtonLink>
+        </section>
+      )}
     </main>
   );
 }

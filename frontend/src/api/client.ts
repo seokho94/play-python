@@ -1,6 +1,8 @@
 import type {
   ChapterDetail,
   ChaptersResponse,
+  DungeonResponse,
+  FloorDetail,
   HintsResponse,
   Me,
   RunResult,
@@ -73,6 +75,9 @@ export const api = {
   submit: (stageId: string, code: string) =>
     request<SubmissionResult>("POST", `/stages/${stageId}/submissions`, { code }),
   nextHint: (stageId: string) => request<HintsResponse>("POST", `/stages/${stageId}/hints/next`),
+  // M15 던전
+  dungeon: () => request<DungeonResponse>("GET", "/dungeon"),
+  floor: (floorId: string) => request<FloorDetail>("GET", `/dungeon/${floorId}`),
   // M5 계정
   me: () => request<Me>("GET", "/me"),
   logout: () => request<void>("POST", "/auth/logout"),

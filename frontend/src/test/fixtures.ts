@@ -31,6 +31,9 @@ export function result(overrides: Partial<SubmissionResult> = {}): SubmissionRes
     next_stage_id: "ch01-s02",
     submission_id: 1,
     hints_opened: 0,
+    area: "school",
+    is_boss: false,
+    floor: null,
     ...overrides,
   };
 }

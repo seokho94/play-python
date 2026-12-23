@@ -14,6 +14,7 @@ import { ResultPanel } from "../components/ResultPanel";
 import { Stars } from "../components/Stars";
 import { SuccessModal } from "../components/SuccessModal";
 import { SubmissionHistory } from "../components/SubmissionHistory";
+import { DUNGEON_HINT_MESSAGE, RECORD_LABEL, roomRecord } from "../lib/dungeon";
 import { useSummary } from "../components/SummaryContext";
 import { Toast } from "../components/Toast";
 import { createDebouncer } from "../lib/debounce";
@@ -176,27 +177,45 @@ export function StagePage({ stageId }: { stageId: string }) {
     );
   if (!stage) return <Loading />;
 
-  const next = stage.next_stage_id;
-  const nextLabel = !next
-    ? "처음으로"
-    : next.split("-")[0] !== stage.chapter_id
-      ? "다음 챕터 →"
-      : "다음 스테이지 →";
+  const dungeon = stage.area === "dungeon";
+  // 제출 뒤에는 결과를 반영한 서버 값을 쓴다(던전 보스가 이번 제출로 열릴 수 있다)
+  const next = outcome?.kind === "submit" ? outcome.result.next_stage_id : stage.next_stage_id;
+  const nextLabel = dungeon
+    ? next
+      ? "다음 방 →"
+      : "던전 지도로"
+    : !next
+      ? "처음으로"
+      : next.split("-")[0] !== stage.chapter_id
+        ? "다음 챕터 →"
+        : "다음 스테이지 →";
+  const nextPath = next ? `/stages/${next}` : dungeon ? "/dungeon" : "/";
+  const floorPath = `/dungeon/${stage.chapter_id}`;
   const current = outcome?.result ?? null;
   const errorLine = current && hasError(current) ? (current.error?.line ?? null) : null;
 
   return (
     <main className="stage-page">
       <div className="stage-head">
-        <Link to={`/chapters/${stage.chapter_id}`} className="back-link">
-          <Icon name="back" size={14} /> {stage.chapter_position}장 {stage.chapter_title}
-        </Link>
-        <h1>
-          {stage.chapter_position}-{stage.stage_position} {stage.title}
-        </h1>
-        <span className="best">
-          최고 <Stars count={bestStars} />
-        </span>
+        {dungeon ? (
+          <Link to={floorPath} className="back-link">
+            <Icon name="back" size={14} /> 던전 {stage.chapter_position}층 {stage.chapter_title}
+          </Link>
+        ) : (
+          <Link to={`/chapters/${stage.chapter_id}`} className="back-link">
+            <Icon name="back" size={14} /> {stage.chapter_position}장 {stage.chapter_title}
+          </Link>
+        )}
+        <h1>{dungeon ? stage.title : `${stage.chapter_position}-${stage.stage_position} ${stage.title}`}</h1>
+        {dungeon ? (
+          <span className="best">
+            기록 <span className={`record ${roomRecord(false, bestStars)}`}>{RECORD_LABEL[roomRecord(false, bestStars)]}</span>
+          </span>
+        ) : (
+          <span className="best">
+            최고 <Stars count={bestStars} />
+          </span>
+        )}
       </div>
       <div className="stage-body">
         <aside className="stage-info">
@@ -221,7 +240,12 @@ export function StagePage({ stageId }: { stageId: string }) {
             <Markdown text={stage.concept} />
           </section>
           <section className="card info-card">
-            <HintPanel opened={hints} total={stage.hints_total} onOpen={openHint} />
+            <HintPanel
+              opened={hints}
+              total={stage.hints_total}
+              onOpen={openHint}
+              confirmMessage={dungeon ? DUNGEON_HINT_MESSAGE : undefined}
+            />
           </section>
           <section className="card info-card">
             <SubmissionHistory stageId={stageId} version={submitted} />
@@ -284,7 +308,8 @@ export function StagePage({ stageId }: { stageId: string }) {
           result={outcome.result}
           nextLabel={nextLabel}
           onRetry={() => setShowSuccess(false)}
-          onNext={() => navigate(next ? `/stages/${next}` : "/")}
+          onNext={() => navigate(nextPath)}
+          onFloor={dungeon ? () => navigate(floorPath) : undefined}
         />
       )}
     </main>

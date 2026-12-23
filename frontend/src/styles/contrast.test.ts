@@ -39,6 +39,12 @@ describe("디자인 토큰 대비", () => {
     ["code-comment", "surface"],
     ["code-def", "surface"],
     ["code-comment", "surface-2"],
+    ["dungeon", "bg"],
+    ["dungeon", "surface"],
+    ["dungeon", "surface-2"],
+    ["text", "dungeon-soft"],
+    ["muted", "dungeon-soft"],
+    ["dungeon", "dungeon-soft"],
   ])("글자 %s / 면 %s ≥ 4.5", (fg, bg) => {
     expect(contrast(tokens[fg], tokens[bg])).toBeGreaterThanOrEqual(4.5);
   });

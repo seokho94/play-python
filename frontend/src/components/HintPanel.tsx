@@ -9,9 +9,11 @@ interface Props {
   opened: string[];
   total: number;
   onOpen: () => Promise<void>;
+  /** 첫 힌트 확인 문구. 던전 방은 완벽 클리어 안내(M15) */
+  confirmMessage?: string;
 }
 
-export function HintPanel({ opened, total, onOpen }: Props) {
+export function HintPanel({ opened, total, onOpen, confirmMessage = FIRST_HINT_MESSAGE }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -47,7 +49,7 @@ export function HintPanel({ opened, total, onOpen }: Props) {
       )}
       {confirming && (
         <ConfirmModal
-          message={FIRST_HINT_MESSAGE}
+          message={confirmMessage}
           confirmLabel="힌트 열기"
           onCancel={() => setConfirming(false)}
           onConfirm={() => {

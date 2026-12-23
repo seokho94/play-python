@@ -8,6 +8,7 @@ import { ChapterListPage } from "./ChapterListPage";
 const DATA: ChaptersResponse = {
   user: { display_name: "게스트" },
   total_stars: 3,
+  dungeon: { rooms_total: 30, rooms_cleared: 2, bosses_total: 6, bosses_defeated: 0 },
   continue_stage_id: "ch01-s02",
   continue_stage_title: "이름표 만들기",
   chapters: [
@@ -28,10 +29,37 @@ describe("ChapterListPage", () => {
     );
     expect(await screen.findByText("이어서 하기: 이름표 만들기 →")).toBeTruthy();
     const links = screen.getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/chapters/ch01"]);
+    // 열린 챕터 하나와 던전 카드(M15)
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/chapters/ch01", "/dungeon"]);
     const locked = screen.getByText("값과 변수").closest(".chapter-card");
     expect(locked?.tagName).toBe("DIV");
     expect(locked?.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("던전 카드는 기록을 보여주고 던전으로 간다(M15)", async () => {
+    vi.spyOn(api, "chapters").mockResolvedValue(DATA);
+    render(
+      <MemoryRouter>
+        <ChapterListPage />
+      </MemoryRouter>,
+    );
+    const card = (await screen.findByText("던전")).closest(".dungeon-card") as HTMLElement;
+    expect(card.textContent).toContain("방 2/30 · 보스 0/6");
+    expect(screen.getByRole("link", { name: /던전으로/ }).getAttribute("href")).toBe("/dungeon");
+  });
+
+  it("던전 방이 없으면 던전 카드를 숨긴다", async () => {
+    vi.spyOn(api, "chapters").mockResolvedValue({
+      ...DATA,
+      dungeon: { rooms_total: 0, rooms_cleared: 0, bosses_total: 0, bosses_defeated: 0 },
+    });
+    render(
+      <MemoryRouter>
+        <ChapterListPage />
+      </MemoryRouter>,
+    );
+    await screen.findByText("첫 번째 주문");
+    expect(screen.queryByText("던전으로")).toBeNull();
   });
 
   it("이어서 할 스테이지가 없으면 버튼을 숨긴다", async () => {

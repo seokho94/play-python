@@ -10,9 +10,18 @@ export interface ChapterSummary {
   max_stars: number;
 }
 
+export interface DungeonSummary {
+  rooms_total: number;
+  rooms_cleared: number;
+  bosses_total: number;
+  bosses_defeated: number;
+}
+
 export interface ChaptersResponse {
   user: { display_name: string };
   total_stars: number;
+  /** 던전 기록(M15). 학교 별 합계와 따로다 */
+  dungeon: DungeonSummary;
   continue_stage_id: string | null;
   continue_stage_title: string | null;
   chapters: ChapterSummary[];
@@ -89,7 +98,12 @@ export interface StageDetail {
   grid: Grid | null;
   progress: { cleared: boolean; best_stars: number; hints_opened: number };
   next_stage_id: string | null;
+  /** M15: 던전 방이면 dungeon. 던전 방이면 chapter_position은 층 번호 */
+  area: Area;
+  is_boss: boolean;
 }
+
+export type Area = "school" | "dungeon";
 
 export interface ExecError {
   type: string;
@@ -167,6 +181,20 @@ export interface SubmissionResult {
   next_stage_id: string | null;
   submission_id: number;
   hints_opened: number;
+  area: Area;
+  is_boss: boolean;
+  /** 던전 방 제출 뒤 층 기록(M15). 학교면 null */
+  floor: FloorResult | null;
+}
+
+export interface FloorResult {
+  id: string;
+  number: number;
+  title: string;
+  boss_defeated: boolean;
+  conquered: boolean;
+  rooms_cleared: number;
+  rooms_total: number;
 }
 
 /** 실행 결과(M8): 판정 없이 관찰값만 */
@@ -201,4 +229,43 @@ export interface SubmissionRecord {
   stars: number;
   status: ExecStatus;
   code: string;
+}
+
+// ---- M15 던전 ----
+
+export interface FloorSummary {
+  id: string;
+  number: number;
+  title: string;
+  intro: string;
+  recommended_chapter: number;
+  rooms_total: number;
+  rooms_cleared: number;
+  rooms_perfect: number;
+  boss_defeated: boolean;
+  conquered: boolean;
+}
+
+export interface DungeonResponse {
+  summary: DungeonSummary;
+  floors: FloorSummary[];
+}
+
+export interface RoomSummary {
+  id: string;
+  title: string;
+  type: string;
+  goal: string;
+  is_boss: boolean;
+  state: StageState;
+  perfect: boolean;
+}
+
+export interface FloorDetail {
+  id: string;
+  number: number;
+  title: string;
+  intro: string;
+  recommended_chapter: number;
+  rooms: RoomSummary[];
 }

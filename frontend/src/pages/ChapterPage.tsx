@@ -2,6 +2,8 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { StageSummary } from "../api/types";
 import { BackLink } from "../components/BackLink";
+import { ButtonLink } from "../components/Button";
+import { CardTitle } from "../components/InfoCard";
 import { Icon } from "../components/Icon";
 import { Loading, PageError } from "../components/LoadState";
 import { Markdown } from "../components/Markdown";
@@ -47,6 +49,21 @@ function summaryStatus(stage: StageSummary) {
   );
 }
 
+/** 수업 카드(M21): 챕터 스테이지를 하나도 깨지 않았으면 "수업 보기"가 주 버튼이다 */
+function LessonCard({ chapterId, topics, fresh }: { chapterId: string; topics: number; fresh: boolean }) {
+  return (
+    <section className="card lesson-card">
+      <div>
+        <CardTitle>수업</CardTitle>
+        <p className="muted">주제 {topics}개 · 이 챕터에서 쓰는 개념을 예제로 먼저 본다</p>
+      </div>
+      <ButtonLink variant={fresh ? "primary" : "secondary"} iconEnd="arrow" to={paths.lesson(chapterId)}>
+        수업 보기
+      </ButtonLink>
+    </section>
+  );
+}
+
 /** S02 챕터 */
 export function ChapterPage({ chapterId }: { chapterId: string }) {
   const { data, error, reload } = useApi(() => api.chapter(chapterId), [chapterId]);
@@ -70,6 +87,13 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
       <div className="chapter-intro">
         <Markdown text={data.intro} />
       </div>
+      {data.lesson_topics > 0 && (
+        <LessonCard
+          chapterId={data.id}
+          topics={data.lesson_topics}
+          fresh={data.stages.every((s) => s.state !== "cleared")}
+        />
+      )}
       <StagePath nodes={data.stages.map(stageNode)} selected={selected} onSelect={setPicked} />
       {stage && (
         <StageSummaryCard

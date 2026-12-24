@@ -70,3 +70,14 @@ a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transfo
 .stage-summary h2 { margin-bottom: var(--space-2); display: flex; align-items: center; gap: var(--space-2); }
 .summary-state { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--size-small); margin: var(--space-2) 0 0; }
 .stage-summary .btn.lg { min-width: var(--action-min-w); }
+
+/* ---- 수업(M21): S02 수업 카드, S10 수업 화면 ---- */
+.lesson-card { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); }
+.lesson-card p { margin: 0; }
+.lesson-sections { list-style: none; padding: 0; margin: 0 0 var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+.lesson-example { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
+.lesson-example-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.lesson-example-label { color: var(--muted); font-size: var(--size-small); margin-right: auto; }
+/* 스테이지 화면 편집기는 남은 높이를 채우지만 수업 예제는 내용 높이만 쓴다 */
+.lesson-example .code-editor { flex: none; height: auto; min-height: 0; border: 1px solid var(--border); border-radius: var(--radius-s); }
+.lesson-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-3); }

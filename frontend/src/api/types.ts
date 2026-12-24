@@ -45,6 +45,24 @@ export interface ChapterDetail {
   intro: string;
   locked: boolean;
   stages: StageSummary[];
+  /** 수업 주제 수(M21). 수업이 없으면 0 */
+  lesson_topics: number;
+}
+
+/** 수업 화면(M21) */
+export interface LessonSection {
+  title: string;
+  body: string;
+  example: string | null;
+}
+
+export interface LessonResponse {
+  chapter_id: string;
+  chapter_position: number;
+  chapter_title: string;
+  sections: LessonSection[];
+  /** 챕터의 열린 미완료 첫 스테이지, 없으면 첫 스테이지 */
+  first_stage_id: string;
 }
 
 export interface PublicCase {

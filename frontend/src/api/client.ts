@@ -1,5 +1,6 @@
 import type {
   AnswerResult,
+  LessonResponse,
   ChapterDetail,
   ChaptersResponse,
   DungeonResponse,
@@ -76,6 +77,10 @@ export const api = {
   submit: (stageId: string, code: string) =>
     request<SubmissionResult>("POST", `/stages/${stageId}/submissions`, { code }),
   nextHint: (stageId: string) => request<HintsResponse>("POST", `/stages/${stageId}/hints/next`),
+  // M21 수업 화면
+  lesson: (chapterId: string) => request<LessonResponse>("GET", `/chapters/${chapterId}/lesson`),
+  lessonRun: (chapterId: string, code: string) =>
+    request<RunResult>("POST", `/chapters/${chapterId}/lesson/runs`, { code }),
   // M20 예측 스테이지
   answer: (stageId: string, choice: number) =>
     request<AnswerResult>("POST", `/stages/${stageId}/answers`, { choice }),

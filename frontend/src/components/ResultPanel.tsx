@@ -98,7 +98,7 @@ export function ResultPanel({
           <JudgeTab result={outcome.result} functionName={functionName} />
         )}
         {tab === "judge" && ready && outcome?.kind === "run" && <p className="muted">{RUN_JUDGE_MESSAGE}</p>}
-        {tab === "error" && ready && <ErrorTab result={result} />}
+        {tab === "error" && ready && <ErrorDetail result={result} />}
       </div>
     </section>
   );
@@ -181,7 +181,8 @@ function CheckRow({ check, name }: { check: CheckResult; name?: string }) {
   );
 }
 
-function ErrorTab({ result }: { result: RunResult | SubmissionResult }) {
+/** 에러 해설과 원문 에러. 결과 영역 에러 탭과 수업 예제(M21)가 같이 쓴다 */
+export function ErrorDetail({ result }: { result: RunResult | SubmissionResult }) {
   const guide = result.error_guide;
   // 실행 상태 해설도 서버가 errors.yaml에서 붙인다(M19)
   if (!guide && !result.error) {

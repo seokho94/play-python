@@ -3,6 +3,7 @@ export const paths = {
   home: "/",
   dungeon: "/dungeon",
   chapter: (chapterId: string) => `/chapters/${chapterId}`,
+  lesson: (chapterId: string) => `/chapters/${chapterId}/lesson`,
   floor: (floorId: string) => `/dungeon/${floorId}`,
   stage: (stageId: string) => `/stages/${stageId}`,
 } as const;
@@ -12,6 +13,7 @@ export const routePatterns = {
   home: paths.home,
   dungeon: paths.dungeon,
   chapter: paths.chapter(":chapterId"),
+  lesson: paths.lesson(":chapterId"),
   floor: paths.floor(":floorId"),
   stage: paths.stage(":stageId"),
 } as const;

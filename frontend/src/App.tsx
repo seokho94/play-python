@@ -13,6 +13,8 @@ import { paths, routePatterns } from "./lib/paths";
 // 편집기(CodeMirror)가 커서 스테이지 화면은 따로 불러온다
 const loadStagePage = () => import("./pages/StagePage");
 const StagePage = lazy(() => loadStagePage().then((m) => ({ default: m.StagePage })));
+// 수업 화면(M21)도 편집기를 쓴다
+const LessonPage = lazy(() => import("./pages/LessonPage").then((m) => ({ default: m.LessonPage })));
 
 /** 브라우저가 한가할 때 부른다. requestIdleCallback이 없으면(Safari) 다음 틱에 */
 function whenIdle(callback: () => void): () => void {
@@ -28,6 +30,15 @@ function whenIdle(callback: () => void): () => void {
 function ChapterRoute() {
   const { chapterId = "" } = useParams();
   return <ChapterPage key={chapterId} chapterId={chapterId} />;
+}
+
+function LessonRoute() {
+  const { chapterId = "" } = useParams();
+  return (
+    <Suspense fallback={<Loading />}>
+      <LessonPage key={chapterId} chapterId={chapterId} />
+    </Suspense>
+  );
 }
 
 function FloorRoute() {
@@ -90,6 +101,7 @@ function Pages() {
     <Routes>
       <Route path={routePatterns.home} element={<ChapterListPage />} />
       <Route path={routePatterns.chapter} element={<ChapterRoute />} />
+      <Route path={routePatterns.lesson} element={<LessonRoute />} />
       <Route path={routePatterns.stage} element={<StageRoute />} />
       <Route path={routePatterns.dungeon} element={<DungeonPage />} />
       <Route path={routePatterns.floor} element={<FloorRoute />} />

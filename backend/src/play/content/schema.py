@@ -110,10 +110,48 @@ class GameCheck(_CheckBase):
     goal: Literal["reach_exit", "collect_all", "defeat_all"]
 
 
+BLANK = "___"
+
+
+class BlankCheck(_CheckBase):
+    """빈칸 스테이지(M20): 시작 코드의 `___` 자리만 채운다."""
+
+    kind: Literal["blank"]
+
+    @model_validator(mode="after")
+    def _not_bonus(self) -> BlankCheck:
+        # 빈칸 밖을 바꾼 풀이가 통과하면 안 된다
+        if self.bonus:
+            raise ValueError("blank 조건은 보너스로 쓸 수 없다")
+        return self
+
+
+class ChangeCheck(_CheckBase):
+    """고치기 스테이지(M20): 시작 코드에서 바꾼 줄 수 상한."""
+
+    kind: Literal["change"]
+    max_lines: int = Field(ge=1)
+
+
 Check = Annotated[
-    OutputCheck | FunctionCheck | VariableCheck | CodeCheck | GameCheck,
+    OutputCheck | FunctionCheck | VariableCheck | CodeCheck | GameCheck | BlankCheck | ChangeCheck,
     Field(discriminator="kind"),
 ]
+
+# 실행 결과를 보는 조건. blank·change·code만으로는 무엇을 채워도 통과하게 된다
+RESULT_CHECKS = (OutputCheck, FunctionCheck, VariableCheck, GameCheck)
+
+PREDICT_MIN_CHOICES = 2
+PREDICT_MAX_CHOICES = 4
+
+
+def _normalized(text: str) -> list[str]:
+    """출력 비교(FR-JDG-01)와 같은 정규화. judge.compare를 부르면 순환 가져오기가 된다."""
+    lines = [line.rstrip() for line in text.replace("\r\n", "\n").split("\n")]
+    while lines and lines[-1] == "":
+        lines.pop()
+    return lines
+
 
 MAP_CHARS = set("#.SECM")
 GOAL_TILE = {
@@ -177,17 +215,22 @@ class Grid(_Strict):
 
 
 class Stage(_Strict):
-    type: Literal["quiz", "grid"]
+    type: Literal["quiz", "grid", "predict"]
     title: str
     goal: str
     concept: str
     starter_code: str
     stdin: str = ""
     seed: int = 0
-    checks: list[Check] = Field(min_length=1)
+    # 예측 스테이지(M20)는 checks·solution을 쓰지 않는다. 다른 유형은 _rules가 요구한다
+    checks: list[Check] = Field(default_factory=list)
     hints: list[str] = Field(min_length=1, max_length=3)
-    solution: str
+    solution: str = ""
     grid: Grid | None = None
+    # 예측 스테이지(M20): 출력 선택지, 정답 번호, 맞힌 뒤 설명. answer·explain은 화면에 안 보낸다
+    choices: list[str] | None = None
+    answer: int | None = None
+    explain: str | None = None
     # 효율 문제(M17): 스테이지 시간 제한(없으면 서버 설정), 통과하면 안 되는 느린 풀이
     time_limit_sec: float | None = Field(default=None, gt=0, le=5)
     slow_solution: str | None = None
@@ -206,8 +249,63 @@ class Stage(_Strict):
     def is_efficiency(self) -> bool:
         return bool(self.large_cases or self.time_limit_sec or self.slow_solution)
 
+    @property
+    def is_predict(self) -> bool:
+        return self.type == "predict"
+
+    def _predict_rules(self) -> None:
+        # 필드 존재가 아니라 값으로 본다. DB에는 기본값까지 담은 model_dump가 저장된다
+        used = [
+            name
+            for name, value in (
+                ("checks", self.checks),
+                ("solution", self.solution),
+                ("grid", self.grid),
+                ("time_limit_sec", self.time_limit_sec),
+                ("slow_solution", self.slow_solution),
+            )
+            if value
+        ]
+        if used:
+            raise ValueError(f"predict 유형에는 {', '.join(used)} 필드를 쓰지 않는다")
+        if not self.starter_code.strip():
+            raise ValueError("predict 유형은 starter_code(읽을 코드)가 있어야 한다")
+        choices = self.choices or []
+        if not PREDICT_MIN_CHOICES <= len(choices) <= PREDICT_MAX_CHOICES:
+            raise ValueError(
+                f"predict 유형은 choices가 {PREDICT_MIN_CHOICES}~{PREDICT_MAX_CHOICES}개여야 한다"
+                f"(현재 {len(choices)}개)"
+            )
+        if self.answer is None or not 0 <= self.answer < len(choices):
+            raise ValueError(f"answer는 0 이상 {len(choices) - 1} 이하여야 한다")
+        if not (self.explain or "").strip():
+            raise ValueError("predict 유형은 explain(맞힌 뒤 설명)이 있어야 한다")
+        seen: dict[tuple[str, ...], int] = {}
+        for i, choice in enumerate(choices):
+            key = tuple(_normalized(choice))
+            if key in seen:
+                raise ValueError(f"choices {seen[key]}번과 {i}번이 같은 출력이다")
+            seen[key] = i
+
     @model_validator(mode="after")
     def _rules(self) -> Stage:
+        if self.is_predict:
+            self._predict_rules()
+            return self
+        for name in ("choices", "answer", "explain"):
+            if getattr(self, name) is not None:
+                raise ValueError(f"{name} 필드는 predict 유형에서만 쓴다")
+        if not self.checks:
+            raise ValueError("checks: 판정 조건이 1개 이상 있어야 한다")
+        if "solution" not in self.model_fields_set:
+            raise ValueError("solution: 필수 필드")
+        if any(isinstance(c, BlankCheck) for c in self.checks):
+            if BLANK not in self.starter_code:
+                raise ValueError(f"blank 조건이 있으면 starter_code에 빈칸({BLANK})이 있어야 한다")
+            if not any(isinstance(c, RESULT_CHECKS) and not c.bonus for c in self.checks):
+                raise ValueError(
+                    "blank 조건은 실행 결과를 보는 조건(output·function·variable·game)과 함께 쓴다"
+                )
         game_checks = [c for c in self.checks if isinstance(c, GameCheck)]
         if self.type == "grid":
             if self.grid is None:

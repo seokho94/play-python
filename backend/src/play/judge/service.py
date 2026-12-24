@@ -6,6 +6,8 @@ from pydantic import BaseModel, Field
 
 from play.config import CODE_LIMIT_BYTES, Settings
 from play.content.schema import (
+    BlankCheck,
+    ChangeCheck,
     CodeCheck,
     FunctionCheck,
     GameCheck,
@@ -14,7 +16,7 @@ from play.content.schema import (
     VariableCheck,
 )
 from play.executor.base import ExecCall, ExecError, ExecJob, ExecLimits, ExecResult, Executor
-from play.judge import code_checks, game_checks
+from play.judge import code_checks, game_checks, template_checks
 from play.judge.compare import compare_output
 from play.judge.parse import parse_code
 from play.judge.stars import compute_stars
@@ -289,6 +291,12 @@ def judge_stage(
     for check in stage.checks:
         if isinstance(check, CodeCheck):
             checks.append(_check_result(check, *code_checks.evaluate(check, parsed.tree, code)))
+        elif isinstance(check, BlankCheck):
+            ok, message = template_checks.evaluate_blank(stage.starter_code, code)
+            checks.append(_check_result(check, ok, message))
+        elif isinstance(check, ChangeCheck):
+            ok, message = template_checks.evaluate_change(check, stage.starter_code, code)
+            checks.append(_check_result(check, ok, message))
         elif result.status != "ok":
             checks.append(_not_run(check, result.status))
         elif isinstance(check, OutputCheck):

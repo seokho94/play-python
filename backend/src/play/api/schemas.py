@@ -14,6 +14,12 @@ class CodeRequest(BaseModel):
     code: str
 
 
+class AnswerRequest(BaseModel):
+    """예측 스테이지 답(M20)."""
+
+    choice: int
+
+
 class UserInfo(BaseModel):
     display_name: str
 
@@ -98,6 +104,8 @@ class StageDetail(BaseModel):
     time_limit_sec: float = 2.0
     large_cases: int = 0
     efficiency: bool = False
+    # 예측 스테이지 출력 선택지(M20). 정답 번호·설명은 보내지 않는다
+    choices: list[str] | None = None
 
 
 class DraftResponse(BaseModel):
@@ -135,6 +143,22 @@ class SubmissionResponse(JudgeResult):
     area: Area = Area.SCHOOL
     is_boss: bool = False
     floor: FloorResult | None = None
+
+
+class AnswerResponse(BaseModel):
+    """예측 스테이지 답 결과(M20). 틀리면 output·explain이 null이다."""
+
+    correct: bool
+    stars: int
+    first_try: bool
+    output: str | None
+    explain: str | None
+    hints_opened: int
+    progress: SubmissionProgress
+    next_stage_id: str | None
+    next_new_chapter: bool = False
+    submission_id: int
+    area: Area = Area.SCHOOL
 
 
 # ---- M15 던전 ----
@@ -203,6 +227,8 @@ class SubmissionRecord(BaseModel):
     stars: int
     status: str
     code: str
+    # 예측 스테이지에서 고른 번호(M20). 그 밖에는 null
+    choice: int | None = None
 
 
 class SubmissionsResponse(BaseModel):

@@ -27,12 +27,14 @@ _ERROR_TEXT = {
     "greater_than_equal": "값이 너무 작다",
     "less_than_equal": "값이 너무 크다",
     "literal_error": "허용되지 않는 값",
-    "union_tag_invalid": "kind 값이 output, function, variable, code, game 중 하나가 아니다",
+    "union_tag_invalid": (
+        "kind 값이 output, function, variable, code, game, blank, change 중 하나가 아니다"
+    ),
     "union_tag_not_found": "kind 필드가 없다",
 }
 
 
-_CHECK_KINDS = {"output", "function", "variable", "code", "game"}
+_CHECK_KINDS = {"output", "function", "variable", "code", "game", "blank", "change"}
 
 
 class ContentError(Exception):
@@ -128,6 +130,9 @@ def dungeon_room_errors(loaded: LoadedStage) -> list[str]:
     """던전 방 작성 규칙(FR-DGN-09): 힌트 1개, 보너스 없음, 함수 테스트 숨은 케이스 3개 이상."""
     stage, path = loaded.stage, loaded.path
     errors = []
+    if stage.is_predict:
+        # 던전은 코딩 문제 공간이라 예측 유형을 쓰지 않는다(M20)
+        errors.append(f"{path}: type: 던전 방에는 predict 유형을 쓰지 않는다")
     if (stage.large_cases or stage.time_limit_sec) and stage.slow_solution is None:
         errors.append(f"{path}: slow_solution: 던전 효율 문제 방은 느린 풀이가 있어야 한다")
     if stage.grid is not None and not stage.grid.hidden_maps:

@@ -1,4 +1,4 @@
-"""스테이지 검증(FR-STG-02): 모범 답안은 별 3개, 시작 코드는 실패해야 한다."""
+"""스테이지 검증(FR-STG-02): 모범 답안은 별 3개, 시작 코드는 실패해야 한다. 예측은 FR-LRN-04."""
 
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -6,6 +6,7 @@ from pathlib import Path
 from play.config import Settings
 from play.content.loader import ContentError, LoadedStage, load_content
 from play.executor.base import Executor
+from play.judge.predict import predict_problems
 from play.judge.service import effective_time_limit, judge_stage
 
 
@@ -33,6 +34,9 @@ class CheckReport:
 def check_stage(loaded: LoadedStage, executor: Executor, settings: Settings) -> StageReport:
     report = StageReport(loaded.id, loaded.path)
     stage = loaded.stage
+    if stage.is_predict:
+        report.problems.extend(predict_problems(stage, executor, settings))
+        return report
 
     solution = judge_stage(stage, stage.solution, executor, settings, hints_opened=0)
     if solution.stars != 3:

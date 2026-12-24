@@ -90,6 +90,8 @@ class Submission(Base):
     stage_id: Mapped[str] = mapped_column(ForeignKey("stages.id"))
     stage_version: Mapped[str] = mapped_column(String(16))
     code: Mapped[str] = mapped_column(Text)
+    # 예측 스테이지에서 고른 선택지 번호(M20). 그 밖에는 None
+    choice: Mapped[int | None] = mapped_column(default=None)
     status: Mapped[str] = mapped_column(String(16))
     passed: Mapped[bool] = mapped_column(Boolean)
     stars: Mapped[int]

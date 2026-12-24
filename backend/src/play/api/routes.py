@@ -13,6 +13,8 @@ from sqlalchemy.orm import Session
 
 from play.api.deps import SessionDep, StateDep, UserDep
 from play.api.schemas import (
+    AnswerRequest,
+    AnswerResponse,
     ChapterDetail,
     ChaptersResponse,
     ChapterSummary,
@@ -36,9 +38,17 @@ from play.api.schemas import (
 )
 from play.areas import Area
 from play.content.errors import find_guide
-from play.content.schema import CodeCheck, FunctionCheck, GameCheck, OutputCheck, VariableCheck
+from play.content.schema import (
+    ChangeCheck,
+    CodeCheck,
+    FunctionCheck,
+    GameCheck,
+    OutputCheck,
+    VariableCheck,
+)
 from play.content.schema import Stage as StageModel
 from play.db import utcnow
+from play.judge.predict import judge_answer
 from play.judge.service import (
     CODE_TOO_LARGE_MESSAGE,
     RunResult,
@@ -69,6 +79,17 @@ def _stage_or_error(course: Course, stage_id: str) -> Stage:
     if not course.is_open(stage_id):
         raise HTTPException(403, "잠긴 스테이지다")
     return stage
+
+
+PREDICT_ONLY = "예측 스테이지가 아니다"
+USE_ANSWERS = "예측 스테이지는 답하기를 쓴다"
+ANSWER_FIRST = "먼저 답을 고른다"
+NO_DRAFT = "예측 스테이지는 작성 중 코드를 저장하지 않는다"
+
+
+def _not_predict(stage: StageModel, message: str) -> None:
+    if stage.is_predict:
+        raise HTTPException(400, message)
 
 
 def _check_code_size(code: str) -> None:
@@ -116,6 +137,8 @@ def public_checks(stage: StageModel) -> list[dict[str, Any]]:
         elif isinstance(check, CodeCheck):
             item["require"] = check.require
             item["forbid"] = check.forbid
+            item["max_lines"] = check.max_lines
+        elif isinstance(check, ChangeCheck):
             item["max_lines"] = check.max_lines
         result.append(item)
     return result
@@ -207,7 +230,7 @@ def get_stage(stage_id: str, session: SessionDep, user: UserDep, state: StateDep
         goal=stage.goal,
         concept=stage.concept,
         starter_code=stage.starter_code,
-        draft_code=progress.draft_code if progress else None,
+        draft_code=progress.draft_code if progress and not stage.is_predict else None,
         checks=public_checks(stage),
         hints_total=len(stage.hints),
         hints_opened=stage.hints[:hints_opened],
@@ -225,6 +248,7 @@ def get_stage(stage_id: str, session: SessionDep, user: UserDep, state: StateDep
         next_new_chapter=course.next_new_chapter(stage_id),
         area=Area(chapter.area),
         is_boss=course.is_boss(stage_id),
+        choices=stage.choices,
     )
 
 
@@ -236,7 +260,8 @@ def save_draft(
     user: UserDep,
 ) -> DraftResponse:
     course = _course(session, user)
-    _stage_or_error(course, stage_id)
+    stage_row = _stage_or_error(course, stage_id)
+    _not_predict(StageModel.model_validate(stage_row.data), NO_DRAFT)
     _check_code_size(body.code)
     row = _progress_row(session, course, user, stage_id)
     row.draft_code = body.code
@@ -279,6 +304,7 @@ def list_submissions(stage_id: str, session: SessionDep, user: UserDep) -> Submi
                 stars=r.stars,
                 status=r.status,
                 code=r.code,
+                choice=r.choice,
             )
             for r in rows
         ]
@@ -297,6 +323,7 @@ def submit(
     row = _stage_or_error(course, stage_id)
     _check_code_size(body.code)
     stage = StageModel.model_validate(row.data)
+    _not_predict(stage, USE_ANSWERS)
     existing = course.progress.get(stage_id)
     hints_opened = existing.hints_opened if existing else 0
 
@@ -435,16 +462,82 @@ def run(
     row = _stage_or_error(course, stage_id)
     _check_code_size(body.code)
     stage = StageModel.model_validate(row.data)
+    # 예측 스테이지는 맞히기 전에 실행해 답을 알아내지 못하게 한다(FR-LRN-01)
+    if stage.is_predict and not course.cleared(stage_id):
+        raise HTTPException(409, ANSWER_FIRST)
 
     # 실행 중에는 DB 쓰기를 열어 두지 않는다(SQLite 쓰기 잠금)
     result = run_code(stage, body.code, state.executor, state.settings)
 
-    progress = _progress_row(session, course, user, stage_id)
-    progress.draft_code = body.code
-    progress.updated_at = utcnow()
-    session.commit()
+    if not stage.is_predict:
+        progress = _progress_row(session, course, user, stage_id)
+        progress.draft_code = body.code
+        progress.updated_at = utcnow()
+        session.commit()
     result.error_guide = find_guide(state.error_guides, False, result.status, result.error)
     run_log.info(
         "run user=%s stage=%s status=%s ms=%s", user.id, stage_id, result.status, result.duration_ms
     )
     return result
+
+
+# ---- M20 예측 스테이지 ----
+
+
+@router.post("/stages/{stage_id}/answers", response_model=AnswerResponse)
+def answer(
+    stage_id: str, body: AnswerRequest, session: SessionDep, user: UserDep
+) -> AnswerResponse:
+    """예측 스테이지 답하기(FR-LRN-01~03). 실행기를 쓰지 않는다."""
+    course = _course(session, user)
+    row = _stage_or_error(course, stage_id)
+    stage = StageModel.model_validate(row.data)
+    if not stage.is_predict or stage.choices is None:
+        raise HTTPException(400, PREDICT_ONLY)
+    if not 0 <= body.choice < len(stage.choices):
+        raise HTTPException(422, "없는 선택지다")
+    existing = course.progress.get(stage_id)
+    hints_opened = existing.hints_opened if existing else 0
+    # 첫 답: 이 스테이지에 남긴 답 기록이 아직 없다(L4)
+    earlier = session.scalar(
+        select(Submission.id)
+        .where(Submission.user_id == user.id, Submission.stage_id == stage_id)
+        .limit(1)
+    )
+    result = judge_answer(stage, body.choice, hints_opened, first_try=earlier is None)
+
+    progress = _progress_row(session, course, user, stage_id)
+    apply_result(progress, result.correct, result.stars)
+    progress.updated_at = utcnow()
+    submission = Submission(
+        user_id=user.id,
+        stage_id=stage_id,
+        stage_version=row.version,
+        code=stage.starter_code,
+        choice=body.choice,
+        status="ok",
+        passed=result.correct,
+        stars=result.stars,
+        result=result.model_dump(mode="json"),
+        duration_ms=0,
+    )
+    session.add(submission)
+    session.commit()
+    after = _course(session, user)
+    submission_log.info(
+        "answer user=%s stage=%s choice=%s correct=%s stars=%s",
+        user.id,
+        stage_id,
+        body.choice,
+        str(result.correct).lower(),
+        result.stars,
+    )
+    return AnswerResponse(
+        **result.model_dump(),
+        hints_opened=hints_opened,
+        progress=SubmissionProgress(cleared=progress.cleared, best_stars=progress.best_stars),
+        next_stage_id=after.next_stage_id(stage_id),
+        next_new_chapter=after.next_new_chapter(stage_id),
+        submission_id=submission.id,
+        area=Area(after.chapter_of(row).area),
+    )

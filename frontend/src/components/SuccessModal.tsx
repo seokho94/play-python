@@ -33,7 +33,7 @@ export function SuccessModal({ result, nextLabel, onNext, onRetry, onFloor }: Pr
       <ConditionList items={starConditions(result)} />
       <ModalActions>
         <Button onClick={onRetry}>다시 하기</Button>
-        <Button variant="primary" onClick={onNext}>
+        <Button variant="primary" onClick={onNext} data-autofocus>
           {nextLabel}
         </Button>
       </ModalActions>
@@ -64,7 +64,7 @@ function DungeonSuccess({
       {result.floor && <p className="floor-line">{floorLine(result.floor)}</p>}
       <ModalActions>
         <Button onClick={onFloor}>층 지도로</Button>
-        <Button variant="primary" onClick={onNext}>
+        <Button variant="primary" onClick={onNext} data-autofocus>
           {nextLabel}
         </Button>
       </ModalActions>

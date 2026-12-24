@@ -14,7 +14,10 @@ export function ConfirmModal({ message, confirmLabel, onConfirm, onCancel }: Pro
     <Modal label="확인" onEscape={onCancel}>
       <p>{message}</p>
       <ModalActions>
-        <Button onClick={onCancel}>취소</Button>
+        {/* 되돌릴 수 없는 동작을 Enter 한 번으로 하지 않게 취소에 처음 포커스를 둔다(M19) */}
+        <Button onClick={onCancel} data-autofocus>
+          취소
+        </Button>
         <Button variant="primary" onClick={onConfirm}>
           {confirmLabel}
         </Button>

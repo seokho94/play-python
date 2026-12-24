@@ -1,8 +1,16 @@
 import { indentWithTab } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
-import { EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
-import { Decoration, type DecorationSet, EditorView, keymap } from "@codemirror/view";
+import { Compartment, EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
+import {
+  Decoration,
+  type DecorationSet,
+  EditorView,
+  MatchDecorator,
+  ViewPlugin,
+  type ViewUpdate,
+  keymap,
+} from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { useEffect, useRef } from "react";
@@ -16,6 +24,8 @@ interface Props {
   /** 에러 줄(1부터). 바뀔 때마다 errorKey도 바꿔야 다시 표시한다. */
   errorLine: number | null;
   errorKey: number;
+  /** 읽기 전용(M20 예측 스테이지: 답하기 전에는 고칠 수 없다) */
+  readOnly?: boolean;
 }
 
 // 어두운 편집기 테마(M7 정의서 4절). 색은 tokens.css 변수만 쓴다
@@ -48,6 +58,25 @@ const highlight = HighlightStyle.define([
   { tag: [t.self], color: "var(--bonus)" },
 ]);
 
+// 빈칸(___) 표시(M20, FR-LRN-05). 색은 global CSS의 .cm-blank가 정한다
+const blankMatcher = new MatchDecorator({ regexp: /___/g, decoration: Decoration.mark({ class: "cm-blank" }) });
+const blankHighlight = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = blankMatcher.createDeco(view);
+    }
+    update(update: ViewUpdate) {
+      this.decorations = blankMatcher.updateDeco(update, this.decorations);
+    }
+  },
+  { decorations: (plugin) => plugin.decorations },
+);
+
+function readOnlyExtensions(readOnly: boolean) {
+  return [EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)];
+}
+
 const setErrorLine = StateEffect.define<number | null>();
 const errorLineMark = Decoration.line({ class: "cm-error-line" });
 
@@ -70,8 +99,9 @@ const errorLineField = StateField.define<DecorationSet>({
   provide: (field) => EditorView.decorations.from(field),
 });
 
-export function CodeEditor({ value, onChange, onRun, onSubmit, errorLine, errorKey }: Props) {
+export function CodeEditor({ value, onChange, onRun, onSubmit, errorLine, errorKey, readOnly = false }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const readOnlyRef = useRef(new Compartment());
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   const onRunRef = useRef(onRun);
@@ -118,6 +148,8 @@ export function CodeEditor({ value, onChange, onRun, onSubmit, errorLine, errorK
           indentUnit.of("    "),
           EditorState.tabSize.of(4),
           errorLineField,
+          blankHighlight,
+          readOnlyRef.current.of(readOnlyExtensions(readOnly)),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) onChangeRef.current(update.state.doc.toString());
           }),
@@ -145,5 +177,9 @@ export function CodeEditor({ value, onChange, onRun, onSubmit, errorLine, errorK
     viewRef.current?.dispatch({ effects: setErrorLine.of(errorLine) });
   }, [errorLine, errorKey]);
 
-  return <div className="code-editor" ref={hostRef} />;
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: readOnlyRef.current.reconfigure(readOnlyExtensions(readOnly)) });
+  }, [readOnly]);
+
+  return <div className={readOnly ? "code-editor read-only" : "code-editor"} ref={hostRef} />;
 }

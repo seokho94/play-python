@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { RunResult, SubmissionResult } from "../api/types";
 import { check, result, runResult } from "../test/fixtures";
-import { CALL_HINT_MESSAGE, EMPTY_MESSAGE, RUN_JUDGE_MESSAGE, ResultPanel } from "./ResultPanel";
+import { CALL_HINT_MESSAGE, EMPTY_MESSAGE, RUN_JUDGE_MESSAGE, RUN_ONLY_MESSAGE, ResultPanel } from "./ResultPanel";
 
 const submitted = (r: SubmissionResult) => ({ kind: "submit" as const, attempt: 1, result: r });
 const ran = (r: RunResult) => ({ kind: "run" as const, attempt: 1, result: r });
@@ -164,5 +164,15 @@ describe("ResultPanel 캐릭터 조작형", () => {
     );
     expect(screen.getByText("재생 중…")).toBeTruthy();
     expect(screen.queryByText("실패")).toBeNull();
+  });
+});
+
+describe("ResultPanel 실행만(M20 예측 스테이지)", () => {
+  it("제출 안내와 판정 탭이 없다", () => {
+    const { rerender } = render(<ResultPanel outcome={null} runOnly />);
+    expect(screen.getByText(RUN_ONLY_MESSAGE)).toBeTruthy();
+    rerender(<ResultPanel outcome={ran(runResult())} runOnly />);
+    expect(screen.getByRole("tab", { name: "출력" })).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "판정" })).toBeNull();
   });
 });

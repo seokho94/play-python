@@ -31,6 +31,19 @@ describe("SubmissionHistory", () => {
     expect(screen.getByRole("button", { name: "코드 닫기" }).getAttribute("aria-expanded")).toBe("true");
   });
 
+  it("예측 스테이지 기록은 코드 대신 고른 번호(M20)", async () => {
+    vi.spyOn(api, "submissions").mockResolvedValue({
+      submissions: [
+        { id: 2, created_at: "2026-12-24T01:02:00", passed: true, stars: 2, status: "ok", code: "x", choice: 0 },
+        { id: 1, created_at: "2026-12-24T01:00:00", passed: false, stars: 0, status: "ok", code: "x", choice: 2 },
+      ],
+    });
+    render(<SubmissionHistory stageId="ch01-s01" version={0} />);
+    expect(await screen.findByText("1번 선택")).toBeTruthy();
+    expect(screen.getByText("3번 선택")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "코드 보기" })).toBeNull();
+  });
+
   it("version이 바뀌면 다시 읽는다", async () => {
     const spy = vi.spyOn(api, "submissions").mockResolvedValue({ submissions: [] });
     const { rerender } = render(<SubmissionHistory stageId="ch01-s01" version={0} />);

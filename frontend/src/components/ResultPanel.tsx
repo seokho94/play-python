@@ -23,6 +23,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 export const EMPTY_MESSAGE = "실행으로 결과를 확인하고, 제출로 판정을 받는다.";
+export const RUN_ONLY_MESSAGE = "코드를 바꾸고 실행해 결과를 확인한다. 판정은 하지 않는다.";
 export const RUN_JUDGE_MESSAGE = "실행은 판정하지 않는다. 제출하면 조건을 판정한다.";
 export const CALL_HINT_MESSAGE = "함수는 만들기만 해서는 실행되지 않는다. 아래 줄을 코드 끝에 넣고 실행해 본다.";
 
@@ -36,6 +37,8 @@ interface Props {
   pending?: boolean;
   /** 함수 스테이지: 실행 출력이 비면 보여줄 호출 예시(M11) */
   callHint?: string | null;
+  /** 판정이 없는 화면(M20 예측 스테이지 실행해 보기): 제출 안내를 빼고 실행 안내만 */
+  runOnly?: boolean;
 }
 
 export function ResultPanel({
@@ -44,12 +47,15 @@ export function ResultPanel({
   showGameApi = false,
   pending = false,
   callHint = null,
+  runOnly = false,
 }: Props) {
   const [tab, setTab] = useState<Tab>(
     outcome ? pickTab(outcome.result, outcome.kind) : showGameApi ? "game-api" : "output",
   );
-  const tabs = showGameApi ? [...TABS, { id: "game-api" as const, label: "게임 API" }] : TABS;
-  const placeholder = pending ? "재생 중…" : EMPTY_MESSAGE;
+  // 판정이 없는 화면에는 판정 탭을 두지 않는다
+  const baseTabs = runOnly ? TABS.filter((t) => t.id !== "judge") : TABS;
+  const tabs = showGameApi ? [...baseTabs, { id: "game-api" as const, label: "게임 API" }] : baseTabs;
+  const placeholder = pending ? "재생 중…" : runOnly ? RUN_ONLY_MESSAGE : EMPTY_MESSAGE;
   const result = outcome?.result ?? null;
   const ready = result !== null && !pending;
 

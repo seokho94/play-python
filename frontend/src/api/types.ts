@@ -68,7 +68,7 @@ export type Direction = "N" | "E" | "S" | "W";
 
 export interface PublicCheck {
   id: string;
-  kind: "output" | "function" | "variable" | "code" | "game";
+  kind: "output" | "function" | "variable" | "code" | "game" | "blank" | "change";
   bonus: boolean;
   expected?: string;
   name?: string;
@@ -109,6 +109,8 @@ export interface StageDetail {
   time_limit_sec: number;
   large_cases: number;
   efficiency: boolean;
+  /** 예측 스테이지 출력 선택지(M20). 정답 번호·설명은 오지 않는다 */
+  choices?: string[] | null;
 }
 
 export type Area = "school" | "dungeon";
@@ -230,6 +232,23 @@ export interface SubmissionRecord {
   stars: number;
   status: ExecStatus;
   code: string;
+  /** 예측 스테이지에서 고른 번호(M20). 그 밖에는 null */
+  choice?: number | null;
+}
+
+/** 예측 스테이지 답 결과(M20). 틀리면 output·explain이 null이다 */
+export interface AnswerResult {
+  correct: boolean;
+  stars: number;
+  first_try: boolean;
+  output: string | null;
+  explain: string | null;
+  hints_opened: number;
+  progress: { cleared: boolean; best_stars: number };
+  next_stage_id: string | null;
+  next_new_chapter: boolean;
+  submission_id: number;
+  area: Area;
 }
 
 // ---- M15 던전 ----

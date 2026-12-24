@@ -1,4 +1,5 @@
 import type {
+  AnswerResult,
   CheckResult,
   ExecError,
   ExecStatus,
@@ -43,6 +44,15 @@ export function starConditions(result: SubmissionResult): StarCondition[] {
     bonus.length === 0
       ? { label: "보너스 조건 없음", ok: true }
       : { label: `보너스: ${bonus.map((c) => c.message).join(", ")}`, ok: bonus.every((c) => c.passed) },
+  ];
+}
+
+/** 예측 스테이지 성공 창의 조건 세 줄(M20, L4): 맞힘, 힌트 없이, 첫 답에 맞힘 */
+export function predictConditions(result: AnswerResult): StarCondition[] {
+  return [
+    { label: "맞힘", ok: result.correct },
+    { label: "힌트 없이", ok: result.hints_opened === 0 },
+    { label: "첫 답에 맞힘", ok: result.first_try },
   ];
 }
 

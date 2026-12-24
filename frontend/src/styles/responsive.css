@@ -11,6 +11,7 @@
   .stage-info { width: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--border); }
   .code-editor { flex: none; height: var(--panel-h-narrow); min-height: 0; }
   .result-panel { height: var(--panel-h-narrow); }
+  .predict-panel { height: auto; }
 }
 @media (max-width: 640px) {
   .topbar { padding: 0 var(--space-3); }

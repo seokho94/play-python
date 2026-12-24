@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { api, errorMessage } from "../api/client";
 import type { GameGoal, PublicCheck, StageDetail } from "../api/types";
-import { BackLink } from "../components/BackLink";
-import { BossBadge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { CodeEditor } from "../components/CodeEditor";
 import { ConfirmModal } from "../components/ConfirmModal";
@@ -14,26 +12,32 @@ import { InfoCard } from "../components/InfoCard";
 import { Loading, PageError } from "../components/LoadState";
 import { Markdown } from "../components/Markdown";
 import { ResultPanel } from "../components/ResultPanel";
-import { Stars } from "../components/Stars";
+import { StageHeader } from "../components/StageHeader";
 import { SubmissionHistory } from "../components/SubmissionHistory";
 import { SuccessModal } from "../components/SuccessModal";
 import { useSummary } from "../components/SummaryContext";
 import { Toast } from "../components/Toast";
 import { createDebouncer } from "../lib/debounce";
-import { DUNGEON_HINT_MESSAGE, RECORD_LABEL, efficiencyText, hiddenMapsText, roomRecord } from "../lib/dungeon";
+import { DUNGEON_HINT_MESSAGE, efficiencyText, hiddenMapsText } from "../lib/dungeon";
 import { paths } from "../lib/paths";
 import { callExample, caseCall, hasError, showValue, submitBlock, type Outcome } from "../lib/result";
+import { nextStep } from "../lib/stage";
 import { useApi } from "../lib/useApi";
+import { PredictPlay } from "./PredictPlay";
 
 const DRAFT_DELAY_MS = 1000;
 const SAVE_ERROR_MS = 3000;
 export const SAVE_ERROR_MESSAGE = "작성 중인 코드를 저장하지 못했다";
 
-/** S03 스테이지(문제 풀이형), S04 스테이지(캐릭터 조작형). 불러오기만 하고 플레이는 StagePlay가 맡는다 */
+/**
+ * S03 스테이지(문제 풀이형), S04 스테이지(캐릭터 조작형), S09 예측 스테이지(M20).
+ * 불러오기만 하고 플레이는 StagePlay·PredictPlay가 맡는다
+ */
 export function StagePage({ stageId }: { stageId: string }) {
   const { data, error, reload } = useApi(() => api.stage(stageId), [stageId]);
   if (error) return <PageError message={error} onRetry={reload} back={{ to: paths.home, label: "챕터 목록" }} />;
   if (!data) return <Loading />;
+  if (data.type === "predict") return <PredictPlay stage={data} />;
   return <StagePlay stage={data} />;
 }
 
@@ -164,48 +168,15 @@ export function StagePlay({ stage }: { stage: StageDetail }) {
   const submittedResult = outcome?.kind === "submit" ? outcome.result : null;
   const next = submittedResult ? submittedResult.next_stage_id : stage.next_stage_id;
   const nextNewChapter = submittedResult ? submittedResult.next_new_chapter : stage.next_new_chapter;
-  const nextLabel = dungeon
-    ? next
-      ? "다음 방 →"
-      : "던전 지도로"
-    : !next
-      ? "처음으로"
-      : nextNewChapter
-        ? "다음 챕터 →"
-        : "다음 스테이지 →";
-  const nextPath = next ? paths.stage(next) : dungeon ? paths.dungeon : paths.home;
+  const { label: nextLabel, path: nextPath } = nextStep(stage.area, next, nextNewChapter);
   const floorPath = paths.floor(stage.chapter_id);
   const current = outcome?.result ?? null;
   const errorLine = current && hasError(current) ? (current.error?.line ?? null) : null;
-  const record = roomRecord(false, bestStars);
   const efficiency = efficiencyText(stage.efficiency, stage.time_limit_sec);
 
   return (
     <main className="stage-page">
-      <div className="stage-head">
-        {dungeon ? (
-          <BackLink to={floorPath}>
-            던전 {stage.chapter_position}층 {stage.chapter_title}
-          </BackLink>
-        ) : (
-          <BackLink to={paths.chapter(stage.chapter_id)}>
-            {stage.chapter_position}장 {stage.chapter_title}
-          </BackLink>
-        )}
-        <h1>
-          {dungeon ? stage.title : `${stage.chapter_position}-${stage.stage_position} ${stage.title}`}
-          {stage.is_boss && <BossBadge />}
-        </h1>
-        {dungeon ? (
-          <span className="best">
-            기록 <span className={`record ${record}`}>{RECORD_LABEL[record]}</span>
-          </span>
-        ) : (
-          <span className="best">
-            최고 <Stars count={bestStars} />
-          </span>
-        )}
-      </div>
+      <StageHeader stage={stage} bestStars={bestStars} />
       <div className="stage-body">
         <aside className="stage-info">
           <InfoCard title="목표">
@@ -357,6 +328,21 @@ function ChecksInfo({ checks }: { checks: PublicCheck[] }) {
             <p className={check.bonus ? "goal bonus" : "goal"}>
               <Icon name={check.bonus ? "hint" : "check"} size={14} />
               {check.bonus ? "보너스" : "목표"}: {GOAL_LABEL[check.goal]}
+            </p>
+          )}
+          {check.kind === "blank" && (
+            <p className="goal">
+              <Icon name="check" size={14} />
+              {/* 줄의 flex 간격이 코드 조각 앞뒤에 끼지 않게 글자를 한 덩어리로 둔다 */}
+              <span>
+                빈칸(<code>___</code>)만 채운다
+              </span>
+            </p>
+          )}
+          {check.kind === "change" && (
+            <p className={check.bonus ? "goal bonus" : "goal"}>
+              <Icon name={check.bonus ? "hint" : "check"} size={14} />
+              {check.bonus && "보너스: "}시작 코드에서 {check.max_lines}줄까지만 바꾼다
             </p>
           )}
           {check.kind === "code" && (

@@ -1,6 +1,6 @@
-import type { SubmissionResult } from "../api/types";
+import type { AnswerResult, SubmissionResult } from "../api/types";
 import { dungeonConditions, dungeonGrade, dungeonTitle, floorLine } from "../lib/dungeon";
-import { starConditions } from "../lib/result";
+import { predictConditions, starConditions } from "../lib/result";
 import { Button } from "./Button";
 import { ConditionList } from "./ConditionList";
 import { Modal, ModalActions } from "./Modal";
@@ -64,6 +64,37 @@ function DungeonSuccess({
       {result.floor && <p className="floor-line">{floorLine(result.floor)}</p>}
       <ModalActions>
         <Button onClick={onFloor}>층 지도로</Button>
+        <Button variant="primary" onClick={onNext} data-autofocus>
+          {nextLabel}
+        </Button>
+      </ModalActions>
+    </Modal>
+  );
+}
+
+/** 예측 스테이지 성공 창(M20). 별 조건은 맞힘, 힌트 없이, 첫 답에 맞힘 */
+export function PredictSuccessModal({
+  result,
+  nextLabel,
+  onNext,
+  onRetry,
+}: {
+  result: AnswerResult;
+  nextLabel: string;
+  onNext: () => void;
+  onRetry: () => void;
+}) {
+  const best = result.progress.best_stars;
+  return (
+    <Modal label="스테이지 완료" className="success" onEscape={onRetry}>
+      <h2>스테이지 완료</h2>
+      <p className="big-stars">
+        <Stars count={result.stars} size={40} animate />
+      </p>
+      {best !== result.stars && <p className="muted best-note">최고 별점 ★{best}</p>}
+      <ConditionList items={predictConditions(result)} />
+      <ModalActions>
+        <Button onClick={onRetry}>다시 하기</Button>
         <Button variant="primary" onClick={onNext} data-autofocus>
           {nextLabel}
         </Button>

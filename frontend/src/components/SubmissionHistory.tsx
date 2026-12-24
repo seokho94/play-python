@@ -31,14 +31,19 @@ export function SubmissionHistory({ stageId, version }: { stageId: string; versi
                 <time className="muted" dateTime={r.created_at}>
                   {formatTime(r.created_at)}
                 </time>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-expanded={openId === r.id}
-                  onClick={() => setOpenId(openId === r.id ? null : r.id)}
-                >
-                  {openId === r.id ? "코드 닫기" : "코드 보기"}
-                </Button>
+                {r.choice !== null && r.choice !== undefined ? (
+                  // 예측 스테이지는 코드 대신 고른 답 번호(M20)
+                  <span className="history-choice">{choiceLabel(r.choice)}</span>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-expanded={openId === r.id}
+                    onClick={() => setOpenId(openId === r.id ? null : r.id)}
+                  >
+                    {openId === r.id ? "코드 닫기" : "코드 보기"}
+                  </Button>
+                )}
               </div>
               {openId === r.id && <pre className="output history-code">{r.code}</pre>}
             </li>
@@ -47,6 +52,11 @@ export function SubmissionHistory({ stageId, version }: { stageId: string; versi
       )}
     </div>
   );
+}
+
+/** 예측 답 번호(0부터)를 화면 번호(1부터)로 */
+export function choiceLabel(choice: number): string {
+  return `${choice + 1}번 선택`;
 }
 
 /** 서버 시각(UTC, 시간대 없음)을 이 브라우저 시간으로 짧게 쓴다 */

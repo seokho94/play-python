@@ -1,0 +1,183 @@
+/* 공통 부품(components/)의 모양. 부품 하나가 여러 화면에 나온다 */
+
+/* ---- 버튼 ---- */
+/* 버튼은 Button·ButtonLink 컴포넌트(.btn)로만 만든다(M9) */
+button { font: inherit; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  padding: var(--pad-btn-md);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--duration-fast), border-color var(--duration-fast);
+}
+.btn:hover:not(:disabled) { background: var(--surface-2); text-decoration: none; }
+.btn:disabled { cursor: default; opacity: 0.45; }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.btn.primary:hover:not(:disabled) { background: var(--gold); filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; }
+.btn.sm { padding: var(--pad-btn-sm); font-size: var(--size-small); }
+.btn.lg { padding: var(--pad-btn-lg); font-size: var(--size-lg); border-radius: var(--radius-m); }
+.btn .kbd { color: var(--muted); font-size: var(--size-small); font-weight: var(--weight-medium); }
+/* 금색 버튼 위에서는 보조색 대비가 낮아 버튼 글자색을 쓴다 */
+.btn.primary .kbd { color: var(--on-gold); }
+
+/* ---- 배지·카드 ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-half);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid currentColor;
+  line-height: var(--badge-line);
+  white-space: nowrap;
+}
+.badge.pass { color: var(--success); }
+.badge.fail { color: var(--danger); }
+.badge.bonus { color: var(--bonus); }
+.badge.locked { color: var(--muted); }
+.badge.muted { color: var(--muted); font-weight: var(--weight-medium); }
+.badge.boss { color: var(--dungeon); }
+.badge.perfect { color: var(--gold); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+/* 왼쪽 굵은 선 안내 상자(Callout): 오류 상자, 에러 해설, 함수 실행 안내 */
+.callout {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: var(--radius-s);
+}
+.callout.danger { border-left-color: var(--danger); }
+.callout.gold { border-left-color: var(--gold); }
+.callout .output { margin-top: var(--space-2); }
+.callout.error-box {
+  margin: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--danger);
+  border-left-width: 4px;
+  border-radius: var(--radius-m);
+}
+
+/* ---- 별 ---- */
+.stars { display: inline-flex; gap: var(--space-half); vertical-align: -2px; }
+.star.on { fill: var(--gold); }
+.star.off { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.stars.animate .star { animation: star-pop var(--duration-slow) ease-out both; }
+@keyframes star-pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  70% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ---- 상단 바 ---- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--topbar-h);
+  padding: 0 var(--space-5);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: var(--weight-heavy); font-size: var(--size-brand); color: var(--text); letter-spacing: 0.2px; }
+.brand:hover { text-decoration: none; }
+.brand .dot { color: var(--gold); }
+.topbar-user { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--muted); }
+.topbar-stars { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--gold); font-weight: var(--weight-bold); }
+
+
+/* ---- 화면 틀: 목록 화면 여백·제목, 돌아가기, 진행 막대 ---- */
+.page { padding: var(--space-6) var(--space-6); max-width: var(--page-max-w); margin: 0 auto; }
+.page-title { margin-bottom: var(--space-5); }
+.page-title p { color: var(--muted); margin-top: var(--space-1); }
+.page-head { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-4); }
+.back-link { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--muted); font-size: var(--size-small); }
+.progress { height: var(--progress-h); border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--gold); border-radius: var(--radius-pill); }
+
+/* ---- 마크다운 ---- */
+.markdown > :last-child { margin-bottom: 0; }
+.markdown pre { background: var(--surface-2); padding: var(--space-3); border-radius: var(--radius-s); overflow-x: auto; }
+.markdown pre code { background: none; padding: 0; }
+.markdown table { border-collapse: collapse; margin: var(--space-2) 0; }
+.markdown th, .markdown td { border: 1px solid var(--border); padding: var(--pad-cell); }
+.markdown strong { color: var(--gold); }
+
+/* ---- 창 ---- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--backdrop);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fade-in var(--duration-base) ease-out;
+}
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-modal);
+  padding: var(--space-5);
+  min-width: var(--modal-min-w);
+  max-width: min(var(--modal-max-w), calc(100vw - var(--space-6)));
+  animation: modal-in var(--duration-base) ease-out;
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
+/* 성공 창: 좁은 폭에 내용을 꽉 채워 빈 여백을 줄인다 */
+.modal.success { min-width: 0; width: var(--modal-success-w); padding: var(--space-5) var(--space-5) var(--space-4); text-align: center; }
+.success h2 { color: var(--gold); margin-bottom: var(--space-2); }
+.big-stars { margin: 0 0 var(--space-3); line-height: 0; }
+.best-note { margin: calc(-1 * var(--space-2)) 0 var(--space-3); font-size: var(--size-small); }
+.star-conditions {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-2);
+  border-radius: var(--radius-m);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-1) + var(--space-half));
+}
+.star-conditions li { display: flex; align-items: center; gap: var(--space-2); }
+.star-conditions .pass { color: var(--success); }
+.star-conditions .fail { color: var(--muted); }
+/* 버튼 두 개가 폭을 반씩 나눠 가운데 대칭으로 놓인다 */
+.success .modal-actions { justify-content: center; margin-top: var(--space-4); }
+.success .modal-actions .btn { flex: 1; }
+
+/* ---- 알림 ---- */
+.toast {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: var(--z-toast);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-modal);
+  animation: modal-in var(--duration-base) ease-out;
+}
+.toast.danger { border-left: 4px solid var(--danger); }

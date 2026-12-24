@@ -1,0 +1,111 @@
+/* S03·S04 스테이지 화면 */
+
+/* ---- S03·S04 스테이지 ---- */
+.stage-page { display: flex; flex-direction: column; height: calc(100vh - var(--topbar-h)); }
+.stage-head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.stage-head h1 { font-size: var(--size-h2); flex: 1; }
+.stage-head h1 .badge { margin-left: var(--space-2); vertical-align: middle; }
+.stage-head .best { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--size-small); }
+.stage-body { display: flex; flex: 1; min-height: 0; }
+.stage-info {
+  width: 36%;
+  padding: var(--space-4);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-right: 1px solid var(--border);
+}
+.info-card { padding: var(--space-3) var(--space-4); }
+.card-title { color: var(--gold); margin-bottom: var(--space-2); font-size: var(--size-small); letter-spacing: 0.5px; }
+.info-card h4 { margin: var(--space-2) 0 var(--space-1); }
+.check-info ul { margin: var(--space-1) 0; padding-left: var(--space-5); }
+.goal { margin: var(--space-1) 0; font-weight: var(--weight-bold); display: flex; align-items: center; gap: var(--space-2); }
+.goal.bonus { color: var(--bonus); font-weight: var(--weight-semibold); }
+/* 숨은 맵·효율 문제 안내(M16·M17) */
+.stage-notice { display: flex; align-items: center; gap: var(--space-2); color: var(--dungeon); font-weight: var(--weight-semibold); margin: var(--space-2) 0 0; }
+.stage-work { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.toolbar {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.submit-block { color: var(--muted); font-size: var(--size-small); }
+.run-error { color: var(--danger); margin-left: var(--space-2); }
+.code-editor { flex: 1; min-height: var(--panel-min-h); overflow: auto; border-bottom: 1px solid var(--border); }
+.code-editor .cm-editor { height: 100%; }
+
+/* ---- 결과 영역 ---- */
+/* 탭 줄은 고정하고 아래 내용만 스크롤한다(M9 추가) */
+.result-panel { height: 40%; display: flex; flex-direction: column; overflow: hidden; padding: var(--space-3); background: var(--bg); }
+.result-head { flex-shrink: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.tab-body { flex: 1; min-height: 0; overflow-y: auto; }
+.tabs { display: flex; gap: var(--space-1); }
+.result-kind { font-size: var(--size-small); font-weight: var(--weight-bold); padding: var(--pad-chip); margin-bottom: var(--space-2); border-radius: var(--radius-pill); border: 1px solid currentColor; }
+.result-kind.run { color: var(--link); }
+.result-kind.submit { color: var(--gold); }
+.btn.tab {
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+  padding: var(--pad-tab);
+}
+.btn.tab:hover:not(:disabled) { background: transparent; color: var(--text); }
+.btn.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.output {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: var(--space-3);
+  border-radius: var(--radius-s);
+  white-space: pre-wrap;
+  margin: 0;
+}
+.stderr { color: var(--danger); }
+.warn { color: var(--danger); }
+.checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  border-left: 3px solid var(--border);
+}
+.check.pass { border-left-color: var(--success); }
+.check.fail { border-left-color: var(--danger); }
+.check-id { font-family: var(--font-code); color: var(--muted); font-size: var(--size-small); }
+.cases { width: 100%; margin-top: var(--space-2); border-collapse: collapse; font-size: var(--size-small); }
+.cases th, .cases td { border: 1px solid var(--border); padding: var(--pad-cell); text-align: left; }
+.cases th { color: var(--muted); font-weight: var(--weight-semibold); background: var(--surface-2); }
+.cases tbody tr:nth-child(even) { background: var(--surface-2); }
+.error-guide h4 { color: var(--danger); margin-bottom: var(--space-2); }
+/* 함수 스테이지 빈 출력 안내(M11) */
+.call-hint { margin-top: var(--space-3); }
+.hint { color: var(--muted); }
+
+
+/* ---- 제출 기록(M5) ---- */
+.history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.history-row { display: flex; align-items: center; gap: var(--space-2); font-size: var(--size-small); }
+.history-row .btn { margin-left: auto; }
+.history-code { margin: var(--space-1) 0 var(--space-2); font-size: var(--size-small); max-height: var(--panel-min-h); overflow: auto; }
+
+/* ---- 힌트 ---- */
+.hints ol { padding-left: var(--space-5); margin: 0 0 var(--space-2); }
+.hints li { margin-bottom: var(--space-1); }
+
+
+/* ---- 편집기 에러 줄: CodeMirror 활성 줄 배경보다 앞서야 한다 ---- */
+.code-editor .cm-editor .cm-line.cm-error-line { background: var(--code-error-line); }

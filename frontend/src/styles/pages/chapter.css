@@ -1,0 +1,72 @@
+/* S01 챕터 목록, S02 챕터. 스테이지 노드·요약 카드는 던전 층 화면(S08)도 쓴다 */
+
+/* ---- S01 챕터 목록 ---- */
+.continue-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+.continue-card .label { color: var(--muted); font-size: var(--size-small); }
+.continue-card .title { font-size: var(--size-h2); font-weight: var(--weight-bold); }
+.chapter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+.chapter-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text);
+  transition: border-color var(--duration-fast), transform var(--duration-fast);
+}
+a.chapter-card:hover { text-decoration: none; border-color: var(--gold); transform: translateY(-2px); }
+.chapter-card.locked { opacity: 0.55; box-shadow: none; }
+.chapter-no { display: flex; justify-content: space-between; align-items: center; font-size: var(--size-small); color: var(--muted); }
+.chapter-title { font-size: var(--size-h2); font-weight: var(--weight-bold); }
+.chapter-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: var(--size-small); }
+
+/* ---- S02 챕터 ---- */
+.chapter-intro { margin-bottom: var(--space-5); color: var(--muted); }
+.stage-path {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-5) var(--space-6);
+  list-style: none;
+  padding: var(--space-2) 0;
+  margin: 0 0 var(--space-5);
+}
+.stage-path li { position: relative; }
+/* 노드를 잇는 선. 줄 끝(5번째마다)과 마지막 노드는 잇지 않는다 */
+.stage-path li:not(:last-child):not(:nth-child(5n))::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(-1 * var(--space-6));
+  width: var(--space-6);
+  height: 2px;
+  background: var(--border-strong);
+}
+.btn.stage-node {
+  flex-direction: column;
+  gap: var(--space-half);
+  width: 100%;
+  min-height: var(--stage-node-h);
+  justify-content: center;
+  border-width: 2px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-weight: var(--weight-medium);
+}
+.btn.stage-node.open { border-color: var(--gold); }
+.btn.stage-node.cleared { border-color: var(--success); }
+.btn.stage-node.locked { border-color: var(--border); color: var(--muted); }
+.btn.stage-node.selected { background: var(--surface-2); box-shadow: 0 0 0 3px var(--gold-soft); }
+.stage-no { font-weight: var(--weight-heavy); font-size: var(--size-h2); }
+.stage-name { font-size: var(--size-small); text-align: center; }
+.stage-state { font-size: var(--size-small); color: var(--muted); display: inline-flex; align-items: center; gap: var(--space-half); }
+/* 왼쪽 정보, 오른쪽 큰 버튼(M9) */
+.stage-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
+.summary-info { flex: 1; min-width: 0; }
+.stage-summary h2 { margin-bottom: var(--space-2); display: flex; align-items: center; gap: var(--space-2); }
+.summary-state { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--size-small); margin: var(--space-2) 0 0; }
+.stage-summary .btn.lg { min-width: var(--action-min-w); }

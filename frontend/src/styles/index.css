@@ -1,0 +1,8 @@
+/* 화면 스타일을 불러오는 순서(M19). 뒤 파일이 앞 파일의 같은 구체성 규칙을 덮어쓴다 */
+@import "./base.css";
+@import "./components.css";
+@import "./pages/chapter.css";
+@import "./pages/stage.css";
+@import "./pages/game.css";
+@import "./pages/dungeon.css";
+@import "./responsive.css";

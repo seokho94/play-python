@@ -1,0 +1,41 @@
+/* 화면 폭·움직임 설정에 따른 규칙. 다른 규칙을 덮어쓰므로 마지막에 불러온다.
+   좁은 화면 규칙은 이 파일의 @media 두 곳에만 둔다(M12) */
+
+/* ---- 좁은 화면(M12): 1024px 미만은 위아래로 쌓고, 640px 이하는 한 줄로 ---- */
+@media (max-width: 1023px) {
+  .chapter-grid { grid-template-columns: repeat(2, 1fr); }
+  .stage-path { column-gap: var(--space-4); }
+  .stage-path li:not(:last-child):not(:nth-child(5n))::after { right: calc(-1 * var(--space-4)); width: var(--space-4); }
+  .stage-page { height: auto; }
+  .stage-body { flex-direction: column; }
+  .stage-info { width: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--border); }
+  .code-editor { flex: none; height: var(--panel-h-narrow); min-height: 0; }
+  .result-panel { height: var(--panel-h-narrow); }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 0 var(--space-3); }
+  .page { padding: var(--space-4) var(--space-3); }
+  .chapter-grid { grid-template-columns: 1fr; }
+  .continue-card { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .stage-path { grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+  .stage-path li:not(:last-child):not(:nth-child(5n))::after { display: none; }
+  .stage-summary { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .stage-summary .btn.lg { width: 100%; }
+  .dungeon-card { flex-direction: column; align-items: stretch; }
+  .stage-head { flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+  .stage-info { padding: var(--space-3); }
+  .toolbar { flex-wrap: wrap; }
+  .btn .kbd { display: none; }
+  .modal { min-width: 0; width: calc(100vw - var(--space-6)); }
+  .modal.success { width: min(var(--modal-success-w), calc(100vw - var(--space-6))); }
+  .cases { display: block; overflow-x: auto; }
+  .speed { margin-left: 0; }
+}
+
+/* ---- 움직임 줄이기 ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,27 @@
+/* 던전(M15). 챕터·창 규칙을 덮어쓰므로 chapter.css·components.css 뒤에 불러온다 */
+
+.page.dungeon h1 { color: var(--dungeon); }
+.dungeon-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  border-color: var(--dungeon);
+  background: var(--dungeon-soft);
+}
+.dungeon-card .label { color: var(--muted); font-size: var(--size-small); }
+.dungeon-card .title { font-size: var(--size-h2); font-weight: var(--weight-bold); color: var(--dungeon); }
+.dungeon-card p { margin: var(--space-1) 0 0; }
+.dungeon-record { color: var(--dungeon); font-weight: var(--weight-semibold); font-size: var(--size-small); margin-bottom: var(--space-4); }
+.dungeon-card .dungeon-record { margin-bottom: 0; }
+a.floor-card:hover { border-color: var(--dungeon); }
+.btn.stage-node.boss .stage-no { color: var(--dungeon); }
+/* 던전은 열린 방을 던전색으로, 완벽 클리어를 금색으로 구분한다 */
+.page.dungeon .btn.stage-node.open { border-color: var(--dungeon); }
+.btn.stage-node.cleared.perfect { border-color: var(--gold); }
+.record.perfect { color: var(--gold); font-weight: var(--weight-bold); }
+.record.cleared { color: var(--success); font-weight: var(--weight-bold); }
+.success.dungeon h2 { color: var(--dungeon); }
+.dungeon-grade { margin: 0 0 var(--space-3); color: var(--gold); font-weight: var(--weight-bold); }
+.floor-line { margin: var(--space-3) 0 0; color: var(--dungeon); font-weight: var(--weight-bold); }

@@ -1,0 +1,18 @@
+/* 캐릭터 조작형 게임 화면(M3) */
+
+.game-panel { padding: var(--space-3); }
+.game-stage { position: relative; display: flex; justify-content: center; padding: var(--space-2); background: var(--bg); border-radius: var(--radius-s); }
+.game-canvas { display: block; border-radius: var(--radius-xs); }
+.game-canvas.shake { animation: shake var(--duration-slow) ease-in-out 2; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.game-message { margin: var(--space-2) 0 0; font-weight: var(--weight-bold); text-align: center; }
+.game-message.fail { color: var(--danger); }
+.game-controls { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; margin-top: var(--space-3); }
+.speed { display: inline-flex; gap: var(--space-half); margin-left: var(--space-2); }
+.speed .btn.active { border-color: var(--gold); color: var(--gold); }
+.frame-counter { font-family: var(--font-code); color: var(--muted); margin-left: auto; }
+.game-actions { margin-top: var(--space-2); font-size: var(--size-small); }

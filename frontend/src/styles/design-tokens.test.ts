@@ -33,7 +33,18 @@ function largePx(line: string): string[] {
 
 describe("디자인 토큰", () => {
   it("검사할 CSS가 있다", () => {
-    expect(Object.keys(styles)).toContain("./global.css");
+    // CSS를 나눈 파일이 모두 검사 대상이다(M19 AC-10)
+    expect(Object.keys(styles)).toEqual(
+      expect.arrayContaining([
+        "./base.css",
+        "./components.css",
+        "./pages/chapter.css",
+        "./pages/stage.css",
+        "./pages/game.css",
+        "./pages/dungeon.css",
+        "./responsive.css",
+      ]),
+    );
   });
 
   it.each(Object.keys(styles))("%s: 4px보다 큰 px 값은 토큰으로", (path) => {

@@ -14,7 +14,7 @@ const COLOR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 describe("색 값은 토큰에만", () => {
   it("검사할 파일이 있고 CSS 원문을 읽는다", () => {
     expect(Object.keys(files).length).toBeGreaterThan(10);
-    expect(files["./global.css"]).toContain("var(--bg)");
+    expect(files["./base.css"]).toContain("var(--bg)");
   });
 
   it.each(Object.keys(files).filter((path) => !ALLOWED.includes(path)))("%s", (path) => {

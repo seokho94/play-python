@@ -1,0 +1,54 @@
+/* 기본 요소, 코드 글꼴, 포커스, 공통 움직임(M7·M13). 색·크기는 tokens.css 변수만 쓴다(M19에서 global.css를 나눴다) */
+
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0;
+  min-width: var(--page-min-w);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { line-height: var(--leading-tight); margin: 0; }
+h1 { font-size: var(--size-h1); }
+h2 { font-size: var(--size-h2); }
+h3 { font-size: var(--size-h3); }
+h4 { font-size: var(--size-h3); }
+p { margin: 0 0 var(--space-2); }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 코드 글꼴: 합자를 끈다(!=가 ≠로 보이지 않게) */
+code, pre, .output, .cm-editor, .mono {
+  font-family: var(--font-code);
+  font-size: var(--size-code);
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0;
+}
+code {
+  background: var(--surface-2);
+  padding: 1px var(--space-1);
+  border-radius: var(--radius-xs);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.icon { flex-shrink: 0; vertical-align: -3px; }
+.icon-gold { color: var(--gold); }
+.muted { color: var(--muted); }
+.loading { padding: var(--space-5); color: var(--muted); animation: fade-in var(--duration-page) ease-out; }
+.loading.compact { padding: 0; }
+/* 화면 페이드인(M13). 스테이지 화면은 창 높이에 맞추므로 위치를 움직이지 않는다(스크롤 막대 방지) */
+main.page { animation: page-in var(--duration-page) ease-out; }
+main.stage-page { animation: fade-in var(--duration-page) ease-out; }
+@keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* 여러 화면이 같이 쓰는 움직임 */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }

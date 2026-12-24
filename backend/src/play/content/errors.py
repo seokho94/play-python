@@ -22,8 +22,16 @@ REQUIRED_KEYS = (
     "CodeTooLarge",
     "Timeout",
     "MemoryLimit",
+    "ExecutorError",
     "_default",
 )
+
+# 실행 상태마다 붙일 해설 키(M19). 에러 탭 문구의 출처는 errors.yaml 하나다
+STATUS_GUIDE_KEY = {
+    "timeout": "Timeout",
+    "memory": "MemoryLimit",
+    "internal": "ExecutorError",
+}
 
 
 class ErrorGuide(BaseModel):
@@ -65,10 +73,8 @@ def find_guide(
     """판정 결과에 맞는 해설. 통과했거나 에러 없는 실패면 None."""
     if passed:
         return None
-    if status == "timeout":
-        key = "Timeout"
-    elif status == "memory":
-        key = "MemoryLimit"
+    if status in STATUS_GUIDE_KEY:
+        key = STATUS_GUIDE_KEY[status]
     elif error is not None:
         key = error.type if error.type in guides else "_default"
     else:

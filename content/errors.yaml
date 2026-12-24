@@ -1,5 +1,5 @@
 # 에러 해설. 키는 예외 클래스 이름이다. 없는 키는 _default를 쓴다.
-# Timeout, MemoryLimit, AbnormalExit, CodeTooLarge는 실행기·판정이 붙이는 이름이다.
+# Timeout, MemoryLimit, ExecutorError, AbnormalExit, CodeTooLarge는 실행기·판정이 붙이는 이름이다.
 SyntaxError:
   title: 문법이 맞지 않다
   explain: Python이 코드를 읽지 못했다. 괄호·따옴표가 닫혔는지, `:`를 빠뜨리지 않았는지 본다.
@@ -52,6 +52,10 @@ MemoryLimit:
   title: 메모리를 너무 많이 썼다
   explain: 프로그램이 쓸 수 있는 메모리를 넘었다.
   hint: 아주 큰 리스트나 문자열을 만들고 있지 않은지 확인한다.
+ExecutorError:
+  title: 실행기 오류가 났다
+  explain: 코드 문제가 아니라 서버가 코드를 실행하지 못했다.
+  hint: 코드를 고치지 말고 잠시 뒤 다시 실행한다.
 _default:
   title: 실행 중 에러가 났다
   explain: 아래 원문 메시지와 줄 번호를 확인한다.

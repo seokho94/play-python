@@ -97,16 +97,6 @@ export function callExample(checks: PublicCheck[]): string | null {
   return null;
 }
 
-const STATUS_MESSAGE: Record<string, string> = {
-  timeout: "시간 안에 끝나지 않았다. 반복문이 끝나는지, 더 빠른 방법이 있는지 확인하라",
-  memory: "메모리를 너무 많이 썼다",
-  internal: "실행기 오류가 났다. 다시 실행하라",
-};
-
-export function statusMessage(result: { status: ExecStatus }): string | null {
-  return STATUS_MESSAGE[result.status] ?? null;
-}
-
 export const SUBMIT_NEED_RUN = "실행한 뒤 제출할 수 있다";
 export const SUBMIT_CODE_CHANGED = "코드가 바뀌었다. 다시 실행한다";
 

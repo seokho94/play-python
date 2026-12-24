@@ -5,9 +5,10 @@ from typer.testing import CliRunner
 
 from play.cli import app
 from play.config import REPO_ROOT
-from play.content.errors import REQUIRED_KEYS, find_guide, load_error_guides
+from play.content.errors import REQUIRED_KEYS, STATUS_GUIDE_KEY, find_guide, load_error_guides
 from play.content.loader import ContentError
 from play.executor.base import ExecError
+from play.judge.service import _NOT_RUN_MESSAGE
 
 GUIDES = load_error_guides(REPO_ROOT / "content" / "errors.yaml")
 
@@ -38,6 +39,9 @@ def test_필드가_빠지면_키와_필드를_알린다(tmp_path):
         (False, "ok", None, None),
         (False, "timeout", None, "Timeout"),
         (False, "memory", None, "MemoryLimit"),
+        # 실행기 오류는 코드 문제가 아니므로 _default 대신 전용 해설(M19 AC-01)
+        (False, "internal", ExecError(type="ExecutorError", message="m"), "ExecutorError"),
+        (False, "internal", None, "ExecutorError"),
         (False, "error", ExecError(type="NameError", message="m"), "NameError"),
         (False, "error", ExecError(type="RecursionError", message="m"), "_default"),
         (False, "error", ExecError(type="CodeTooLarge", message="m"), "CodeTooLarge"),
@@ -46,6 +50,21 @@ def test_필드가_빠지면_키와_필드를_알린다(tmp_path):
 def test_찾는_순서(passed, status, error, key):
     guide = find_guide(GUIDES, passed, status, error)
     assert (guide["key"] if guide else None) == key
+
+
+def test_실행기_오류_해설이_빠지면_실패(tmp_path):  # M19 AC-02
+    path = tmp_path / "errors.yaml"
+    text = (REPO_ROOT / "content" / "errors.yaml").read_text(encoding="utf-8")
+    start = text.index("ExecutorError:")
+    end = text.index("_default:")
+    path.write_text(text[:start] + text[end:], encoding="utf-8")
+    with pytest.raises(ContentError, match="필수 해설이 없다: ExecutorError"):
+        load_error_guides(path)
+
+
+def test_해설_상태와_판정_이유_상태가_같다():  # M19 AC-04
+    assert set(STATUS_GUIDE_KEY) <= set(_NOT_RUN_MESSAGE)
+    assert set(STATUS_GUIDE_KEY.values()) <= set(REQUIRED_KEYS)
 
 
 def test_content_check가_errors_yaml을_검사한다(tmp_path):  # AC-04

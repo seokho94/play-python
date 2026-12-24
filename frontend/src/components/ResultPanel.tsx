@@ -6,7 +6,6 @@ import {
   pickTab,
   showValue,
   sortChecks,
-  statusMessage,
   type Outcome,
   type ResultTab,
 } from "../lib/result";
@@ -178,8 +177,8 @@ function CheckRow({ check, name }: { check: CheckResult; name?: string }) {
 
 function ErrorTab({ result }: { result: RunResult | SubmissionResult }) {
   const guide = result.error_guide;
-  const status = statusMessage(result);
-  if (!guide && !result.error && !status) {
+  // 실행 상태 해설도 서버가 errors.yaml에서 붙인다(M19)
+  if (!guide && !result.error) {
     return <p className="muted">에러가 없다.</p>;
   }
   return (
@@ -191,7 +190,6 @@ function ErrorTab({ result }: { result: RunResult | SubmissionResult }) {
           <p className="hint">힌트: {guide.hint}</p>
         </>
       )}
-      {status && !guide && <p>{status}</p>}
       {result.error && (
         <pre className="output stderr">
           {result.error.line !== null ? `${result.error.line}번째 줄: ` : ""}

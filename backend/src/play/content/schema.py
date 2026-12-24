@@ -25,9 +25,40 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+LESSON_MIN_TOPICS = 3
+LESSON_MAX_TOPICS = 5
+LESSON_EXAMPLE_MAX_LINES = 15
+
+
+class LessonSection(_Strict):
+    """수업 화면 주제 하나(M21, FR-LRN-07): 설명과 실행해 볼 수 있는 예제."""
+
+    title: str = Field(min_length=1)
+    body: str = Field(min_length=1)
+    example: str | None = None
+
+    @field_validator("title", "body")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("비어 있으면 안 된다")
+        return value
+
+    @field_validator("example")
+    @classmethod
+    def _short_example(cls, value: str | None) -> str | None:
+        if value is not None and len(value.rstrip("\n").split("\n")) > LESSON_EXAMPLE_MAX_LINES:
+            raise ValueError(f"수업 예제는 {LESSON_EXAMPLE_MAX_LINES}줄 이하여야 한다")
+        return value
+
+
 class Chapter(_Strict):
     title: str
     intro: str
+    # 수업 화면(M21). 없으면 수업 화면이 없다
+    lesson: list[LessonSection] | None = Field(
+        default=None, min_length=LESSON_MIN_TOPICS, max_length=LESSON_MAX_TOPICS
+    )
 
 
 class Floor(_Strict):

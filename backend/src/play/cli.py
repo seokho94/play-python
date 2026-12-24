@@ -80,8 +80,17 @@ def content_check(
         else:
             for problem in stage.problems:
                 typer.echo(f"FAIL {stage.stage_id}: {problem}")
+    for lesson in report.lessons:
+        if lesson.ok:
+            typer.echo(f"OK   {lesson.stage_id}")
+        else:
+            for problem in lesson.problems:
+                typer.echo(f"FAIL {lesson.stage_id}: {problem}")
     passed = sum(1 for s in report.stages if s.ok)
     typer.echo(f"스테이지 {len(report.stages)}개 중 {passed}개 통과")
+    if report.lessons:
+        lessons_ok = sum(1 for lesson in report.lessons if lesson.ok)
+        typer.echo(f"수업 {len(report.lessons)}개 중 {lessons_ok}개 통과")
     if not report.ok:
         raise typer.Exit(1)
 

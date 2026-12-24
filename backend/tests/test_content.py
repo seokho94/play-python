@@ -34,11 +34,25 @@ def _write_content(root: Path, stages: dict[str, str]) -> Path:
 
 def test_예시_스테이지_검사_통과(content_dir, executor, settings):  # AC-21
     report = check_content(content_dir, executor, settings)
-    assert report.ok, [(s.stage_id, s.problems) for s in report.stages] + report.load_errors
+    problems = [(s.stage_id, s.problems) for s in report.stages + report.lessons if not s.ok]
+    assert report.ok, problems + report.load_errors
     # 학교 챕터 12개 x 스테이지 10개, 던전 층 6개 x 방 5개(M15)
-    expected = [f"ch{c:02d}-s{s:02d}" for c in range(1, 13) for s in range(1, 11)]
+    # M21: 챕터 1~4에 끼워 넣은 스테이지(s{nn}a)는 s{nn} 바로 뒤에 온다
+    inserted = {
+        1: [1, 4, 5, 6, 8],
+        2: [1, 3, 4, 6, 7],
+        3: [1, 2, 3, 5, 6],
+        4: [2, 3, 4, 5, 6],
+    }
+    expected = []
+    for c in range(1, 13):
+        for s in range(1, 11):
+            expected.append(f"ch{c:02d}-s{s:02d}")
+            if s in inserted.get(c, []):
+                expected.append(f"ch{c:02d}-s{s:02d}a")
     expected += [f"dg{f:02d}-r{r:02d}" for f in range(1, 7) for r in range(1, 6)]
     assert [s.stage_id for s in report.stages] == expected
+    assert [lesson.stage_id for lesson in report.lessons] == [f"ch0{c} 수업" for c in range(1, 5)]
 
 
 def test_필드가_빠지면_파일과_필드_경로를_알린다(tmp_path):  # AC-20

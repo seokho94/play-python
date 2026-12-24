@@ -68,6 +68,25 @@ class ChapterDetail(BaseModel):
     intro: str
     locked: bool
     stages: list[StageSummary]
+    # 수업 주제 수(M21). 수업이 없으면 0
+    lesson_topics: int = 0
+
+
+class LessonSectionOut(BaseModel):
+    title: str
+    body: str
+    example: str | None
+
+
+class LessonResponse(BaseModel):
+    """수업 화면(M21, FR-LRN-07)."""
+
+    chapter_id: str
+    chapter_position: int
+    chapter_title: str
+    sections: list[LessonSectionOut]
+    # 챕터의 열린 미완료 첫 스테이지, 없으면 첫 스테이지
+    first_stage_id: str
 
 
 class StageProgress(BaseModel):

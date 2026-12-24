@@ -45,7 +45,8 @@ def sync_content(session: Session, content_dir: Path) -> SyncReport:
     seen_stages: set[str] = set()
 
     for chapter_pos, loaded_chapter in enumerate(chapters):
-        data = loaded_chapter.chapter.model_dump(mode="json")
+        # None 필드를 빼야 수업이 없는 챕터의 버전 해시가 M21 전과 같다
+        data = loaded_chapter.chapter.model_dump(mode="json", exclude_none=True)
         version = content_version(data)
         seen_chapters.add(loaded_chapter.id)
         row = existing_chapters.get(loaded_chapter.id)

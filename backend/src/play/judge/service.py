@@ -329,6 +329,33 @@ def judge_stage(
     )
 
 
+def run_plain(code: str, executor: Executor, settings: Settings) -> RunResult:
+    """스테이지 없이 코드만 실행한다(M21 수업 예제). 표준 입력 없음, 서버 기본 제한."""
+    if code_too_large(code):
+        return RunResult(status="error", error=_code_too_large_error())
+    parsed = parse_code(code)
+    if parsed.error is not None:
+        return RunResult(status="error", error=parsed.error)
+    job = ExecJob(
+        code=code,
+        limits=ExecLimits(
+            time_sec=settings.time_limit_sec,
+            memory_mb=settings.memory_limit_mb,
+            stdout_bytes=settings.stdout_limit_bytes,
+            stderr_bytes=settings.stderr_limit_bytes,
+        ),
+    )
+    result = executor.run(job)
+    return RunResult(
+        status=result.status,
+        stdout=result.stdout,
+        stdout_truncated=result.stdout_truncated,
+        stderr=result.stderr,
+        error=result.error,
+        duration_ms=result.duration_ms,
+    )
+
+
 def run_code(stage: Stage, code: str, executor: Executor, settings: Settings) -> RunResult:
     """플레이어 코드를 스크립트로만 실행한다. 함수 테스트 입력(숨은 케이스 포함)은 쓰지 않는다."""
     if code_too_large(code):

@@ -26,6 +26,8 @@ from play.api.schemas import (
     FloorResult,
     FloorSummary,
     HintsResponse,
+    LessonResponse,
+    LessonSectionOut,
     RoomSummary,
     StageDetail,
     StageProgress,
@@ -57,10 +59,11 @@ from play.judge.service import (
     effective_time_limit,
     judge_stage,
     run_code,
+    run_plain,
     show_value,
 )
 from play.judge.stars import MAX_STARS
-from play.models import Progress, Stage, Submission, User
+from play.models import Chapter, Progress, Stage, Submission, User
 from play.progress import Course, apply_result, load_course
 
 router = APIRouter()
@@ -180,9 +183,8 @@ def list_chapters(session: SessionDep, user: UserDep) -> ChaptersResponse:
     )
 
 
-@router.get("/chapters/{chapter_id}", response_model=ChapterDetail)
-def get_chapter(chapter_id: str, session: SessionDep, user: UserDep) -> ChapterDetail:
-    course = _course(session, user)
+def _open_school_chapter(course: Course, chapter_id: str) -> tuple[Chapter, list[Stage], dict]:
+    """학교 챕터와 그 스테이지, 열림 표. 없으면 404, 잠겼으면 403."""
     chapter = next((c for c in course.school_chapters if c.id == chapter_id), None)
     if chapter is None:
         raise HTTPException(404, "없는 챕터다")
@@ -190,6 +192,13 @@ def get_chapter(chapter_id: str, session: SessionDep, user: UserDep) -> ChapterD
     opened = course.open_map()
     if not stages or not opened[stages[0].id]:
         raise HTTPException(403, "잠긴 챕터다")
+    return chapter, stages, opened
+
+
+@router.get("/chapters/{chapter_id}", response_model=ChapterDetail)
+def get_chapter(chapter_id: str, session: SessionDep, user: UserDep) -> ChapterDetail:
+    course = _course(session, user)
+    chapter, stages, opened = _open_school_chapter(course, chapter_id)
     summaries = [
         StageSummary(
             id=stage.id,
@@ -208,6 +217,7 @@ def get_chapter(chapter_id: str, session: SessionDep, user: UserDep) -> ChapterD
         intro=chapter.data["intro"],
         locked=False,
         stages=summaries,
+        lesson_topics=len(chapter.data.get("lesson") or []),
     )
 
 
@@ -541,3 +551,52 @@ def answer(
         submission_id=submission.id,
         area=Area(after.chapter_of(row).area),
     )
+
+
+# ---- M21 수업 화면 ----
+
+
+def _lesson(course: Course, chapter_id: str) -> tuple[Chapter, list[Stage], dict, list[dict]]:
+    chapter, stages, opened = _open_school_chapter(course, chapter_id)
+    sections = chapter.data.get("lesson") or []
+    if not sections:
+        raise HTTPException(404, "수업이 없는 챕터다")
+    return chapter, stages, opened, sections
+
+
+@router.get("/chapters/{chapter_id}/lesson", response_model=LessonResponse)
+def get_lesson(chapter_id: str, session: SessionDep, user: UserDep) -> LessonResponse:
+    """수업 화면(FR-LRN-07). 수업은 잠금·진행에 영향을 주지 않는다."""
+    course = _course(session, user)
+    chapter, stages, opened, sections = _lesson(course, chapter_id)
+    first = next((s for s in stages if opened[s.id] and not course.cleared(s.id)), stages[0])
+    return LessonResponse(
+        chapter_id=chapter.id,
+        chapter_position=course.position(chapter),
+        chapter_title=chapter.data["title"],
+        sections=[
+            LessonSectionOut(title=x["title"], body=x["body"], example=x.get("example"))
+            for x in sections
+        ],
+        first_stage_id=first.id,
+    )
+
+
+@router.post("/chapters/{chapter_id}/lesson/runs", response_model=RunResult)
+def run_lesson(
+    chapter_id: str, body: CodeRequest, state: StateDep, session: SessionDep, user: UserDep
+) -> RunResult:
+    """수업 예제 실행: 판정·진행·제출 기록·작성 중 코드 저장 없음."""
+    course = _course(session, user)
+    _lesson(course, chapter_id)
+    _check_code_size(body.code)
+    result = run_plain(body.code, state.executor, state.settings)
+    result.error_guide = find_guide(state.error_guides, False, result.status, result.error)
+    run_log.info(
+        "lesson run user=%s chapter=%s status=%s ms=%s",
+        user.id,
+        chapter_id,
+        result.status,
+        result.duration_ms,
+    )
+    return result

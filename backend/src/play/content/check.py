@@ -4,10 +4,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from play.config import Settings
-from play.content.loader import ContentError, LoadedStage, load_content
+from play.content.loader import ContentError, LoadedChapter, LoadedStage, load_content
 from play.executor.base import Executor
 from play.judge.predict import predict_problems
-from play.judge.service import effective_time_limit, judge_stage
+from play.judge.service import effective_time_limit, judge_stage, run_plain
 
 
 @dataclass
@@ -25,10 +25,31 @@ class StageReport:
 class CheckReport:
     load_errors: list[str] = field(default_factory=list)
     stages: list[StageReport] = field(default_factory=list)
+    # 수업 예제 검사(M21). stage_id 자리에 "ch01 수업"을 쓴다
+    lessons: list[StageReport] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
-        return not self.load_errors and all(s.ok for s in self.stages)
+        return (
+            not self.load_errors
+            and all(s.ok for s in self.stages)
+            and all(lesson.ok for lesson in self.lessons)
+        )
+
+
+def check_lesson(chapter: LoadedChapter, executor: Executor, settings: Settings) -> StageReport:
+    """수업 예제는 모두 정상으로 끝나야 한다(M21, FR-LRN-07). 입력이 없어 input()은 에러다."""
+    report = StageReport(f"{chapter.id} 수업", chapter.path)
+    lesson = getattr(chapter.chapter, "lesson", None) or []
+    for i, section in enumerate(lesson, start=1):
+        if section.example is None:
+            continue
+        result = run_plain(section.example, executor, settings)
+        if result.status != "ok":
+            error = result.error
+            detail = f"{error.type}: {error.message}" if error else result.status
+            report.problems.append(f"수업 {i}번 예제가 정상으로 끝나지 않는다({detail})")
+    return report
 
 
 def check_stage(loaded: LoadedStage, executor: Executor, settings: Settings) -> StageReport:
@@ -74,6 +95,8 @@ def check_content(content_dir: Path, executor: Executor, settings: Settings) -> 
         return CheckReport(load_errors=exc.messages)
     report = CheckReport()
     for chapter in chapters:
+        if getattr(chapter.chapter, "lesson", None):
+            report.lessons.append(check_lesson(chapter, executor, settings))
         for loaded in chapter.stages:
             report.stages.append(check_stage(loaded, executor, settings))
     return report

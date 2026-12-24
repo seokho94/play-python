@@ -1,0 +1,22 @@
+type: predict
+title: 같은가 다른가
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `==`는 값이 같으면 `True`, `!=`는 값이 다르면 `True`다.
+starter_code: |
+  print(3 == 3.0)
+  print(5 != 5)
+choices:
+- |
+  True
+  False
+- |
+  False
+  False
+- |
+  True
+  True
+answer: 0
+explain: 3과 3.0은 값이 같아 `==`가 `True`다. 5와 5는 같으니 `!=`는 `False`다.
+hints:
+- 정수 3과 실수 3.0은 값이 같다.

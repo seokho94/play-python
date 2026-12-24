@@ -1,0 +1,18 @@
+type: quiz
+title: 구분자 채우기
+goal: 빈칸을 채워 `불-물-흙`을 출력하라.
+concept: |
+  `sep=`는 값 사이에 넣을 글자를 정한다. 기본값은 공백 `" "`이다.
+starter_code: |
+  print("불", "물", "흙", sep=___)
+checks:
+- id: out
+  kind: output
+  expected: |
+    불-물-흙
+- id: blank
+  kind: blank
+hints:
+- 값 사이에 들어갈 글자를 따옴표로 감싸 넣는다.
+solution: |
+  print("불", "물", "흙", sep="-")

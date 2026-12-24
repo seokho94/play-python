@@ -1,0 +1,21 @@
+type: quiz
+title: f 하나
+goal: '코드를 한 줄만 바꿔 `이름: 루나`를 출력하라.'
+concept: |
+  따옴표 앞에 `f`를 붙이면 f-string이 되어 `{}` 안의 변수 값이 들어간다.
+starter_code: |
+  name = "루나"
+  print("이름: {name}")
+checks:
+- id: out
+  kind: output
+  expected: |
+    이름: 루나
+- id: change
+  kind: change
+  max_lines: 1
+hints:
+- 따옴표 바로 앞에 `f`를 붙인다.
+solution: |
+  name = "루나"
+  print(f"이름: {name}")

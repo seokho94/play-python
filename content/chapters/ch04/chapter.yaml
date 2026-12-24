@@ -2,3 +2,35 @@ title: 고대 문자 해독
 intro: |
   도서관 깊은 곳에서 고대 두루마리를 찾았다. 글자가 뒤집히고 기호가 섞여 있다.
   이번 장에서는 문자열의 길이를 재고, 잘라 내고, 바꾸고, 끼워 넣는다.
+lesson:
+- title: 길이와 인덱스
+  body: |
+    `len()`은 글자 수를 돌려준다. 각 글자는 번호(**인덱스**)로 꺼낸다. 번호는 0부터, `-1`은 마지막 글자다.
+  example: |
+    word = "마법사"
+    print(len(word))
+    print(word[0], word[-1])
+- title: 슬라이싱
+  body: |
+    `문자열[시작:끝]`은 시작부터 끝 **바로 앞**까지 자른다. 비우면 처음·끝까지다. 세 번째 값은 간격이다.
+  example: |
+    text = "abcdef"
+    print(text[1:4])
+    print(text[:3], text[3:])
+    print(text[::-1])
+- title: 메서드
+  body: |
+    문자열 뒤에 `.`을 찍고 부르는 함수를 **메서드**라고 한다. 원래 문자열은 바뀌지 않고 새 문자열을 돌려준다.
+  example: |
+    spell = "  Fire Ball  "
+    print(spell.strip())
+    print(spell.strip().upper())
+    print("a,b,c".replace(",", "-"))
+    print("물 불 흙".split())
+- title: f-string
+  body: |
+    따옴표 앞에 `f`를 붙이면 `{}` 안에 변수나 식의 값이 들어간다.
+  example: |
+    name = "루나"
+    level = 3
+    print(f"{name}의 레벨은 {level}이다")

@@ -1,0 +1,20 @@
+type: predict
+title: 바뀌지 않는 문자열
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  문자열 메서드는 원래 문자열을 바꾸지 않고 새 문자열을 돌려준다.
+starter_code: |
+  name = "mage"
+  name.upper()
+  print(name)
+choices:
+- |
+  MAGE
+- |
+  mage
+- |
+  Mage
+answer: 1
+explain: '`upper()`는 대문자로 바꾼 새 문자열을 돌려줄 뿐 `name`을 바꾸지 않는다. 결과를 쓰려면 `name = name.upper()`처럼 받아야 한다.'
+hints:
+- 둘째 줄의 결과를 어디에도 넣지 않았다.

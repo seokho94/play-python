@@ -1,0 +1,21 @@
+type: quiz
+title: 이름표 붙이기
+goal: '코드를 한 줄만 바꿔 `점수: 90`을 출력하라.'
+concept: |
+  숫자를 문자열과 `+`로 이으려면 `str()`로 먼저 바꾼다. 따옴표로 감싼 `"score"`는 변수가 아니라 글자다.
+starter_code: |
+  score = 90
+  print("점수: " + "score")
+checks:
+- id: out
+  kind: output
+  expected: |
+    점수: 90
+- id: change
+  kind: change
+  max_lines: 1
+hints:
+- '`"score"`의 따옴표를 빼고 `str()`로 감싼다.'
+solution: |
+  score = 90
+  print("점수: " + str(score))

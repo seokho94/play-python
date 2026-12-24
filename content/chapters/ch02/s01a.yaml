@@ -1,0 +1,23 @@
+type: predict
+title: 이름과 글자
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  따옴표 없이 쓴 이름은 변수다. 따옴표로 감싸면 그 글자 그대로인 문자열이다.
+starter_code: |
+  x = 7
+  print(x)
+  print("x")
+choices:
+- |
+  7
+  7
+- |
+  7
+  x
+- |
+  x
+  7
+answer: 1
+explain: 따옴표 없는 `x`는 변수라 값 7이 나오고, `"x"`는 글자 x 그대로다.
+hints:
+- 따옴표가 있는지 본다.

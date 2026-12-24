@@ -1,0 +1,22 @@
+type: predict
+title: 나누기는 실수
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `/`의 결과는 나누어떨어져도 실수(`float`)다.
+starter_code: |
+  print(7 / 2)
+  print(6 / 3)
+choices:
+- |
+  3
+  2
+- |
+  3.5
+  2
+- |
+  3.5
+  2.0
+answer: 2
+explain: '`/`는 언제나 실수를 만든다. 6을 3으로 나누어떨어져도 `2.0`이다.'
+hints:
+- '`/` 결과에는 소수점이 붙는다.'

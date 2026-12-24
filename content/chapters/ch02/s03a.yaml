@@ -1,0 +1,20 @@
+type: predict
+title: 바뀐 이름표
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  변수에 새 값을 대입하면 이전 값은 바뀐다. 오른쪽 식을 먼저 계산한 뒤 왼쪽 이름에 넣는다.
+starter_code: |
+  mana = 5
+  mana = mana + 2
+  print(mana)
+choices:
+- |
+  5
+- |
+  7
+- |
+  52
+answer: 1
+explain: 오른쪽 `mana + 2`를 먼저 계산해 7을 만든 뒤 `mana`에 다시 넣는다. `mana`는 숫자라 이어 붙이지 않고 더한다.
+hints:
+- 둘째 줄 오른쪽을 먼저 계산한다.

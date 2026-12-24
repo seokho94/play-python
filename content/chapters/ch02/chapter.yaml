@@ -2,3 +2,35 @@ title: 마법 재료 창고
 intro: |
   재료 창고에는 이름표가 붙은 상자가 가득하다. Python에서는 값에 이름표를 붙인 것을 **변수**라고 한다.
   이번 장에서는 변수를 만들고, 값의 종류(자료형)를 바꾸고, 입력을 받는다.
+lesson:
+- title: 변수와 대입
+  body: |
+    `이름 = 값`은 값에 이름표를 붙인다. 이것을 **대입**이라고 한다. 그 뒤에는 이름으로 값을 쓴다.
+  example: |
+    name = "루나"
+    mana = 10
+    print(name, mana)
+- title: 값 바꾸기와 +=
+  body: |
+    같은 이름에 다시 대입하면 값이 바뀐다. 오른쪽을 먼저 계산한다. `x = x + 1`은 `x += 1`로 줄여 쓴다.
+  example: |
+    mana = 10
+    mana = mana + 5
+    mana += 1
+    print(mana)
+- title: 자료형
+  body: |
+    값에는 종류(**자료형**)가 있다. 정수 `int`, 실수 `float`, 문자열 `str`, 참·거짓 `bool`. `type()`이 알려준다.
+  example: |
+    print(type(3))
+    print(type(3.5))
+    print(type("3"))
+    print(type(True))
+- title: 형 변환과 input
+  body: |
+    `int()`는 문자열을 정수로, `str()`은 값을 문자열로 바꾼다. `input()`은 입력 한 줄을 언제나 **문자열**로 돌려주므로 계산하려면 `int()`로 바꾼다.
+  example: |
+    text = "42"
+    number = int(text)
+    print(number + 1)
+    print("금화 " + str(number))

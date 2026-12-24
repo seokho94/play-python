@@ -2,3 +2,34 @@ title: 물약 계산
 intro: |
   물약 수업은 계산의 연속이다. 재료를 더하고, 나누고, 남는 것을 센다.
   이번 장에서는 연산자로 값을 계산하고 비교한다. 몇몇 스테이지는 **함수** 틀이 주어진다. `return` 뒤에 결과를 쓰면 판정이 여러 값으로 시험한다.
+lesson:
+- title: 산술 연산
+  body: |
+    `+`, `-`, `*`, `/`(나누기, 결과는 실수), `//`(몫), `%`(나머지), `**`(거듭제곱).
+  example: |
+    print(7 + 2, 7 - 2, 7 * 2)
+    print(7 / 2)
+    print(7 // 2, 7 % 2)
+    print(2 ** 3)
+- title: 우선순위와 괄호
+  body: |
+    곱하기·나누기는 더하기·빼기보다 먼저 계산한다. 먼저 계산할 부분은 괄호로 감싼다.
+  example: |
+    print(2 + 3 * 4)
+    print((2 + 3) * 4)
+- title: 비교
+  body: |
+    `<`, `<=`, `>`, `>=`, `==`(같다), `!=`(다르다)는 `True`나 `False`를 만든다. `=`는 대입이고 `==`가 비교다. 비교는 이어 쓸 수 있다.
+  example: |
+    print(3 < 5)
+    print(3 == 3.0)
+    print("물" != "불")
+    print(0 < 7 < 10)
+- title: and와 or
+  body: |
+    `and`는 양쪽이 모두 참일 때 참, `or`는 한쪽만 참이어도 참이다.
+  example: |
+    level = 5
+    has_wand = True
+    print(level >= 3 and has_wand)
+    print(level >= 10 or has_wand)

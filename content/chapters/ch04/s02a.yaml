@@ -1,0 +1,19 @@
+type: predict
+title: 첫 글자와 끝 글자
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  인덱스는 0부터 시작한다. `-1`은 마지막 글자다.
+starter_code: |
+  word = "마법사"
+  print(word[0], word[-1])
+choices:
+- |
+  법 사
+- |
+  마 사
+- |
+  마 법
+answer: 1
+explain: '`word[0]`은 첫 글자 `마`, `word[-1]`은 마지막 글자 `사`다.'
+hints:
+- 첫 글자의 번호는 1이 아니라 0이다.

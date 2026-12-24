@@ -1,0 +1,24 @@
+type: predict
+title: 위에서 아래로
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `print()`를 부를 때마다 한 줄이 출력된다. 코드는 위에서 아래로 한 줄씩 실행된다.
+starter_code: |
+  print("하나")
+  print("둘")
+  print("셋")
+choices:
+- |
+  하나 둘 셋
+- |
+  하나
+  둘
+  셋
+- |
+  셋
+  둘
+  하나
+answer: 1
+explain: '`print()`를 세 번 불렀으므로 세 줄이 위에서부터 차례로 나온다.'
+hints:
+- '`print()` 한 번에 한 줄이 나온다.'

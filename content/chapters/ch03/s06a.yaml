@@ -1,0 +1,21 @@
+type: quiz
+title: 둘 다 참
+goal: 빈칸 두 곳에 같은 연산자를 채워 `False`와 `True`를 차례로 출력하라.
+concept: |
+  `and`는 양쪽이 모두 참일 때만 참이다. `or`는 한쪽만 참이어도 참이다.
+starter_code: |
+  print(True ___ False)
+  print(True ___ True)
+checks:
+- id: out
+  kind: output
+  expected: |
+    False
+    True
+- id: blank
+  kind: blank
+hints:
+- 첫 줄이 `False`가 되려면 양쪽이 모두 참이어야 참인 연산자를 쓴다.
+solution: |
+  print(True and False)
+  print(True and True)

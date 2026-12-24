@@ -1,0 +1,23 @@
+type: predict
+title: 끝에 붙는 글자
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `print()`는 출력 끝에 줄바꿈을 붙인다. `end=""`면 아무것도 붙이지 않아 다음 출력이 같은 줄에 이어진다.
+starter_code: |
+  print("마", end="")
+  print("법")
+  print("사")
+choices:
+- |
+  마
+  법
+  사
+- |
+  마법사
+- |
+  마법
+  사
+answer: 2
+explain: 첫 `print()`는 끝에 줄바꿈 대신 빈 글자를 붙여 `법`이 같은 줄에 이어진다. 둘째 `print()`는 줄바꿈을 붙이므로 `사`는 다음 줄이다.
+hints:
+- '`end` 없이 부른 `print()`는 끝에 줄바꿈을 붙인다.'

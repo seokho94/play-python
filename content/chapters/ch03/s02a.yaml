@@ -1,0 +1,18 @@
+type: predict
+title: 몫과 나머지
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `//`는 몫, `%`는 나머지를 구한다.
+starter_code: |
+  print(17 // 5, 17 % 5)
+choices:
+- |
+  3.4 2
+- |
+  3 2
+- |
+  2 3
+answer: 1
+explain: 17을 5로 나누면 몫이 3, 나머지가 2다.
+hints:
+- 5 × 3 = 15다.

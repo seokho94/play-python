@@ -1,0 +1,20 @@
+type: quiz
+title: 한 줄을 두 줄로
+goal: 코드를 한 줄만 바꿔 `불꽃`과 `얼음`을 두 줄로 출력하라.
+concept: |
+  문자열 안의 `\n`은 줄바꿈이다. `print()` 한 번으로 여러 줄을 출력할 수 있다.
+starter_code: |
+  print("불꽃 얼음")
+checks:
+- id: out
+  kind: output
+  expected: |
+    불꽃
+    얼음
+- id: change
+  kind: change
+  max_lines: 1
+hints:
+- 두 낱말 사이의 공백을 `\n`으로 바꾼다.
+solution: |
+  print("불꽃\n얼음")

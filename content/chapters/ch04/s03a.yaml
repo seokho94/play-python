@@ -1,0 +1,18 @@
+type: predict
+title: 끝은 빼고
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `문자열[시작:끝]`은 시작 번호부터 끝 번호 바로 앞까지 자른다.
+starter_code: |
+  print("abcdef"[1:4])
+choices:
+- |
+  abcd
+- |
+  bcd
+- |
+  bcde
+answer: 1
+explain: 1번(b)부터 4번 바로 앞인 3번(d)까지라 `bcd`다.
+hints:
+- 끝 번호의 글자는 들어가지 않는다.

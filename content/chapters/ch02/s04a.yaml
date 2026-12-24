@@ -1,0 +1,22 @@
+type: quiz
+title: 줄여 쓰기
+goal: 빈칸을 채워 `15`를 출력하라.
+concept: |
+  `x = x + 3`은 `x += 3`으로 줄여 쓴다. `-=`, `*=`도 같다.
+starter_code: |
+  gold = 10
+  gold ___ 5
+  print(gold)
+checks:
+- id: out
+  kind: output
+  expected: |
+    15
+- id: blank
+  kind: blank
+hints:
+- 더해서 다시 넣는 연산자를 쓴다.
+solution: |
+  gold = 10
+  gold += 5
+  print(gold)

@@ -1,0 +1,18 @@
+type: quiz
+title: 거꾸로 읽기
+goal: 빈칸을 채워 `anam`을 출력하라.
+concept: |
+  슬라이싱의 세 번째 값은 간격이다. 간격이 `-1`이면 뒤에서부터 한 글자씩 읽는다.
+starter_code: |
+  print("mana"[::___])
+checks:
+- id: out
+  kind: output
+  expected: |
+    anam
+- id: blank
+  kind: blank
+hints:
+- 뒤에서부터 한 글자씩 읽는 간격을 넣는다.
+solution: |
+  print("mana"[::-1])

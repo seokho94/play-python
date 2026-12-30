@@ -1,0 +1,27 @@
+type: predict
+title: 참이 아니면
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `else:` 아래 줄은 `if` 조건이 거짓일 때 실행된다. `if`와 `else` 중 하나만 실행된다.
+starter_code: |
+  mana = 2
+  if mana >= 5:
+      print("불꽃")
+  else:
+      print("연기")
+  print("주문 끝")
+choices:
+- |
+  불꽃
+  주문 끝
+- |
+  불꽃
+  연기
+  주문 끝
+- |
+  연기
+  주문 끝
+answer: 2
+explain: '`mana >= 5`가 거짓이라 `else` 쪽 `연기`가 나온다. 마지막 줄은 들여 쓰지 않았으니 언제나 실행된다.'
+hints:
+- '`if`와 `else`가 둘 다 실행되는 일은 없다.'

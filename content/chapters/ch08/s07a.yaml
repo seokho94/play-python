@@ -1,0 +1,23 @@
+type: quiz
+title: 양쪽에 있는 것
+goal: 코드를 한 줄만 바꿔 두 집합에 모두 있는 것만 정렬해 출력하라.
+concept: |
+  집합끼리 `|`는 합집합(어느 한쪽에라도 있는 것), `&`는 교집합(둘 다 있는 것)이다.
+starter_code: |
+  a = {"달", "별", "해"}
+  b = {"별", "해", "구름"}
+  print(sorted(a | b))
+checks:
+- id: out
+  kind: output
+  expected: |
+    ['별', '해']
+- id: change
+  kind: change
+  max_lines: 1
+hints:
+- 연산자 하나만 바꾼다.
+solution: |
+  a = {"달", "별", "해"}
+  b = {"별", "해", "구름"}
+  print(sorted(a & b))

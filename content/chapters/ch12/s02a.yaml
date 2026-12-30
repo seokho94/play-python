@@ -1,0 +1,28 @@
+type: quiz
+title: 자기 자신
+goal: 빈칸을 채워 슬라임의 체력을 객체에 저장하라.
+concept: |
+  `__init__`의 첫 매개변수 `self`는 만들어지는 객체 자신이다. `self.속성 = 값`으로 객체에 값을 저장한다.
+starter_code: |
+  class Slime:
+      def __init__(self, hp):
+          ___.hp = hp
+
+  s = Slime(30)
+  print(s.hp)
+checks:
+- id: out
+  kind: output
+  expected: |
+    30
+- id: blank
+  kind: blank
+hints:
+- '`__init__`의 첫 매개변수 이름을 쓴다.'
+solution: |
+  class Slime:
+      def __init__(self, hp):
+          self.hp = hp
+
+  s = Slime(30)
+  print(s.hp)

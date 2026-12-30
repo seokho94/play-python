@@ -1,0 +1,20 @@
+type: quiz
+title: 최대공약수
+goal: 빈칸을 채워 12와 18의 최대공약수 `6`을 출력하라.
+concept: |
+  `math.gcd(a, b)`는 최대공약수(greatest common divisor)를 돌려준다.
+starter_code: |
+  import math
+  print(math.___(12, 18))
+checks:
+- id: out
+  kind: output
+  expected: |
+    6
+- id: blank
+  kind: blank
+hints:
+- 영어 이름의 머리글자 세 개다.
+solution: |
+  import math
+  print(math.gcd(12, 18))

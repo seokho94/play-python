@@ -1,0 +1,26 @@
+type: predict
+title: 끝은 빼고 세기
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `range(a, b)`는 a부터 b **바로 앞**까지의 수를 차례로 만든다. 반복 변수에 그 수가 하나씩 들어간다.
+starter_code: |
+  for i in range(2, 5):
+      print(i)
+choices:
+- |
+  2
+  3
+  4
+  5
+- |
+  3
+  4
+  5
+- |
+  2
+  3
+  4
+answer: 2
+explain: '`range(2, 5)`는 2, 3, 4를 만든다. 끝값 5는 들어가지 않는다.'
+hints:
+- 문자열 슬라이싱 `[2:5]`처럼 끝은 빠진다.

@@ -1,0 +1,41 @@
+type: quiz
+title: 물려받기
+goal: 코드를 한 줄만 바꿔 `Dog`가 `Animal`의 `eat`을 쓸 수 있게 하라.
+concept: |
+  `class 자식(부모):`로 쓰면 부모 클래스의 메서드를 그대로 물려받는다. 이것을 **상속**이라고 한다.
+starter_code: |
+  class Animal:
+      def eat(self):
+          print("냠냠")
+
+  class Dog:
+      def bark(self):
+          print("멍")
+
+  d = Dog()
+  d.bark()
+  d.eat()
+checks:
+- id: out
+  kind: output
+  expected: |
+    멍
+    냠냠
+- id: change
+  kind: change
+  max_lines: 1
+hints:
+- 지금은 `Dog`에 `eat`이 없어 `AttributeError`가 난다.
+- '`class Dog` 줄에 부모 클래스를 적는다.'
+solution: |
+  class Animal:
+      def eat(self):
+          print("냠냠")
+
+  class Dog(Animal):
+      def bark(self):
+          print("멍")
+
+  d = Dog()
+  d.bark()
+  d.eat()

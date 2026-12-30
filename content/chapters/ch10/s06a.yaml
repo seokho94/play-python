@@ -1,0 +1,28 @@
+type: predict
+title: 언제나 정리
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `else:`는 `try`에서 에러가 없었을 때만, `finally:`는 에러가 있든 없든 마지막에 실행된다.
+starter_code: |
+  try:
+      print(10 / 0)
+  except ZeroDivisionError:
+      print("나눌 수 없다")
+  else:
+      print("성공")
+  finally:
+      print("정리")
+choices:
+- |
+  나눌 수 없다
+  성공
+  정리
+- |
+  나눌 수 없다
+- |
+  나눌 수 없다
+  정리
+answer: 2
+explain: 0으로 나누어 에러가 났으니 `except`가 실행되고 `else`는 건너뛴다. `finally`는 언제나 실행된다.
+hints:
+- '`else`는 에러가 없을 때만 실행된다.'

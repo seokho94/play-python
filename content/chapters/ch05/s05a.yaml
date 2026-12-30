@@ -1,0 +1,30 @@
+type: quiz
+title: 둘 다 커야
+goal: 빈칸을 채워 `a`가 `b`와 `c`보다 모두 클 때만 `a가 가장 크다`를 출력하게 하라.
+concept: |
+  `and`는 양쪽이 모두 참일 때 참, `or`는 한쪽만 참이어도 참이다.
+starter_code: |
+  a = 7
+  b = 9
+  c = 3
+  if a > b ___ a > c:
+      print("a가 가장 크다")
+  else:
+      print("a가 가장 크지 않다")
+checks:
+- id: out
+  kind: output
+  expected: |
+    a가 가장 크지 않다
+- id: blank
+  kind: blank
+hints:
+- '`a > b`는 거짓, `a > c`는 참이다. 둘 다 참이어야 하는 연산자를 고른다.'
+solution: |
+  a = 7
+  b = 9
+  c = 3
+  if a > b and a > c:
+      print("a가 가장 크다")
+  else:
+      print("a가 가장 크지 않다")

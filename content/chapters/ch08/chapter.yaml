@@ -2,3 +2,41 @@ title: 마법 상점 장부
 intro: |
   학교 앞 마법 상점의 장부를 맡았다. 물건 이름으로 가격과 재고를 찾아야 한다.
   이름(키)으로 값을 찾는 상자가 **딕셔너리**, 중복 없이 모으는 상자가 **집합**이다.
+lesson:
+- title: 딕셔너리와 키
+  body: |
+    중괄호 `{}` 안에 `키: 값`을 쉼표로 나눠 쓰면 **딕셔너리**다. 번호 대신 키로 값을 꺼낸다.
+  example: |
+    price = {"물약": 300, "망토": 500}
+    print(price["망토"])
+    print(len(price))
+- title: 값 바꾸기와 get
+  body: |
+    `딕셔너리[키] = 값`은 키가 있으면 바꾸고 없으면 새로 넣는다. 없는 키를 `[]`로 꺼내면 `KeyError`다. `get(키, 기본값)`은 없을 때 기본값을 돌려준다. `키 in 딕셔너리`로 있는지 확인한다.
+  example: |
+    stock = {"물약": 3}
+    stock["물약"] += 2
+    stock["모자"] = 1
+    print(stock)
+    print(stock.get("망토", 0))
+    print("망토" in stock)
+- title: 딕셔너리 돌기
+  body: |
+    `for 키 in 딕셔너리:`는 키를 꺼낸다. `items()`를 쓰면 `(키, 값)`을 함께 꺼낸다. 처음 보는 키를 셀 때는 `get(키, 0) + 1`을 쓴다.
+  example: |
+    stock = {"물약": 3, "망토": 1}
+    for name, n in stock.items():
+        print(name, n)
+    count = {}
+    for w in ["불", "물", "불"]:
+        count[w] = count.get(w, 0) + 1
+    print(count)
+- title: 집합
+  body: |
+    `set()`은 중복을 없앤 **집합**을 만든다. 순서가 없으므로 출력할 때는 `sorted()`로 정렬한다. `&`는 교집합, `|`는 합집합, `-`는 차집합이다.
+  example: |
+    a = set(["달", "별", "별", "해"])
+    b = {"별", "구름"}
+    print(len(a))
+    print(sorted(a & b))
+    print(sorted(a | b))

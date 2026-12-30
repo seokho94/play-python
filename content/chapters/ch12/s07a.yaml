@@ -1,0 +1,30 @@
+type: predict
+title: 자식이 먼저
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  자식 클래스에 부모와 같은 이름의 메서드를 쓰면 자식 객체에서는 자식의 것이 쓰인다. 부모 객체는 그대로 부모의 것을 쓴다.
+starter_code: |
+  class Bird:
+      def sound(self):
+          return "짹"
+
+  class Owl(Bird):
+      def sound(self):
+          return "부엉"
+
+  print(Bird().sound())
+  print(Owl().sound())
+choices:
+- |
+  짹
+  짹
+- |
+  짹
+  부엉
+- |
+  부엉
+  부엉
+answer: 1
+explain: '`Owl`은 `sound`를 다시 써서 `부엉`을 돌려준다. `Bird` 객체는 바뀌지 않아 `짹`이다.'
+hints:
+- 자식이 메서드를 다시 써도 부모 클래스는 바뀌지 않는다.

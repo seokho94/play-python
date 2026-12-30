@@ -2,3 +2,48 @@ title: 고장 난 주문서
 intro: |
   도서관에서 낡은 주문서 더미를 찾았다. 하나같이 어딘가 고장 나 있다.
   이번 장에서는 에러 메시지를 읽고, 버그를 찾아 고치고, `try`로 에러에 대비한다.
+lesson:
+- title: 에러 메시지 읽기
+  body: |
+    에러가 나면 에러 탭에 줄 번호, 에러 종류, 메시지가 나온다. 자주 보는 것은 `NameError`(없는 이름), `TypeError`(맞지 않는 자료형), `IndexError`(넘친 인덱스), `KeyError`(없는 키), `ValueError`(바꿀 수 없는 값)다. 예제의 주석을 풀고 실행해 에러를 직접 본다.
+  example: |
+    items = ["지팡이", "망토"]
+    print(items[len(items) - 1])
+    # print(items[len(items)])
+    # print("점수: " + 10)
+- title: try와 except
+  body: |
+    `try:` 아래에서 에러가 나면 그 뒤 줄은 건너뛰고 `except 에러종류:` 아래가 실행된다. 프로그램은 멈추지 않는다. 에러 종류를 정확히 쓰면 그 에러만 잡는다.
+  example: |
+    for text in ["12", "열"]:
+        try:
+            n = int(text)
+            print("숫자", n)
+        except ValueError:
+            print("숫자가 아니다:", text)
+- title: else와 finally
+  body: |
+    `else:`는 `try`에서 에러가 없었을 때만, `finally:`는 에러가 있든 없든 마지막에 실행된다.
+  example: |
+    for b in [2, 0]:
+        try:
+            r = 10 / b
+        except ZeroDivisionError:
+            print("0으로 나눌 수 없다")
+        else:
+            print("결과", r)
+        finally:
+            print("정리")
+- title: raise
+  body: |
+    `raise 에러종류("메시지")`는 직접 에러를 일으킨다. 잘못된 값이 들어왔을 때 조용히 넘어가지 않게 한다. `except ValueError as e:`로 잡으면 `e`에 메시지가 들어 있다.
+  example: |
+    def check_age(age):
+        if age < 0:
+            raise ValueError("나이는 음수일 수 없다")
+        return age
+
+    try:
+        check_age(-1)
+    except ValueError as e:
+        print("잡았다:", e)

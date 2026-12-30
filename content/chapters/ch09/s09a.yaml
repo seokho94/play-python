@@ -1,0 +1,23 @@
+type: predict
+title: 길이순 정렬
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `sorted`의 `key`에 함수를 주면 그 함수가 돌려준 값을 기준으로 정렬한다. `lambda w: len(w)`는 글자 수를 돌려주는 짧은 함수다.
+starter_code: |
+  words = ["바나나", "귤", "사과"]
+  print(sorted(words))
+  print(sorted(words, key=lambda w: len(w)))
+choices:
+- |
+  ['귤', '바나나', '사과']
+  ['귤', '바나나', '사과']
+- |
+  ['바나나', '귤', '사과']
+  ['귤', '사과', '바나나']
+- |
+  ['귤', '바나나', '사과']
+  ['귤', '사과', '바나나']
+answer: 2
+explain: '`key` 없이는 가나다순이라 `귤, 바나나, 사과`다. `key=lambda w: len(w)`는 글자 수 1, 2, 3 순서로 `귤, 사과, 바나나`가 된다.'
+hints:
+- 둘째 줄은 글자 수가 기준이다.

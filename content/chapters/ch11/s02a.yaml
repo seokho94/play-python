@@ -1,0 +1,21 @@
+type: quiz
+title: 모듈 이름 없이
+goal: 코드를 한 줄만 바꿔 49의 제곱근 `7.0`을 출력하라.
+concept: |
+  `from 모듈 import 이름`으로 불러오면 모듈 이름 없이 바로 쓴다. 이때 모듈 이름 자체는 불러오지 않아서 `math.`을 붙이면 `NameError`다.
+starter_code: |
+  from math import sqrt
+  print(math.sqrt(49))
+checks:
+- id: out
+  kind: output
+  expected: |
+    7.0
+- id: change
+  kind: change
+  max_lines: 1
+hints:
+- '`from math import sqrt`는 `sqrt`만 불러온다.'
+solution: |
+  from math import sqrt
+  print(sqrt(49))

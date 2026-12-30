@@ -1,0 +1,26 @@
+type: predict
+title: 보여주기와 돌려주기
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `print`는 화면에 보여줄 뿐 값을 돌려주지 않는다. `return`이 없는 함수를 부른 결과는 `None`(값 없음)이다.
+starter_code: |
+  def double(n):
+      print(n * 2)
+
+  result = double(4)
+  print(result)
+choices:
+- |
+  8
+  8
+- |
+  8
+  None
+- |
+  8
+- |
+  None
+answer: 1
+explain: '`double(4)`가 `8`을 출력하지만 돌려주는 값은 없어서 `result`는 `None`이다.'
+hints:
+- 함수가 `return`으로 돌려준 값만 `result`에 들어간다.

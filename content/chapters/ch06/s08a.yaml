@@ -1,0 +1,26 @@
+type: quiz
+title: 두 배로 늘리기
+goal: 코드를 한 줄만 바꿔 1에서 시작해 두 배씩 늘렸을 때 처음으로 20 이상이 되는 수를 출력하라.
+concept: |
+  `while`은 조건이 거짓이 될 때까지 값을 바꾸며 반복한다. 반복할 때마다 값이 어떻게 바뀌는지가 결과를 정한다.
+starter_code: |
+  k = 1
+  while k < 20:
+      k = k + 2
+  print(k)
+checks:
+- id: out
+  kind: output
+  expected: |
+    32
+- id: change
+  kind: change
+  max_lines: 1
+hints:
+- 1, 2, 4, 8, 16, 32 순서로 늘어나야 한다.
+- 더하기가 아니라 곱하기다.
+solution: |
+  k = 1
+  while k < 20:
+      k = k * 2
+  print(k)

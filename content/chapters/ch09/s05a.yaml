@@ -1,0 +1,28 @@
+type: quiz
+title: 돌려주지 않는 주문
+goal: 코드를 한 줄만 바꿔 두 넓이의 합 `26`을 출력하라.
+concept: |
+  함수의 결과를 계산에 쓰려면 `return`으로 돌려줘야 한다. `print`만 하면 결과는 `None`이다.
+starter_code: |
+  def area(w, h):
+      print(w * h)
+
+  total = area(2, 3) + area(4, 5)
+  print(total)
+checks:
+- id: out
+  kind: output
+  expected: |
+    26
+- id: change
+  kind: change
+  max_lines: 1
+hints:
+- 지금은 `None + None`을 계산하다 에러가 난다.
+- 함수 몸통에서 `print`를 `return`으로 바꾼다.
+solution: |
+  def area(w, h):
+      return w * h
+
+  total = area(2, 3) + area(4, 5)
+  print(total)

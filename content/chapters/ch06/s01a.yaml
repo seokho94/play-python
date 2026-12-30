@@ -1,0 +1,29 @@
+type: predict
+title: 몇 번 반복하나
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `for _ in range(n):` 아래 들여 쓴 줄만 n번 반복한다. 들여 쓰지 않은 줄은 반복이 끝난 뒤 한 번 실행된다.
+starter_code: |
+  for _ in range(3):
+      print("걸음")
+  print("도착")
+choices:
+- |
+  걸음
+  도착
+  걸음
+  도착
+  걸음
+  도착
+- |
+  걸음
+  걸음
+  걸음
+  도착
+- |
+  걸음
+  도착
+answer: 1
+explain: 들여 쓴 `print("걸음")`만 세 번 반복한다. `도착`은 반복이 끝난 뒤 한 번 나온다.
+hints:
+- 반복되는 줄은 들여 쓴 줄뿐이다.

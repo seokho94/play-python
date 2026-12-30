@@ -1,0 +1,27 @@
+type: quiz
+title: 기본 공격력
+goal: 빈칸을 채워 인자 없이 부르면 공격력 10을 쓰게 하라.
+concept: |
+  매개변수에 `=값`을 쓰면 **기본값**이 된다. 부를 때 생략하면 기본값을 쓴다.
+starter_code: |
+  def attack(power=___):
+      return power * 2
+
+  print(attack())
+  print(attack(5))
+checks:
+- id: out
+  kind: output
+  expected: |
+    20
+    10
+- id: blank
+  kind: blank
+hints:
+- '`attack()`이 20을 돌려주려면 `power`가 얼마여야 하는지 계산한다.'
+solution: |
+  def attack(power=10):
+      return power * 2
+
+  print(attack())
+  print(attack(5))

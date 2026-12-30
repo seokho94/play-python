@@ -2,3 +2,45 @@ title: 마법 도구 가방
 intro: |
   견습 마법사의 가방에는 도구가 여러 개 들어 있다. 값 여러 개를 순서대로 담는 상자가 **리스트**다.
   이번 장에서는 리스트에 넣고, 빼고, 꺼내고, 정렬한다. 바꿀 수 없는 묶음인 **튜플**도 다룬다.
+lesson:
+- title: 리스트와 인덱스
+  body: |
+    대괄호 `[]` 안에 값을 쉼표로 나눠 쓰면 **리스트**다. 문자열처럼 인덱스(0부터, `-1`은 마지막)와 슬라이싱으로 꺼낸다.
+  example: |
+    tools = ["지팡이", "망토", "모자"]
+    print(tools[0], tools[-1])
+    print(tools[:2])
+- title: 넣고 빼고 확인하기
+  body: |
+    `append(값)`은 끝에 넣고 `remove(값)`은 처음 찾은 값 하나를 뺀다. 둘 다 리스트를 직접 바꾼다. `값 in 리스트`는 있는지, `len()`은 개수다.
+  example: |
+    bag = ["열쇠"]
+    bag.append("물약")
+    bag.remove("열쇠")
+    print(bag, len(bag))
+    print("물약" in bag)
+- title: for 값 in 리스트
+  body: |
+    `for 값 in 리스트:`는 리스트의 값을 앞에서부터 하나씩 꺼내 반복한다. 번호가 필요 없으면 `range`보다 짧다.
+  example: |
+    prices = [300, 500, 200]
+    total = 0
+    for p in prices:
+        total += p
+    print(total)
+- title: sorted와 리스트 컴프리헨션
+  body: |
+    `sorted(리스트)`는 정렬한 **새 리스트**를 돌려주고 원래 리스트는 그대로 둔다. `[식 for 변수 in 반복]`은 반복하며 식의 값을 모아 리스트를 만든다.
+  example: |
+    nums = [3, 1, 2]
+    print(sorted(nums), nums)
+    print(sorted(nums, reverse=True))
+    print([n * 10 for n in nums])
+- title: 튜플
+  body: |
+    소괄호 `()`로 묶은 값은 **튜플**이다. 리스트처럼 꺼내지만 바꿀 수 없다. 쉼표 대입으로 한 번에 푼다.
+  example: |
+    pos = (4, 3)
+    x, y = pos
+    print(x, y)
+    print(pos[0] * pos[1])

@@ -1,0 +1,26 @@
+type: predict
+title: 처음 참인 하나
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `elif`는 앞 조건이 거짓일 때만 확인한다. 위에서부터 처음 참인 블록 하나만 실행되고 나머지는 건너뛴다.
+starter_code: |
+  score = 85
+  if score >= 60:
+      print("통과")
+  elif score >= 80:
+      print("우수")
+  else:
+      print("재시험")
+choices:
+- |
+  통과
+- |
+  우수
+- |
+  통과
+  우수
+answer: 0
+explain: '`score >= 60`이 먼저 참이 되어 `통과`만 나온다. 그 뒤 `elif`는 확인하지 않는다. 큰 기준을 먼저 써야 `우수`가 나온다.'
+hints:
+- 조건은 위에서부터 차례로 확인한다.
+- 처음 참이 된 블록 뒤의 `elif`·`else`는 보지 않는다.

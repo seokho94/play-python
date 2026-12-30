@@ -1,0 +1,26 @@
+type: predict
+title: 에러가 나면 건너뛴다
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `try:` 안에서 에러가 나면 그 뒤 줄은 실행하지 않고 바로 `except` 아래로 간다. 그다음 줄부터는 이어서 실행된다.
+starter_code: |
+  try:
+      n = int("열")
+      print("변환 성공")
+  except ValueError:
+      print("숫자가 아니다")
+  print("끝")
+choices:
+- |
+  변환 성공
+  숫자가 아니다
+  끝
+- |
+  숫자가 아니다
+  끝
+- |
+  숫자가 아니다
+answer: 1
+explain: '`int("열")`에서 `ValueError`가 나서 `변환 성공`은 건너뛴다. `except`가 에러를 잡았으니 프로그램은 멈추지 않고 `끝`이 나온다.'
+hints:
+- 에러가 난 줄 바로 다음 줄은 실행되지 않는다.

@@ -1,0 +1,24 @@
+type: predict
+title: 가능한 모든 순서
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `permutations(리스트)`는 원소를 한 번씩 써서 만들 수 있는 모든 순서를 튜플로 하나씩 만든다. `list()`로 바꾸면 개수를 셀 수 있다.
+starter_code: |
+  from itertools import permutations
+  orders = list(permutations(["불", "물", "흙"]))
+  print(len(orders))
+  print(orders[0])
+choices:
+- |
+  3
+  ('불', '물', '흙')
+- |
+  6
+  ('불', '물', '흙')
+- |
+  9
+  ('불', '불', '불')
+answer: 1
+explain: 세 개를 줄 세우는 방법은 3 × 2 × 1 = 6가지다. 첫 순서는 원래 순서 그대로다. 같은 원소를 두 번 쓰지 않는다.
+hints:
+- 첫 자리 3가지, 둘째 자리 2가지, 셋째 자리 1가지다.

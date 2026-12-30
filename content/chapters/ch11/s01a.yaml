@@ -1,0 +1,23 @@
+type: predict
+title: 수학 주문책 펼치기
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `import math`로 불러오고 `math.이름`으로 쓴다. `math.sqrt()`는 제곱근을 실수로, `math.floor()`는 내린 정수를 돌려준다.
+starter_code: |
+  import math
+  print(math.sqrt(16))
+  print(math.floor(3.7))
+choices:
+- |
+  4
+  3
+- |
+  4.0
+  4
+- |
+  4.0
+  3
+answer: 2
+explain: '`sqrt`는 언제나 실수를 돌려줘서 `4.0`이다. `floor`는 내림이라 3.7은 `3`이 된다.'
+hints:
+- '`math.sqrt(9)`는 `3.0`이다.'

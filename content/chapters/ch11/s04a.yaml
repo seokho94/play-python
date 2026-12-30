@@ -1,0 +1,24 @@
+type: predict
+title: 개수 세는 상자
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `Counter(리스트)`는 값마다 개수를 센다. `c[값]`은 그 값의 개수, `most_common(n)`은 많은 순서로 `(값, 개수)` n개를 리스트로 돌려준다.
+starter_code: |
+  from collections import Counter
+  c = Counter(["불", "물", "불", "흙", "불"])
+  print(c["불"])
+  print(c.most_common(1))
+choices:
+- |
+  3
+  [('불', 3)]
+- |
+  3
+  ['불']
+- |
+  1
+  [('불', 3)]
+answer: 0
+explain: '`불`이 세 번 나와 `c["불"]`은 3이다. `most_common(1)`은 `(값, 개수)` 튜플 하나를 담은 리스트다.'
+hints:
+- '`most_common`은 개수도 함께 돌려준다.'

@@ -1,0 +1,23 @@
+type: predict
+title: 몇 번째 도구
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  리스트도 문자열처럼 인덱스로 꺼낸다. 첫 번째가 0, 마지막이 -1이다.
+starter_code: |
+  tools = ["지팡이", "망토", "모자"]
+  print(tools[1])
+  print(tools[-1])
+choices:
+- |
+  지팡이
+  모자
+- |
+  망토
+  모자
+- |
+  망토
+  지팡이
+answer: 1
+explain: 인덱스는 0부터라 `tools[1]`은 두 번째 `망토`다. `-1`은 마지막 `모자`다.
+hints:
+- '`tools[0]`이 `지팡이`다.'

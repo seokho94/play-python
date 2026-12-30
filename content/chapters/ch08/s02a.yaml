@@ -1,0 +1,23 @@
+type: quiz
+title: 없으면 기본값
+goal: 빈칸을 채워 없는 물건의 재고를 `0`으로 출력하라.
+concept: |
+  `get(키, 기본값)`은 키가 있으면 그 값을, 없으면 기본값을 돌려준다. 없는 키를 `[]`로 꺼내면 `KeyError`가 난다.
+starter_code: |
+  stock = {"물약": 3}
+  print(stock["물약"])
+  print(stock.get("망토", ___))
+checks:
+- id: out
+  kind: output
+  expected: |
+    3
+    0
+- id: blank
+  kind: blank
+hints:
+- '`망토`가 없을 때 돌려줄 값을 넣는다.'
+solution: |
+  stock = {"물약": 3}
+  print(stock["물약"])
+  print(stock.get("망토", 0))

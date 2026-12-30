@@ -1,0 +1,28 @@
+type: predict
+title: 바뀌는 체력
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  메서드 안에서 `self.속성`을 바꾸면 객체의 상태가 바뀐다. 메서드를 부를 때마다 바뀐 값에서 이어진다.
+starter_code: |
+  class Slime:
+      def __init__(self):
+          self.hp = 10
+
+      def hit(self):
+          self.hp -= 3
+
+  s = Slime()
+  s.hit()
+  s.hit()
+  print(s.hp)
+choices:
+- |
+  10
+- |
+  7
+- |
+  4
+answer: 2
+explain: 처음 10에서 `hit()`을 두 번 불러 3씩 두 번 줄어 4가 된다.
+hints:
+- '`hit()`이 몇 번 불렸는지 센다.'

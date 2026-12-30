@@ -1,0 +1,23 @@
+type: predict
+title: 딕셔너리를 돌면
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `for k in 딕셔너리:`는 **키**를 하나씩 꺼낸다. 값까지 함께 꺼내려면 `items()`를 쓴다.
+starter_code: |
+  d = {"물약": 3, "망토": 1}
+  for k in d:
+      print(k)
+choices:
+- |
+  3
+  1
+- |
+  ('물약', 3)
+  ('망토', 1)
+- |
+  물약
+  망토
+answer: 2
+explain: 딕셔너리를 그대로 돌면 키만 나온다. 값은 `d[k]`로 꺼내거나 `d.items()`로 함께 꺼낸다.
+hints:
+- '`in 딕셔너리`가 키를 확인하는 것과 같다.'

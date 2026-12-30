@@ -2,3 +2,43 @@ title: 마법 도서관
 intro: |
   도서관에는 이미 누군가 만들어 둔 주문책이 가득하다. Python에서는 이런 책을 **모듈**이라고 하고, `import`로 빌려 쓴다.
   이번 장에서는 `math`, `random`, `collections`, `string`, `itertools` 모듈을 쓴다.
+lesson:
+- title: import
+  body: |
+    누군가 만들어 둔 코드 묶음을 **모듈**이라고 한다. `import 모듈`로 불러오고 `모듈.이름`으로 쓴다. `math`에는 제곱근 `sqrt`, 원주율 `pi`, 최대공약수 `gcd`가 있다.
+  example: |
+    import math
+    print(math.sqrt(16))
+    print(round(math.pi, 2))
+    print(math.gcd(12, 18))
+- title: from ... import
+  body: |
+    `from 모듈 import 이름`으로 불러오면 모듈 이름 없이 바로 쓴다. 이때 `math.`처럼 모듈 이름을 붙이면 `NameError`다. `ceil`은 올림, `floor`는 내림이다.
+  example: |
+    from math import ceil, floor
+    print(ceil(3.2))
+    print(floor(3.7))
+- title: random과 시드
+  body: |
+    `random.randint(a, b)`는 a 이상 b 이하 정수, `random.choice(리스트)`는 리스트에서 하나를 무작위로 고른다. `random.seed(값)`으로 시드를 정하면 실행할 때마다 같은 순서로 나온다.
+  example: |
+    import random
+    random.seed(7)
+    print(random.randint(1, 6))
+    print(random.choice(["불", "물", "흙"]))
+- title: collections.Counter
+  body: |
+    `Counter(리스트)`는 값마다 개수를 센다. `c[값]`은 개수, `most_common(n)`은 많은 순서로 `(값, 개수)` n개다.
+  example: |
+    from collections import Counter
+    c = Counter(["불", "물", "불", "흙", "불"])
+    print(c["불"], c["바람"])
+    print(c.most_common(2))
+- title: itertools.permutations
+  body: |
+    `permutations(리스트)`는 원소를 한 번씩 써서 만들 수 있는 모든 순서를 튜플로 만든다. `list()`로 바꿔 개수를 센다. 문자열 상수는 `string` 모듈에 있다(`string.ascii_lowercase`).
+  example: |
+    from itertools import permutations
+    orders = list(permutations([1, 2, 3]))
+    print(len(orders))
+    print(orders[:2])

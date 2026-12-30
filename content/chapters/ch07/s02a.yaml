@@ -1,0 +1,22 @@
+type: predict
+title: 바뀐 가방
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `append(값)`은 리스트 끝에 넣는다. `remove(값)`은 앞에서부터 **처음 찾은 값 하나**만 뺀다. 둘 다 리스트를 직접 바꾼다.
+starter_code: |
+  bag = ["열쇠"]
+  bag.append("물약")
+  bag.append("열쇠")
+  bag.remove("열쇠")
+  print(bag)
+choices:
+- |
+  ['물약']
+- |
+  ['물약', '열쇠']
+- |
+  ['열쇠', '물약']
+answer: 1
+explain: '`append` 두 번으로 `[''열쇠'', ''물약'', ''열쇠'']`가 된다. `remove`는 맨 앞 `열쇠` 하나만 빼서 `[''물약'', ''열쇠'']`가 남는다.'
+hints:
+- '`remove`는 같은 값을 모두 빼지 않는다.'

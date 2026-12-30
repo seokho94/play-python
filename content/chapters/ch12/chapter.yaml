@@ -2,3 +2,71 @@ title: 마법 생물 연구소
 intro: |
   졸업 과제로 마법 생물 연구소를 맡았다. 생물마다 이름, 체력, 할 줄 아는 동작이 있다.
   값과 동작을 한 묶음으로 만드는 설계도가 **클래스**, 설계도로 만든 하나하나가 **객체**다.
+lesson:
+- title: 클래스와 객체
+  body: |
+    `class 이름:`은 설계도를 만들고, `이름()`은 설계도로 **객체**를 하나 만든다. 객체마다 속성(`객체.속성`)을 따로 갖는다. 내용이 없는 블록에는 `pass`를 쓴다.
+  example: |
+    class Box:
+        pass
+
+    a = Box()
+    b = Box()
+    a.color = "빨강"
+    b.color = "파랑"
+    print(a.color, b.color)
+- title: __init__과 self
+  body: |
+    `__init__`은 객체를 만들 때 자동으로 불린다. 첫 매개변수 `self`는 만들어지는 객체 자신이고, `self.속성 = 값`으로 저장한다.
+  example: |
+    class Slime:
+        def __init__(self, name, hp):
+            self.name = name
+            self.hp = hp
+
+    s = Slime("초록 슬라임", 30)
+    print(s.name, s.hp)
+- title: 메서드와 상태
+  body: |
+    클래스 안의 함수를 **메서드**라고 한다. 첫 매개변수는 늘 `self`이고 `객체.메서드()`로 부른다. 메서드에서 `self.속성`을 바꾸면 객체의 상태가 바뀐다.
+  example: |
+    class Slime:
+        def __init__(self):
+            self.hp = 10
+
+        def hit(self, power):
+            self.hp -= power
+
+    s = Slime()
+    s.hit(3)
+    s.hit(4)
+    print(s.hp)
+- title: __str__
+  body: |
+    객체를 그냥 출력하면 `<__main__.Slime object at 0x...>`처럼 나온다. `__str__`이 돌려주는 문자열이 `print`와 `str()`에 쓰인다.
+  example: |
+    class Slime:
+        def __init__(self, hp):
+            self.hp = hp
+
+        def __str__(self):
+            return f"슬라임(체력 {self.hp})"
+
+    print(Slime(30))
+- title: 상속, 오버라이딩, super
+  body: |
+    `class 자식(부모):`는 부모의 메서드를 물려받는다(**상속**). 같은 이름의 메서드를 다시 쓰면 자식 것이 쓰인다(**오버라이딩**). `super().메서드()`는 부모의 메서드를 부른다.
+  example: |
+    class Animal:
+        def __init__(self, name):
+            self.name = name
+
+        def sound(self):
+            return "..."
+
+    class Owl(Animal):
+        def sound(self):
+            return "부엉"
+
+    for a in [Animal("돌"), Owl("올빼미")]:
+        print(a.name, a.sound())

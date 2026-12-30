@@ -1,0 +1,24 @@
+type: predict
+title: 정렬은 새 리스트
+goal: 코드를 실행하면 무엇이 출력될지 골라라.
+concept: |
+  `sorted(리스트)`는 정렬한 **새 리스트**를 돌려준다. 원래 리스트는 바뀌지 않는다.
+starter_code: |
+  nums = [3, 1, 2]
+  new = sorted(nums)
+  print(nums)
+  print(new)
+choices:
+- |
+  [1, 2, 3]
+  [1, 2, 3]
+- |
+  [3, 1, 2]
+  [1, 2, 3]
+- |
+  [3, 1, 2]
+  [3, 2, 1]
+answer: 1
+explain: '`sorted`는 새 리스트를 만들어 `new`에 담는다. `nums`는 처음 순서 그대로다.'
+hints:
+- '`append`처럼 리스트를 직접 바꾸는지, 새 값을 돌려주는지 생각한다.'

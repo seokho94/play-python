@@ -2,7 +2,14 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { RunResult, SubmissionResult } from "../api/types";
 import { check, result, runResult } from "../test/fixtures";
-import { CALL_HINT_MESSAGE, EMPTY_MESSAGE, RUN_JUDGE_MESSAGE, RUN_ONLY_MESSAGE, ResultPanel } from "./ResultPanel";
+import {
+  CALL_HINT_MESSAGE,
+  EMPTY_MESSAGE,
+  MISCONCEPTION_TITLE,
+  RUN_JUDGE_MESSAGE,
+  RUN_ONLY_MESSAGE,
+  ResultPanel,
+} from "./ResultPanel";
 
 const submitted = (r: SubmissionResult) => ({ kind: "submit" as const, attempt: 1, result: r });
 const ran = (r: RunResult) => ({ kind: "run" as const, attempt: 1, result: r });
@@ -174,5 +181,54 @@ describe("ResultPanel 실행만(M20 예측 스테이지)", () => {
     rerender(<ResultPanel outcome={ran(runResult())} runOnly />);
     expect(screen.getByRole("tab", { name: "출력" })).toBeTruthy();
     expect(screen.queryByRole("tab", { name: "판정" })).toBeNull();
+  });
+});
+
+describe("ResultPanel 오개념(M23)", () => {
+  const sortAssign = {
+    key: "mutating-assign",
+    title: "리스트 메서드의 결과를 다시 받았다",
+    explain: "`sort()`는 `None`을 돌려준다.",
+    hint: "메서드만 부른다.",
+    line: 2,
+  };
+
+  it("실행 결과에 오개념이 있으면 출력 탭 위에 제목·줄·설명·힌트를 보인다", () => {
+    render(<ResultPanel outcome={ran(runResult({ stdout: "None\n", misconceptions: [sortAssign] }))} />);
+    expect(screen.getByRole("tab", { name: "출력" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByText(MISCONCEPTION_TITLE)).toBeTruthy();
+    expect(screen.getByText("리스트 메서드의 결과를 다시 받았다")).toBeTruthy();
+    expect(screen.getByText(/2번째 줄/)).toBeTruthy();
+    expect(screen.getByText("sort()").tagName).toBe("CODE");
+    expect(screen.getByText(/힌트: 메서드만 부른다/)).toBeTruthy();
+  });
+
+  it("탭을 바꿔도 보이고 처음 탭은 그대로다", () => {
+    render(
+      <ResultPanel
+        outcome={submitted(
+          result({ passed: false, stars: 0, checks: [check({ passed: false })], misconceptions: [sortAssign] }),
+        )}
+      />,
+    );
+    expect(screen.getByRole("tab", { name: "판정" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByText(MISCONCEPTION_TITLE)).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "출력" }));
+    expect(screen.getByText(MISCONCEPTION_TITLE)).toBeTruthy();
+  });
+
+  it("오개념이 없거나 필드가 없는 옛 기록이면 상자를 그리지 않는다", () => {
+    const { container, rerender } = render(<ResultPanel outcome={ran(runResult({ misconceptions: [] }))} />);
+    expect(container.querySelector(".misconceptions")).toBeNull();
+    rerender(<ResultPanel outcome={ran(runResult())} />);
+    expect(container.querySelector(".misconceptions")).toBeNull();
+  });
+
+  it("줄 번호가 없으면 줄 표시를 빼고, 여러 개를 순서대로 보인다", () => {
+    const second = { ...sortAssign, key: "or-constant", title: "or 뒤에 값만 썼다", line: null };
+    render(<ResultPanel outcome={ran(runResult({ misconceptions: [sortAssign, second] }))} />);
+    const titles = screen.getAllByText(/리스트 메서드|or 뒤에/).map((e) => e.textContent);
+    expect(titles).toEqual(["리스트 메서드의 결과를 다시 받았다", "or 뒤에 값만 썼다"]);
+    expect(screen.getAllByText(/번째 줄/)).toHaveLength(1);
   });
 });

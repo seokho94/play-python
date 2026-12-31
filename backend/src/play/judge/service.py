@@ -58,6 +58,7 @@ class RunResult(BaseModel):
     stderr: str = ""
     error: ExecError | None = None
     error_guide: dict[str, Any] | None = None  # M2(errors.yaml)
+    misconceptions: list[dict[str, Any]] = Field(default_factory=list)  # M23
     events: list[dict[str, Any]] | None = None  # 캐릭터 조작형: 서버 재적용 이벤트
     game: dict[str, Any] | None = None  # 캐릭터 조작형: 최종 상태 요약
     duration_ms: int = 0

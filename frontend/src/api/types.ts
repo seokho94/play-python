@@ -169,6 +169,11 @@ export interface ErrorGuide {
   hint: string;
 }
 
+/** 알아본 오개념(M23). 실행과 통과 못한 제출에만 온다 */
+export interface Misconception extends ErrorGuide {
+  line: number | null;
+}
+
 /** 서버 재적용 이벤트(M3 정의서 3.2절) */
 export interface GameEvent {
   action: "move" | "turn_left" | "turn_right" | "attack" | "pick";
@@ -226,6 +231,8 @@ export interface RunResult {
   stderr: string;
   error: ExecError | null;
   error_guide: ErrorGuide | null;
+  /** M23 전 제출 기록에는 없다 */
+  misconceptions?: Misconception[];
   events: GameEvent[] | null;
   game: GameSummary | null;
   duration_ms: number;

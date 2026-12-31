@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from play.content.errors import load_error_guides
 from play.content.loader import load_content
+from play.content.misconceptions import load_misconceptions
 from play.db import utcnow
 from play.models import Chapter, Stage
 
@@ -37,6 +38,7 @@ def sync_content(session: Session, content_dir: Path) -> SyncReport:
     """오류가 있으면 ContentError를 던지고 DB는 바꾸지 않는다."""
     chapters = load_content(content_dir)
     load_error_guides(content_dir / "errors.yaml")
+    load_misconceptions(content_dir / "misconceptions.yaml")
 
     report = SyncReport()
     existing_chapters = {c.id: c for c in session.scalars(select(Chapter))}

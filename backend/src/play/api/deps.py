@@ -18,6 +18,7 @@ from play.auth import (
 )
 from play.config import Settings
 from play.content.errors import ErrorGuide
+from play.content.misconceptions import MisconceptionGuide
 from play.executor.base import Executor
 from play.models import User
 
@@ -29,6 +30,7 @@ class AppState:
     session_factory: sessionmaker[Session]
     executor: Executor
     error_guides: dict[str, ErrorGuide]
+    misconceptions: dict[str, MisconceptionGuide]
     google: GoogleOAuth | None = None
 
 

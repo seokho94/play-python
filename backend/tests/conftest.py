@@ -139,6 +139,7 @@ def write_test_content(root: Path) -> Path:
         for name, text in stages.items():
             (folder / f"{name}.yaml").write_text(text, encoding="utf-8")
     shutil.copyfile(REPO_ROOT / "content" / "errors.yaml", root / "errors.yaml")
+    shutil.copyfile(REPO_ROOT / "content" / "misconceptions.yaml", root / "misconceptions.yaml")
     return root
 
 

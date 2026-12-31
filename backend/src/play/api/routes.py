@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from play.api.deps import SessionDep, StateDep, UserDep
+from play.api.deps import AppState, SessionDep, StateDep, UserDep
 from play.api.schemas import (
     AnswerRequest,
     AnswerResponse,
@@ -40,6 +40,7 @@ from play.api.schemas import (
 )
 from play.areas import Area
 from play.content.errors import find_guide
+from play.content.misconceptions import describe
 from play.content.schema import (
     ChangeCheck,
     CodeCheck,
@@ -50,9 +51,12 @@ from play.content.schema import (
 )
 from play.content.schema import Stage as StageModel
 from play.db import utcnow
+from play.judge.misconceptions import PublicCase, PublicCheck, detect
+from play.judge.parse import parse_code
 from play.judge.predict import judge_answer
 from play.judge.service import (
     CODE_TOO_LARGE_MESSAGE,
+    CheckResult,
     RunResult,
     args_repr,
     code_too_large,
@@ -321,6 +325,41 @@ def list_submissions(stage_id: str, session: SessionDep, user: UserDep) -> Submi
     )
 
 
+def _misconceptions(
+    state: AppState,
+    stage: StageModel,
+    code: str,
+    result: RunResult,
+    checks: list[CheckResult] | None,
+) -> list[dict[str, Any]]:
+    """오개념 설명(M23). 화면에 보내는 값(보이는 케이스, 보여주는 기대 출력)만 넘긴다."""
+    names = stage.function_names
+    public = None
+    if checks is not None:
+        public = [
+            PublicCheck(
+                kind=c.kind,
+                passed=c.passed,
+                function_name=names.get(c.id),
+                expected_output=c.expected if c.kind == "output" else None,
+                cases=tuple(
+                    PublicCase(expected=x.expected, actual=x.actual, passed=x.passed, error=x.error)
+                    for x in c.cases or []
+                ),
+            )
+            for c in checks
+        ]
+    found = detect(
+        parse_code(code).tree,
+        status=result.status,
+        error=result.error,
+        stdout=result.stdout,
+        has_function_check=stage.has_function_check,
+        checks=public,
+    )
+    return describe(state.misconceptions, found)
+
+
 @router.post("/stages/{stage_id}/submissions", response_model=SubmissionResponse)
 def submit(
     stage_id: str,
@@ -345,6 +384,8 @@ def submit(
     apply_result(progress, result.passed, result.stars)
     progress.updated_at = utcnow()
     guide = find_guide(state.error_guides, result.passed, result.status, result.error)
+    if not result.passed:
+        result.misconceptions = _misconceptions(state, stage, body.code, result, result.checks)
     data = result.model_dump(mode="json")
     data["error_guide"] = guide
     submission = Submission(
@@ -485,6 +526,7 @@ def run(
         progress.updated_at = utcnow()
         session.commit()
     result.error_guide = find_guide(state.error_guides, False, result.status, result.error)
+    result.misconceptions = _misconceptions(state, stage, body.code, result, None)
     run_log.info(
         "run user=%s stage=%s status=%s ms=%s", user.id, stage_id, result.status, result.duration_ms
     )

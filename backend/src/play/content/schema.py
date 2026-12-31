@@ -284,6 +284,15 @@ class Stage(_Strict):
     def is_predict(self) -> bool:
         return self.type == "predict"
 
+    @property
+    def function_names(self) -> dict[str, str]:
+        """함수 테스트 조건 ID → 함수 이름(공개 정보, 화면 호출 표시에도 쓴다)."""
+        return {c.id: c.name for c in self.checks if isinstance(c, FunctionCheck)}
+
+    @property
+    def has_function_check(self) -> bool:
+        return bool(self.function_names)
+
     def _predict_rules(self) -> None:
         # 필드 존재가 아니라 값으로 본다. DB에는 기본값까지 담은 model_dump가 저장된다
         used = [

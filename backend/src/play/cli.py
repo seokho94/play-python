@@ -9,6 +9,7 @@ from play.config import load_settings
 from play.content.check import check_content
 from play.content.errors import load_error_guides
 from play.content.loader import ContentError, load_stage_file
+from play.content.misconceptions import load_misconceptions
 from play.executor.base import ExecutorConfigError
 from play.executor.factory import create_executor
 from play.judge.service import judge_stage
@@ -68,10 +69,14 @@ def content_check(
     executor = _executor(settings)
     directory = content_dir or settings.content_dir
     report = check_content(directory, executor, settings)
-    try:
-        load_error_guides(directory / "errors.yaml")
-    except ContentError as exc:
-        report.load_errors.extend(exc.messages)
+    for path, loader in (
+        (directory / "errors.yaml", load_error_guides),
+        (directory / "misconceptions.yaml", load_misconceptions),
+    ):
+        try:
+            loader(path)
+        except ContentError as exc:
+            report.load_errors.extend(exc.messages)
     for message in report.load_errors:
         typer.echo(f"FAIL {message}")
     for stage in report.stages:

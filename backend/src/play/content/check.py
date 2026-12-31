@@ -6,6 +6,8 @@ from pathlib import Path
 from play.config import Settings
 from play.content.loader import ContentError, LoadedChapter, LoadedStage, load_content
 from play.executor.base import Executor
+from play.judge.misconceptions import code_patterns
+from play.judge.parse import parse_code
 from play.judge.predict import predict_problems
 from play.judge.service import effective_time_limit, judge_stage, run_plain
 
@@ -52,6 +54,15 @@ def check_lesson(chapter: LoadedChapter, executor: Executor, settings: Settings)
     return report
 
 
+def solution_misconceptions(stage) -> list[str]:
+    """모범 답안에서 코드 패턴 오개념이 잡히면 문제다(M23, FR-LRN-10)."""
+    tree = parse_code(stage.solution).tree
+    if tree is None:
+        return []
+    found = code_patterns(tree, has_function_check=stage.has_function_check)
+    return [f"모범 답안에서 오개념 {f.key}가 잡힌다({f.line}번째 줄)" for f in found]
+
+
 def check_stage(loaded: LoadedStage, executor: Executor, settings: Settings) -> StageReport:
     report = StageReport(loaded.id, loaded.path)
     stage = loaded.stage
@@ -66,6 +77,8 @@ def check_stage(loaded: LoadedStage, executor: Executor, settings: Settings) -> 
         if solution.error is not None:
             detail += f", 에러 {solution.error.type}: {solution.error.message}"
         report.problems.append(f"모범 답안 별점 {solution.stars}개(3개 필요). {detail}")
+
+    report.problems.extend(solution_misconceptions(stage))
 
     starter = judge_stage(stage, stage.starter_code, executor, settings, hints_opened=0)
     if starter.passed:

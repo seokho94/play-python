@@ -8,6 +8,7 @@ from play.api.routes import router
 from play.auth import make_google
 from play.config import Settings, load_settings
 from play.content.errors import load_error_guides
+from play.content.misconceptions import load_misconceptions
 from play.db import make_engine, make_session_factory
 from play.executor.factory import create_executor
 
@@ -24,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         session_factory=make_session_factory(engine),
         executor=executor,
         error_guides=load_error_guides(settings.errors_file),
+        misconceptions=load_misconceptions(settings.misconceptions_file),
         google=make_google(settings),
     )
     app.include_router(router, prefix="/api")

@@ -1,0 +1,54 @@
+# 오개념 설명(M23). 키는 backend/src/play/judge/misconceptions.py의 KEYS와 같아야 한다.
+# 파일 순서가 화면 우선순위다. 한 번에 2개까지 보인다. 정답 코드를 통째로 적지 않는다.
+assign-compare:
+  title: 비교에 =를 썼다
+  explain: "`=`는 변수에 값을 넣는 기호이고, 같은지 묻는 기호는 `==`다. 조건 자리에는 `==`를 쓴다."
+  hint: "`if`·`while` 줄에서 `=`가 하나만 있는 곳을 찾는다."
+print-not-return:
+  title: 보여주기만 하고 돌려주지 않았다
+  explain: "`print()`는 값을 화면에 보여줄 뿐이다. 함수를 부른 쪽은 아무것도 받지 못해 `None`이 된다."
+  hint: 함수가 값을 넘겨야 하면 `return`으로 돌려준다.
+mutating-assign:
+  title: 리스트 메서드의 결과를 다시 받았다
+  explain: "`sort()`·`append()` 같은 메서드는 리스트를 직접 바꾸고 `None`을 돌려준다. 그 결과를 변수에 넣으면 변수가 `None`이 된다."
+  hint: 메서드만 부르고 대입하지 않는다. 새 리스트가 필요하면 `sorted()`를 쓴다.
+or-constant:
+  title: or 뒤에 값만 썼다
+  explain: "`or` 양쪽은 따로 판단한다. `x == 1 or 2`에서 `2`는 혼자 참이라 조건이 늘 참이 된다."
+  hint: "`or` 양쪽에 비교를 하나씩 쓰거나, `in`으로 여러 값을 한 번에 묻는다."
+input-str:
+  title: input()으로 받은 값은 문자열이다
+  explain: "`input()`은 숫자를 입력해도 늘 문자열을 돌려준다. 문자열과 숫자는 함께 계산하거나 비교할 수 없다."
+  hint: 숫자로 쓸 값은 받자마자 `int()`로 바꾼다.
+index-len:
+  title: 마지막 인덱스는 len()보다 1 작다
+  explain: "인덱스는 0부터 센다. 원소가 3개면 인덱스는 0, 1, 2이고 `len()`인 3은 없다."
+  hint: 마지막 원소는 `len(x) - 1`이나 `-1`로 읽는다. `range` 끝 값도 확인한다.
+while-no-update:
+  title: while 조건이 바뀌지 않는다
+  explain: 반복할 때마다 조건에 쓴 변수가 그대로라서 조건이 계속 참이고 반복이 끝나지 않는다.
+  hint: 반복 본문 안에서 조건 변수를 바꾸는 줄(예를 들어 `+= 1`)이 있는지 본다.
+early-return:
+  title: 반복 첫 바퀴에서 return했다
+  explain: "`return`은 그 자리에서 함수를 끝낸다. 반복 안 `if`와 `else` 양쪽에서 돌려주면 첫 원소만 보고 끝난다."
+  hint: 끝까지 봐야 아는 결과는 반복이 끝난 뒤에 돌려준다.
+range-end:
+  title: range 끝 값을 확인한다
+  explain: "출력 줄 수가 기대보다 하나 많거나 적다. `range(a, b)`는 `a`부터 `b - 1`까지이고 `b`는 들어가지 않는다. `range(b)`는 0부터 시작한다."
+  hint: 마지막에 나와야 할 수에 1을 더한 값을 끝으로 쓴다.
+float-div:
+  title: / 결과는 늘 실수다
+  explain: "`/`는 나누어떨어져도 `2.0`처럼 실수를 돌려준다. 기대값은 정수다."
+  hint: 몫이 필요하면 `//`를 쓴다.
+discarded-result:
+  title: 결과를 받지 않았다
+  explain: "문자열은 바뀌지 않는다. `upper()`·`replace()` 같은 메서드와 `sorted()`는 새 값을 돌려줄 뿐 원래 값은 그대로다."
+  hint: 돌려받은 값을 변수에 넣거나 바로 쓴다.
+func-no-paren:
+  title: 함수 이름만 썼다
+  explain: 함수 이름만 쓰면 함수를 가리키기만 하고 실행하지 않는다.
+  hint: 이름 뒤에 괄호를 붙여 부른다.
+func-never-called:
+  title: 함수를 만들기만 했다
+  explain: "`def`는 함수를 만들기만 한다. 아래에서 부르지 않으면 안의 코드는 한 번도 실행되지 않는다."
+  hint: 함수 정의 아래, 들여쓰기 밖에서 함수를 부른다.

@@ -43,7 +43,8 @@ def test_필드가_빠지면_키와_필드를_알린다(tmp_path):
         (False, "internal", ExecError(type="ExecutorError", message="m"), "ExecutorError"),
         (False, "internal", None, "ExecutorError"),
         (False, "error", ExecError(type="NameError", message="m"), "NameError"),
-        (False, "error", ExecError(type="RecursionError", message="m"), "_default"),
+        (False, "error", ExecError(type="RecursionError", message="m"), "RecursionError"),
+        (False, "error", ExecError(type="OverflowError", message="m"), "_default"),
         (False, "error", ExecError(type="CodeTooLarge", message="m"), "CodeTooLarge"),
     ],
 )
@@ -74,3 +75,21 @@ def test_content_check가_errors_yaml을_검사한다(tmp_path):  # AC-04
     result = CliRunner().invoke(app, ["content", "check", "--content-dir", str(content)])
     assert result.exit_code == 1
     assert "필수 해설이 없다" in result.output
+
+
+@pytest.mark.parametrize(
+    ("code", "key"),
+    [
+        ('"a".push(1)', "AttributeError"),
+        ("n = 0\ndef f():\n    n += 1\nf()", "UnboundLocalError"),
+        ("def f():\n    return f()\nf()", "RecursionError"),
+        ("import mathh", "ModuleNotFoundError"),
+    ],
+)
+def test_M23_에러_해설_4종이_붙는다(code, key, executor, settings):  # M23 AC-06
+    from play.judge.service import run_plain
+
+    result = run_plain(code, executor, settings)
+    guide = find_guide(GUIDES, False, result.status, result.error)
+    assert result.error is not None and result.error.type == key
+    assert guide["key"] == key

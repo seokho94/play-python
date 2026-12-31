@@ -94,6 +94,12 @@
 /* 함수 스테이지 빈 출력 안내(M11) */
 .call-hint { margin-top: var(--space-3); }
 .hint { color: var(--muted); }
+/* 오개념 설명(M23): 탭 본문 맨 위 */
+.misconceptions { margin-bottom: var(--space-3); }
+.misconceptions h4 { color: var(--gold); margin-bottom: var(--space-2); }
+.misconceptions ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.misconceptions .markdown p { margin: 0; }
+.misconception-title { margin: 0 0 var(--space-1); }
 
 
 /* ---- 제출 기록(M5) ---- */

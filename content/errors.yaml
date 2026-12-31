@@ -32,6 +32,22 @@ ZeroDivisionError:
   title: 0으로 나눴다
   explain: 0으로 나누거나 나머지를 구할 수 없다.
   hint: 나누기 전에 나누는 값이 0인지 확인한다.
+AttributeError:
+  title: 그 값에 없는 속성이다
+  explain: 값이 가지지 않은 속성이나 메서드를 썼다. 예를 들어 문자열에는 `append()`가 없다.
+  hint: 철자와 값의 종류를 확인한다. 클래스 안이라면 `self.`를 빠뜨리지 않았는지 본다.
+UnboundLocalError:
+  title: 함수 안 변수에 값이 아직 없다
+  explain: 함수 안에서 값을 넣는 이름은 바깥 변수와 다른 함수 안 변수가 된다. 값을 넣기 전에 그 변수를 읽었다.
+  hint: 바깥 값은 매개변수로 넘기고, 바뀐 값은 `return`으로 돌려받는다.
+RecursionError:
+  title: 함수가 자기를 너무 많이 불렀다
+  explain: 함수가 자기 자신을 계속 불러서 끝나지 않았다.
+  hint: 더 부르지 않고 멈추는 조건이 있는지, 부를 때마다 그 조건에 가까워지는지 본다.
+ModuleNotFoundError:
+  title: 그런 모듈이 없다
+  explain: "`import`한 이름의 모듈을 찾지 못했다."
+  hint: 모듈 이름의 철자를 확인한다. `math`, `random`, `collections`, `itertools`처럼 표준 라이브러리 이름을 쓴다.
 EOFError:
   title: 입력이 더 없다
   explain: "`input()`을 준비된 입력보다 많이 불렀다."

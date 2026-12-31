@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CheckResult, RunResult, SubmissionResult } from "../api/types";
+import type { CheckResult, Misconception, RunResult, SubmissionResult } from "../api/types";
 import {
   caseCall,
   hasError,
@@ -13,6 +13,7 @@ import { Badge, FAIL_LABEL, PASS_LABEL, PassBadge } from "./Badge";
 import { Button } from "./Button";
 import { Callout } from "./Callout";
 import { GameApiHelp } from "./GameApiHelp";
+import { Markdown } from "./Markdown";
 
 type Tab = ResultTab | "game-api";
 
@@ -25,6 +26,7 @@ const TABS: { id: Tab; label: string }[] = [
 export const EMPTY_MESSAGE = "실행으로 결과를 확인하고, 제출로 판정을 받는다.";
 export const RUN_ONLY_MESSAGE = "코드를 바꾸고 실행해 결과를 확인한다. 판정은 하지 않는다.";
 export const RUN_JUDGE_MESSAGE = "실행은 판정하지 않는다. 제출하면 조건을 판정한다.";
+export const MISCONCEPTION_TITLE = "짚어 볼 점";
 export const CALL_HINT_MESSAGE = "함수는 만들기만 해서는 실행되지 않는다. 아래 줄을 코드 끝에 넣고 실행해 본다.";
 
 interface Props {
@@ -91,6 +93,7 @@ export function ResultPanel({
       <div className="tab-body" role="tabpanel">
         {tab === "game-api" && <GameApiHelp />}
         {tab !== "game-api" && !ready && <p className="muted">{placeholder}</p>}
+        {tab !== "game-api" && ready && <MisconceptionNotes items={result.misconceptions ?? []} />}
         {tab === "output" && ready && (
           <OutputTab result={result} callHint={outcome?.kind === "run" ? callHint : null} />
         )}
@@ -101,6 +104,30 @@ export function ResultPanel({
         {tab === "error" && ready && <ErrorDetail result={result} />}
       </div>
     </section>
+  );
+}
+
+/** 오개념 설명(M23). 탭 본문 맨 위에 두어 어느 탭에서나 보이고 탭을 바꾸지 않는다 */
+function MisconceptionNotes({ items }: { items: Misconception[] }) {
+  if (items.length === 0) return null;
+  return (
+    <Callout tone="gold" className="misconceptions">
+      <h4>{MISCONCEPTION_TITLE}</h4>
+      <ul>
+        {items.map((m) => (
+          <li key={m.key}>
+            <p className="misconception-title">
+              <strong>{m.title}</strong>
+              {m.line !== null && <span className="muted"> · {m.line}번째 줄</span>}
+            </p>
+            <Markdown text={m.explain} />
+            <div className="hint">
+              <Markdown text={`힌트: ${m.hint}`} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Callout>
   );
 }
 

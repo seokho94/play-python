@@ -62,6 +62,10 @@ class Settings:
     def errors_file(self) -> Path:
         return self.content_dir / "errors.yaml"
 
+    @property
+    def misconceptions_file(self) -> Path:
+        return self.content_dir / "misconceptions.yaml"
+
 
 def load_settings() -> Settings:
     # 이미 설정된 환경 변수가 .env보다 앞선다
